@@ -1,0 +1,71 @@
+using UnityEngine;
+
+namespace PartyGame
+{
+    [RequireComponent(typeof(Camera))]
+    public class CameraRig : MonoBehaviour
+    {
+        [SerializeField] Vector3 followOffset = new(0f, 13f, -10f);
+        [SerializeField] float smooth = 4f;
+
+        public bool Overview { get; set; }
+
+        Transform target;
+        Vector3? focusPoint;
+        float focusUntil;
+        Bounds overviewBounds;
+        Camera cam;
+
+        void Awake() => cam = GetComponent<Camera>();
+
+        public void SetFollow(Transform t) => target = t;
+        public void SetOverviewBounds(Bounds b) => overviewBounds = b;
+
+        public void Focus(Vector3 point, float seconds)
+        {
+            focusPoint = point;
+            focusUntil = Time.time + seconds;
+        }
+
+        public void SnapNow()
+        {
+            if (TryGetGoal(out var pos, out var look))
+            {
+                transform.position = pos;
+                transform.rotation = Quaternion.LookRotation(look - pos);
+            }
+        }
+
+        bool TryGetGoal(out Vector3 pos, out Vector3 look)
+        {
+            if (focusPoint.HasValue && Time.time > focusUntil) focusPoint = null;
+
+            if (Overview && overviewBounds.size != Vector3.zero)
+            {
+                float vFov = cam.fieldOfView * Mathf.Deg2Rad;
+                float hFov = 2f * Mathf.Atan(Mathf.Tan(vFov * 0.5f) * cam.aspect);
+                float needZ = overviewBounds.extents.z / Mathf.Tan(vFov * 0.5f);
+                float needX = overviewBounds.extents.x / Mathf.Tan(hFov * 0.5f);
+                float dist = Mathf.Max(needX, needZ) * 1.05f;
+                look = overviewBounds.center;
+                pos = look + Quaternion.Euler(62f, 0, 0) * Vector3.back * dist;
+                return true;
+            }
+
+            Vector3? anchor = focusPoint ?? (target != null ? target.position : (Vector3?)null);
+            if (anchor == null) { pos = look = default; return false; }
+            look = anchor.Value + Vector3.forward * 1.5f;
+            pos = anchor.Value + followOffset;
+            return true;
+        }
+
+        void LateUpdate()
+        {
+            if (!TryGetGoal(out var pos, out var look)) return;
+            float k = 1f - Mathf.Exp(-smooth * Time.deltaTime);
+            transform.position = Vector3.Lerp(transform.position, pos, k);
+            var rot = Quaternion.LookRotation(look - pos);
+            transform.rotation = Quaternion.Slerp(transform.rotation, rot, k);
+        }
+    }
+}

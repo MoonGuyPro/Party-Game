@@ -1,0 +1,101 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using UnityEngine;
+
+namespace PartyGame
+{
+    public enum TileKind { Start, Category, Gambling }
+
+    [Serializable]
+    public class CategoryDef
+    {
+        public string id;
+        public string name;
+        public string color;
+        public string kind;
+
+        public Color UnityColor => ColorUtility.TryParseHtmlString(color, out var c) ? c : Color.magenta;
+
+        public TileKind Kind => kind switch
+        {
+            "start" => TileKind.Start,
+            "gambling" => TileKind.Gambling,
+            _ => TileKind.Category,
+        };
+    }
+
+    [Serializable]
+    public class TileDef
+    {
+        public int id;
+        public string type;
+        public int x, z;
+        public int[] next;
+        public bool crownSpot;
+    }
+
+    [Serializable]
+    public class BoardData
+    {
+        public float tileSpacing = 2f;
+        public List<CategoryDef> categories = new();
+        public List<TileDef> tiles = new();
+
+        public const string RelativePath = "Content/board.json";
+
+        public static BoardData LoadFromStreamingAssets()
+        {
+            string path = Path.Combine(Application.streamingAssetsPath, RelativePath);
+            if (!File.Exists(path))
+                throw new FileNotFoundException($"Brak pliku planszy: {path}");
+            var data = JsonUtility.FromJson<BoardData>(File.ReadAllText(path));
+            data.Validate();
+            return data;
+        }
+
+        public CategoryDef GetCategory(string id)
+        {
+            foreach (var c in categories)
+                if (c.id == id) return c;
+            return null;
+        }
+
+        public List<int> CrownSpots()
+        {
+            var list = new List<int>();
+            foreach (var t in tiles) if (t.crownSpot) list.Add(t.id);
+            return list;
+        }
+
+        // BFS along movement direction
+        public int[] ForwardDistances(int from)
+        {
+            var dist = new int[tiles.Count];
+            for (int i = 0; i < dist.Length; i++) dist[i] = int.MaxValue;
+            var queue = new Queue<int>();
+            dist[from] = 0;
+            queue.Enqueue(from);
+            while (queue.Count > 0)
+            {
+                int a = queue.Dequeue();
+                foreach (int b in tiles[a].next)
+                    if (dist[b] == int.MaxValue) { dist[b] = dist[a] + 1; queue.Enqueue(b); }
+            }
+            return dist;
+        }
+
+        void Validate()
+        {
+            for (int i = 0; i < tiles.Count; i++)
+            {
+                var t = tiles[i];
+                if (t.id != i) Debug.LogWarning($"[Board] Tile at index {i} has id {t.id}.");
+                if (GetCategory(t.type) == null) Debug.LogWarning($"[Board] Tile {t.id}: unknown type '{t.type}'.");
+                if (t.next == null || t.next.Length == 0) Debug.LogWarning($"[Board] Tile {t.id} has no next tile.");
+                else foreach (var n in t.next)
+                    if (n < 0 || n >= tiles.Count) Debug.LogWarning($"[Board] Tile {t.id}: next {n} out of range.");
+            }
+        }
+    }
+}

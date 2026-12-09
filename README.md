@@ -1,0 +1,45 @@
+# Party Game — prototyp
+
+Projekt Unity: `Party Game/` (Unity 6000.3.6f1, URP). Specyfikacja: „Gra imprezowa — specyfikacja dla Unity”.
+
+## Uruchomienie
+Otwórz scenę `Assets/_Game/Scenes/Board.unity` i wciśnij Play.
+
+| Klawisz | Działanie |
+|---|---|
+| **Spacja** | rzut kostką; po wyniku — następna drużyna |
+| **1 / ←**, **2 / →** | wybór ścieżki na rozwidleniu |
+| **T / Enter**, **N / Esc** | kup koronę / nie kupuj |
+| **0–5** | (mistrz gry, tymczasowo) ile poprawnych odpowiedzi w kategorii → ×10 żetonów |
+| **+ / −** | (mistrz gry) korekta żetonów aktywnej drużyny o 10 |
+| **Tab** | widok całej planszy / kamera za pionkiem |
+
+## Plansza
+- 101 pól: pętla główna + 3 odnogi (skrót przez środek, trasa zachodnia, pętla widokowa), rozwidlenia na polach 8, 30 i 56.
+- 10 kategorii + 5 pól gamblingu (czarne) + start.
+- 9 cokołów na koronę (złota obręcz ze słupkami). Na jednym z nich unosi się korona ze snopem światła.
+- Układ jest w `Assets/StreamingAssets/Content/board.json`, generowany przez `tools/generate_board.py`.
+
+## Korona i żetony
+- Każda drużyna zaczyna z 50 żetonami (spec). Korona kosztuje 100.
+- Koronę można kupić **przechodząc** przez jej pole, nie trzeba wyrzucić dokładnej liczby oczek
+  (spec [PROPOZYCJA], jak kielich w Pummel Party). Wyłącza to `buyCrownWhenPassing` w GameConfig.
+- Po zakupie korona przelatuje na losowy cokół oddalony o co najmniej 8 pól (w kierunku ruchu) od kupującego.
+- Liczby (start, cena, żetony za odpowiedź, odległość) są w `Assets/_Game/Config/GameConfig.asset`.
+
+## Pliki
+| Plik | Rola |
+|---|---|
+| `TurnManager.cs` | Maszyna stanów tury: WaitingForRoll → Rolling → Moving ⇄ ChoosingPath / CrownOffer → Landed → Settled. |
+| `Board.cs`, `BoardData.cs` | Budowa planszy z JSON, cokoły, kładki, wyspa i dekoracje. |
+| `Crown.cs` | Korona: model, światło, przelot na nowy cokół. |
+| `CameraRig.cs` | Kamera za aktywnym pionkiem, podgląd nowej korony, widok całości. |
+| `Pawn.cs`, `Mats.cs` | Pionki i materiały. |
+| `KeyboardController.cs` | Sterowanie z klawiatury (zamiast telefonu). |
+| `HudView.cs` | HUD: tura, kostka, żetony i korony drużyn, propozycja kupna, wynik pola. |
+
+## Założenia
+- Komendy `RequestRoll`, `ChoosePath`, `BuyCrown`, `EndTurn` przyjmują numer drużyny i sprawdzają, czy to jej tura.
+  `team = -1` oznacza hosta. Telefony będą wołać te same metody.
+- Wpisywanie wyniku 0–5 przez mistrza gry jest tymczasowe. Docelowo wynik zwróci moduł kategorii (`ICategoryRound`).
+- Pole korony liczy się jako zwykły krok. Kategoria tego pola gra się normalnie, jeśli pionek na nim skończy ruch.
