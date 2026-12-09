@@ -24,7 +24,13 @@ namespace PartyGame
 
             if (cameraRig != null)
             {
-                if (kb.tabKey.wasPressedThisFrame) cameraRig.Overview = !cameraRig.Overview;
+                if (kb.tabKey.wasPressedThisFrame)
+                {
+                    cameraRig.Overview = !cameraRig.Overview;
+                    cameraRig.ResetZoom();
+                }
+                var mouse = Mouse.current;
+                if (mouse != null) cameraRig.ZoomBy(mouse.scroll.ReadValue().y);
                 if (kb.fKey.wasPressedThisFrame) cameraRig.ResetPan();
                 var pan = new Vector2(
                     (kb.dKey.isPressed ? 1f : 0f) - (kb.aKey.isPressed ? 1f : 0f),
@@ -44,8 +50,10 @@ namespace PartyGame
                     break;
 
                 case TurnPhase.ChoosingPath:
-                    if (Pressed(kb, Key.Digit1, Key.Numpad1, Key.LeftArrow)) turns.ChoosePath(0);
-                    if (Pressed(kb, Key.Digit2, Key.Numpad2, Key.RightArrow)) turns.ChoosePath(1);
+                    var arrows = PathArrows.Assign(turns, Camera.main);
+                    if (arrows == null) break;
+                    for (int i = 0; i < arrows.Length; i++)
+                        if (kb[PathArrows.ToKey(arrows[i])].wasPressedThisFrame) { turns.ChoosePath(i); break; }
                     break;
 
                 case TurnPhase.CrownOffer:

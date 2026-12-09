@@ -8,8 +8,21 @@ namespace PartyGame
         [SerializeField] Vector3 followOffset = new(0f, 13f, -10f);
         [SerializeField] float smooth = 4f;
         [SerializeField] float panSpeed = 14f;
+        [SerializeField] float zoomStep = 0.1f;
+        [SerializeField] float minZoom = 0.35f;
+        [SerializeField] float maxZoom = 2.5f;
 
         public bool Overview { get; set; }
+        public float Zoom { get; private set; } = 1f;
+
+        // direction > 0 zooms in, < 0 zooms out
+        public void ZoomBy(float direction)
+        {
+            if (direction == 0f) return;
+            Zoom = Mathf.Clamp(Zoom * (direction > 0f ? 1f - zoomStep : 1f + zoomStep), minZoom, maxZoom);
+        }
+
+        public void ResetZoom() => Zoom = 1f;
 
         Transform target;
         Vector3? focusPoint;
@@ -74,7 +87,7 @@ namespace PartyGame
                 float hFov = 2f * Mathf.Atan(Mathf.Tan(vFov * 0.5f) * cam.aspect);
                 float needZ = overviewBounds.extents.z / Mathf.Tan(vFov * 0.5f);
                 float needX = overviewBounds.extents.x / Mathf.Tan(hFov * 0.5f);
-                float dist = Mathf.Max(needX, needZ) * 1.05f;
+                float dist = Mathf.Max(needX, needZ) * 1.05f * Zoom;
                 look = ApplyPan(overviewBounds.center);
                 pos = look + Quaternion.Euler(62f, 0, 0) * Vector3.back * dist;
                 return true;
@@ -84,7 +97,7 @@ namespace PartyGame
             if (anchor == null) { pos = look = default; return false; }
             anchor = ApplyPan(anchor.Value);
             look = anchor.Value + Vector3.forward * 1.5f;
-            pos = anchor.Value + followOffset;
+            pos = anchor.Value + followOffset * Zoom;
             return true;
         }
 

@@ -1,4 +1,4 @@
-using UnityEngine;
+﻿using UnityEngine;
 
 namespace PartyGame
 {
@@ -101,13 +101,14 @@ namespace PartyGame
             // Fork path labels
             if (turns.Phase == TurnPhase.ChoosingPath && turns.PathOptions != null && Camera.main != null)
             {
+                var arrows = PathArrows.Assign(turns, Camera.main);
                 for (int i = 0; i < turns.PathOptions.Length; i++)
                 {
                     Vector3 sp = Camera.main.WorldToScreenPoint(turns.Board.GetTileTop(turns.PathOptions[i]) + Vector3.up * 1.2f);
                     if (sp.z < 0) continue;
                     var r = new Rect(sp.x - 30 * s, Screen.height - sp.y - 30 * s, 60 * s, 60 * s);
                     Box(r);
-                    GUI.Label(r, (i + 1).ToString(), new GUIStyle(big) { fontSize = Mathf.RoundToInt(40 * s) });
+                    GUI.Label(r, PathArrows.ToSymbol(arrows[i]), new GUIStyle(big) { fontSize = Mathf.RoundToInt(40 * s) });
                 }
             }
 
@@ -151,8 +152,8 @@ namespace PartyGame
                 GUI.Label(r, $"<b><color=#FFD24A>{turns.Notice}</color></b>", new GUIStyle(center) { fontSize = Mathf.RoundToInt(28 * s) });
             }
 
-            GUI.Label(new Rect(Screen.width - 820 * s, Screen.height - 40 * s, 810 * s, 32 * s),
-                "<color=#FFFFFFAA>WASD — kamera (Shift szybciej)   ·   F — do pionka   ·   Tab — cała plansza   ·   +/− — korekta żetonów (MG)</color>", new GUIStyle(small) { alignment = TextAnchor.MiddleRight });
+            GUI.Label(new Rect(Screen.width - 1000 * s, Screen.height - 40 * s, 990 * s, 32 * s),
+                "<color=#FFFFFFAA>WASD — kamera (Shift szybciej)   ·   Scroll — zoom   ·   F — do pionka   ·   Tab — cała plansza / pionek   ·   +/− — korekta żetonów (MG)</color>", new GUIStyle(small) { alignment = TextAnchor.MiddleRight });
         }
 
         int cachedFrom = -1, cachedCrown = -1, cachedDist = -1;
@@ -185,7 +186,7 @@ namespace PartyGame
             TurnPhase.WaitingForRoll => "Spacja — rzuć kostką",
             TurnPhase.Rolling => "Rzut...",
             TurnPhase.Moving => "Ruch pionka...",
-            TurnPhase.ChoosingPath => "Rozwidlenie! 1 / ← albo 2 / → — wybierz ścieżkę",
+            TurnPhase.ChoosingPath => "Rozwidlenie! Wybierz ścieżkę strzałką na klawiaturze",
             TurnPhase.CrownOffer => "Korona! T — kup, N — idź dalej",
             TurnPhase.Landed => turns.LandedNeedsResult ? "Zagrajcie kategorię, potem MG wpisuje wynik 0–5" : "Spacja — dalej",
             TurnPhase.Settled => "Spacja / Enter — następna drużyna",

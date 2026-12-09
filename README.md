@@ -8,13 +8,14 @@ Otwórz scenę `Assets/_Game/Scenes/Board.unity` i wciśnij Play.
 | Klawisz | Działanie |
 |---|---|
 | **Spacja** | rzut kostką; po wyniku — następna drużyna |
-| **1 / ←**, **2 / →** | wybór ścieżki na rozwidleniu |
+| **Strzałki** | wybór ścieżki na rozwidleniu (strzałka nad polem pokazuje, którą wcisnąć) |
 | **T / Enter**, **N / Esc** | kup koronę / nie kupuj |
 | **0–5** | (mistrz gry, tymczasowo) ile poprawnych odpowiedzi w kategorii → ×10 żetonów |
 | **+ / −** | (mistrz gry) korekta żetonów aktywnej drużyny o 10 |
 | **W A S D** | przesuwanie kamery po mapie (Shift — szybciej) |
 | **F** | powrót kamery do pionka |
-| **Tab** | widok całej planszy / kamera za pionkiem |
+| **Scroll myszy** | przybliżanie / oddalanie |
+| **Tab** | widok całej planszy / kamera za pionkiem, przywraca bazowy zoom |
 
 ## Plansza
 - 101 pól: pętla główna + 3 odnogi (skrót przez środek, trasa zachodnia, pętla widokowa), rozwidlenia na polach 8, 30 i 56.
