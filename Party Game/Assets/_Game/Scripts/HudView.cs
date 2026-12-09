@@ -151,8 +151,8 @@ namespace PartyGame
                 GUI.Label(r, $"<b><color=#FFD24A>{turns.Notice}</color></b>", new GUIStyle(center) { fontSize = Mathf.RoundToInt(28 * s) });
             }
 
-            GUI.Label(new Rect(Screen.width - 520 * s, Screen.height - 40 * s, 510 * s, 32 * s),
-                "<color=#FFFFFFAA>Tab — cała plansza   ·   +/− — korekta żetonów (MG)</color>", new GUIStyle(small) { alignment = TextAnchor.MiddleRight });
+            GUI.Label(new Rect(Screen.width - 820 * s, Screen.height - 40 * s, 810 * s, 32 * s),
+                "<color=#FFFFFFAA>WASD — kamera (Shift szybciej)   ·   F — do pionka   ·   Tab — cała plansza   ·   +/− — korekta żetonów (MG)</color>", new GUIStyle(small) { alignment = TextAnchor.MiddleRight });
         }
 
         int cachedFrom = -1, cachedCrown = -1, cachedDist = -1;

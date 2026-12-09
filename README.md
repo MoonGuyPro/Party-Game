@@ -1,4 +1,4 @@
-# Party Game — prototyp
+﻿# Party Game — prototyp
 
 Projekt Unity: `Party Game/` (Unity 6000.3.6f1, URP). Specyfikacja: „Gra imprezowa — specyfikacja dla Unity”.
 
@@ -12,12 +12,14 @@ Otwórz scenę `Assets/_Game/Scenes/Board.unity` i wciśnij Play.
 | **T / Enter**, **N / Esc** | kup koronę / nie kupuj |
 | **0–5** | (mistrz gry, tymczasowo) ile poprawnych odpowiedzi w kategorii → ×10 żetonów |
 | **+ / −** | (mistrz gry) korekta żetonów aktywnej drużyny o 10 |
+| **W A S D** | przesuwanie kamery po mapie (Shift — szybciej) |
+| **F** | powrót kamery do pionka |
 | **Tab** | widok całej planszy / kamera za pionkiem |
 
 ## Plansza
 - 101 pól: pętla główna + 3 odnogi (skrót przez środek, trasa zachodnia, pętla widokowa), rozwidlenia na polach 8, 30 i 56.
 - 10 kategorii + 5 pól gamblingu (czarne) + start.
-- 9 cokołów na koronę (złota obręcz ze słupkami). Na jednym z nich unosi się korona ze snopem światła.
+- 7 cokołów na koronę (złota obręcz ze słupkami). Na jednym z nich unosi się korona ze snopem światła.
 - Układ jest w `Assets/StreamingAssets/Content/board.json`, generowany przez `tools/generate_board.py`.
 
 ## Korona i żetony

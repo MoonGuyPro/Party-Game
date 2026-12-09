@@ -7,6 +7,7 @@ namespace PartyGame
     {
         [SerializeField] Vector3 followOffset = new(0f, 13f, -10f);
         [SerializeField] float smooth = 4f;
+        [SerializeField] float panSpeed = 14f;
 
         public bool Overview { get; set; }
 
@@ -14,17 +15,44 @@ namespace PartyGame
         Vector3? focusPoint;
         float focusUntil;
         Bounds overviewBounds;
+        Vector3 panOffset;
         Camera cam;
 
         void Awake() => cam = GetComponent<Camera>();
 
-        public void SetFollow(Transform t) => target = t;
+        public void SetFollow(Transform t)
+        {
+            target = t;
+            ResetPan();
+        }
+
         public void SetOverviewBounds(Bounds b) => overviewBounds = b;
 
         public void Focus(Vector3 point, float seconds)
         {
             focusPoint = point;
             focusUntil = Time.time + seconds;
+            ResetPan();
+        }
+
+        // Ground-plane pan: x = right, y = forward
+        public void Pan(Vector2 input, float speedMultiplier = 1f)
+        {
+            Vector3 fwd = transform.forward; fwd.y = 0f; fwd.Normalize();
+            Vector3 right = transform.right; right.y = 0f; right.Normalize();
+            panOffset += (right * input.x + fwd * input.y) * (panSpeed * speedMultiplier * Time.deltaTime);
+        }
+
+        public void ResetPan() => panOffset = Vector3.zero;
+
+        Vector3 ApplyPan(Vector3 anchor)
+        {
+            if (overviewBounds.size == Vector3.zero) return anchor + panOffset;
+            Vector3 p = anchor + panOffset;
+            p.x = Mathf.Clamp(p.x, overviewBounds.min.x, overviewBounds.max.x);
+            p.z = Mathf.Clamp(p.z, overviewBounds.min.z, overviewBounds.max.z);
+            panOffset = new Vector3(p.x - anchor.x, 0f, p.z - anchor.z);
+            return anchor + panOffset;
         }
 
         public void SnapNow()
@@ -47,13 +75,14 @@ namespace PartyGame
                 float needZ = overviewBounds.extents.z / Mathf.Tan(vFov * 0.5f);
                 float needX = overviewBounds.extents.x / Mathf.Tan(hFov * 0.5f);
                 float dist = Mathf.Max(needX, needZ) * 1.05f;
-                look = overviewBounds.center;
+                look = ApplyPan(overviewBounds.center);
                 pos = look + Quaternion.Euler(62f, 0, 0) * Vector3.back * dist;
                 return true;
             }
 
             Vector3? anchor = focusPoint ?? (target != null ? target.position : (Vector3?)null);
             if (anchor == null) { pos = look = default; return false; }
+            anchor = ApplyPan(anchor.Value);
             look = anchor.Value + Vector3.forward * 1.5f;
             pos = anchor.Value + followOffset;
             return true;

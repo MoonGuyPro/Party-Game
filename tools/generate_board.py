@@ -82,6 +82,20 @@ for k in range(5):
     while i in special_block or i in crown_spots: i += 1
     gambling.add(i)
 
+def forward_distances(start):
+    dist, queue = {start: 0}, [start]
+    for a in queue:
+        for b in nxt[a]:
+            if b not in dist:
+                dist[b] = dist[a] + 1
+                queue.append(b)
+    return dist
+
+# Drop the two crown spots closest to start
+start_dist = forward_distances(0)
+for spot in sorted(crown_spots, key=lambda s: start_dist[s])[:2]:
+    crown_spots.discard(spot)
+
 rng = random.Random(11)
 pool = [i for i in range(len(pos)) if i != 0 and i not in gambling]
 for _ in range(10000):

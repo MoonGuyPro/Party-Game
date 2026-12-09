@@ -140,3 +140,4 @@ UIElementsSchema/
 # Project-specific
 Screenshots/
 __pycache__/
+.idea/

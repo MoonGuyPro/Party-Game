@@ -184,7 +184,7 @@
    "next": [
     11
    ],
-   "crownSpot": true
+   "crownSpot": false
   },
   {
    "id": 11,
@@ -846,7 +846,7 @@
    "next": [
     77
    ],
-   "crownSpot": true
+   "crownSpot": false
   },
   {
    "id": 77,

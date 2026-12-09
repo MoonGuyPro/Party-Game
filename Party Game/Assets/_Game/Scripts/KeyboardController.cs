@@ -22,7 +22,15 @@ namespace PartyGame
             var kb = Keyboard.current;
             if (kb == null || turns == null) return;
 
-            if (kb.tabKey.wasPressedThisFrame && cameraRig != null) cameraRig.Overview = !cameraRig.Overview;
+            if (cameraRig != null)
+            {
+                if (kb.tabKey.wasPressedThisFrame) cameraRig.Overview = !cameraRig.Overview;
+                if (kb.fKey.wasPressedThisFrame) cameraRig.ResetPan();
+                var pan = new Vector2(
+                    (kb.dKey.isPressed ? 1f : 0f) - (kb.aKey.isPressed ? 1f : 0f),
+                    (kb.wKey.isPressed ? 1f : 0f) - (kb.sKey.isPressed ? 1f : 0f));
+                if (pan != Vector2.zero) cameraRig.Pan(pan.normalized, kb.shiftKey.isPressed ? 2.5f : 1f);
+            }
 
             if (kb.numpadPlusKey.wasPressedThisFrame || kb.equalsKey.wasPressedThisFrame)
                 turns.AdjustChips(turns.ActiveTeam, turns.Config.gameMasterAdjustStep);
