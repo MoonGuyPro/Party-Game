@@ -10,6 +10,19 @@ namespace PartyGame
         public Color color = Color.white;
     }
 
+    [Serializable]
+    public class CategoryRule
+    {
+        public string categoryId;
+        public int pointsPerAnswer = 1;
+        public int maxAnswers = 8;
+        public int timeSeconds = 60;
+        [Tooltip("Physical deck the card comes from, shown on screen.")]
+        public string cardSource = "Party Time";
+
+        public int MaxPoints => pointsPerAnswer * maxAnswers;
+    }
+
     [CreateAssetMenu(menuName = "Party Game/Game Config", fileName = "GameConfig")]
     public class GameConfig : ScriptableObject
     {
@@ -38,11 +51,28 @@ namespace PartyGame
         public int maxCorrectAnswersPlaceholder = 5;
         public int gameMasterAdjustStep = 10;
 
+        [Header("Category rules")]
+        public CategoryRule[] categoryRules =
+        {
+            new() { categoryId = "kalambury",  pointsPerAnswer = 3, maxAnswers = 8, timeSeconds = 60 },
+            new() { categoryId = "tabu",       pointsPerAnswer = 2, maxAnswers = 8, timeSeconds = 45 },
+            new() { categoryId = "znaneOsoby", pointsPerAnswer = 4, maxAnswers = 8, timeSeconds = 60 },
+        };
+
+        public CategoryRule GetRule(string categoryId) =>
+            categoryId == null ? null : Array.Find(categoryRules, r => r.categoryId == categoryId);
+
         [Header("Crown")]
         public int crownPrice = 100;
         public bool buyCrownWhenPassing = true;
         [Tooltip("Min forward distance from the buyer for the next crown spot.")]
         public int crownMinRespawnDistance = 8;
+
+        [Header("Common round")]
+        [Tooltip("Category ids from board.json played by all teams after each round.")]
+        public string[] commonCategoryIds = { "ktoWiecej", "familiada", "piosenki", "gambling", "aktorzy", "rezyserzy", "tworcyGier" };
+        public int commonChoiceCount = 2;
+        public bool avoidRepeatCommonCategory = true;
 
         [Header("Turn order")]
         public bool randomizeTurnOrder = true;

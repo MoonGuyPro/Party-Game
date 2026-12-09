@@ -5,19 +5,23 @@ from collections import Counter
 CATEGORIES = [
     # id, display name, color, kind
     ("start",      "Start",        "#F5F5F5", "start"),
-    ("ktoWiecej",  "Kto więcej",   "#FF8C1A", "category"),
+    ("ktoWiecej",  "Kto więcej",   "#FF8C1A", "common"),
     ("pubQuiz",    "Pub quiz",     "#2F80ED", "category"),
     ("kalambury",  "Kalambury",    "#27AE60", "category"),
     ("tabu",       "Tabu",         "#EB5757", "category"),
     ("znaneOsoby", "Znane osoby",  "#9B51E0", "category"),
-    ("piosenki",   "Piosenki",     "#FF5FA2", "category"),
+    ("piosenki",   "Piosenki",     "#FF5FA2", "common"),
     ("hitster",    "Hitster",      "#17C3B2", "category"),
     ("film",       "Film",         "#8B5A2B", "category"),
-    ("kielon",     "Kielon",       "#B6E33A", "category"),
+    ("kielon",     "Kielon",       "#B6E33A", "drink"),
     ("wyzwanie",   "Wyzwanie",     "#8E1B3A", "category"),
-    ("gambling",   "Gambling",     "#1F1F1F", "gambling"),
+    ("gambling",   "Gambling",     "#1F1F1F", "common"),
+    ("familiada",  "Familiada",    "#5C6BC0", "common"),
+    ("aktorzy",    "Aktorzy",      "#C2185B", "common"),
+    ("rezyserzy",  "Reżyserzy",    "#00897B", "common"),
+    ("tworcyGier", "Twórcy gier",  "#7B1FA2", "common"),
 ]
-CAT_IDS = [c[0] for c in CATEGORIES if c[3] == "category"]
+CAT_IDS = [c[0] for c in CATEGORIES if c[3] in ("category", "drink")]
 
 
 def walk(waypoints):
@@ -75,13 +79,6 @@ for k in range(1, 7):
 for ids in branch_tiles:
     crown_spots.add(ids[len(ids) // 2])
 
-# Gambling tiles
-gambling = set()
-for k in range(5):
-    i = round((k + 0.5) * n_loop / 5) + 2
-    while i in special_block or i in crown_spots: i += 1
-    gambling.add(i)
-
 def forward_distances(start):
     dist, queue = {start: 0}, [start]
     for a in queue:
@@ -97,14 +94,28 @@ for spot in sorted(crown_spots, key=lambda s: start_dist[s])[:2]:
     crown_spots.discard(spot)
 
 rng = random.Random(11)
-pool = [i for i in range(len(pos)) if i != 0 and i not in gambling]
-for _ in range(10000):
-    types = {0: "start", **{i: "gambling" for i in gambling}}
-    bag = (CAT_IDS * 20)[:len(pool)]
-    rng.shuffle(bag)
-    types.update(zip(pool, bag))
-    if all(types[a] != types[b] for a, b in edges):
+pool = [i for i in range(len(pos)) if i != 0]
+neighbours = {i: set() for i in range(len(pos))}
+for a, b in edges:
+    neighbours[a].add(b); neighbours[b].add(a)
+
+def clashes(types, i):
+    return sum(types[n] == types[i] for n in neighbours[i])
+
+# Balanced shuffle, then swap tiles until no neighbours share a category
+types = {0: "start"}
+bag = (CAT_IDS * 20)[:len(pool)]
+rng.shuffle(bag)
+types.update(zip(pool, bag))
+for _ in range(200000):
+    bad = [i for i in pool if clashes(types, i)]
+    if not bad:
         break
+    a, b = rng.choice(bad), rng.choice(pool)
+    before = clashes(types, a) + clashes(types, b)
+    types[a], types[b] = types[b], types[a]
+    if clashes(types, a) + clashes(types, b) > before:
+        types[a], types[b] = types[b], types[a]
 else:
     raise SystemExit("nie udalo sie rozlozyc kategorii")
 

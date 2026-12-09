@@ -8,8 +8,8 @@ namespace PartyGame
         [SerializeField] TurnManager turns;
         [SerializeField] CameraRig cameraRig;
 
-        static readonly Key[] DigitKeys = { Key.Digit0, Key.Digit1, Key.Digit2, Key.Digit3, Key.Digit4, Key.Digit5 };
-        static readonly Key[] NumpadKeys = { Key.Numpad0, Key.Numpad1, Key.Numpad2, Key.Numpad3, Key.Numpad4, Key.Numpad5 };
+        static readonly Key[] DigitKeys = { Key.Digit0, Key.Digit1, Key.Digit2, Key.Digit3, Key.Digit4, Key.Digit5, Key.Digit6, Key.Digit7, Key.Digit8, Key.Digit9 };
+        static readonly Key[] NumpadKeys = { Key.Numpad0, Key.Numpad1, Key.Numpad2, Key.Numpad3, Key.Numpad4, Key.Numpad5, Key.Numpad6, Key.Numpad7, Key.Numpad8, Key.Numpad9 };
 
         void Awake()
         {
@@ -62,19 +62,37 @@ namespace PartyGame
                     break;
 
                 case TurnPhase.Landed:
-                    if (turns.LandedNeedsResult)
+                    if (turns.ActiveRule != null)
                     {
-                        for (int i = 0; i <= Mathf.Min(5, turns.Config.maxCorrectAnswersPlaceholder); i++)
-                            if (kb[DigitKeys[i]].wasPressedThisFrame || kb[NumpadKeys[i]].wasPressedThisFrame)
-                                turns.SubmitCategoryResult(i);
+                        if (Pressed(kb, Key.Space, Key.Enter, Key.NumpadEnter)) turns.StartTimer();
                     }
+                    else if (turns.LandedNeedsResult) ReadAnswerCount(kb, turns.Config.maxCorrectAnswersPlaceholder);
                     else if (Pressed(kb, Key.Space, Key.Enter, Key.NumpadEnter)) turns.EndTurn();
+                    break;
+
+                case TurnPhase.Timing:
+                    if (Pressed(kb, Key.Enter, Key.NumpadEnter)) turns.StopTimer();
+                    break;
+
+                case TurnPhase.Scoring:
+                    ReadAnswerCount(kb, turns.ActiveRule.maxAnswers);
                     break;
 
                 case TurnPhase.Settled:
                     if (Pressed(kb, Key.Space, Key.Enter, Key.NumpadEnter)) turns.EndTurn();
                     break;
+
+                case TurnPhase.CommonRound:
+                    if (Pressed(kb, Key.Space, Key.Enter, Key.NumpadEnter)) turns.FinishCommonRound();
+                    break;
             }
+        }
+
+        void ReadAnswerCount(Keyboard kb, int max)
+        {
+            for (int i = 0; i <= Mathf.Min(DigitKeys.Length - 1, max); i++)
+                if (kb[DigitKeys[i]].wasPressedThisFrame || kb[NumpadKeys[i]].wasPressedThisFrame)
+                    turns.SubmitCategoryResult(i);
         }
 
         static bool Pressed(Keyboard kb, params Key[] keys)

@@ -5,7 +5,7 @@ using UnityEngine;
 
 namespace PartyGame
 {
-    public enum TileKind { Start, Category, Gambling }
+    public enum TileKind { Start, Category, Gambling, Drink }
 
     [Serializable]
     public class CategoryDef
@@ -17,10 +17,13 @@ namespace PartyGame
 
         public Color UnityColor => ColorUtility.TryParseHtmlString(color, out var c) ? c : Color.magenta;
 
+        public bool CommonOnly => kind == "common";
+
         public TileKind Kind => kind switch
         {
             "start" => TileKind.Start,
             "gambling" => TileKind.Gambling,
+            "drink" => TileKind.Drink,
             _ => TileKind.Category,
         };
     }

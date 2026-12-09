@@ -48,7 +48,9 @@ namespace PartyGame
             // Turn panel
             Box(new Rect(16 * s, 16 * s, 560 * s, 200 * s));
             GUI.Label(new Rect(32 * s, 24 * s, 540 * s, 44 * s), $"Runda {turns.Round}", title);
-            GUI.Label(new Rect(32 * s, 72 * s, 540 * s, 36 * s), $"Tura: <b><color=#{Hex(team.color)}>{team.name}</color></b>", label);
+            bool common = turns.Phase is TurnPhase.CommonChoice or TurnPhase.CommonRound;
+            GUI.Label(new Rect(32 * s, 72 * s, 540 * s, 36 * s),
+                common ? "<b>Kategoria wspólna</b>" : $"Tura: <b><color=#{Hex(team.color)}>{team.name}</color></b>", label);
             int d = CrownDistance(turns.Pawns[active].TileId);
             if (d >= 0)
             {
@@ -75,9 +77,10 @@ namespace PartyGame
             {
                 var td = cfg.teams[t];
                 var st = turns.Teams[t];
-                if (t == active) Swatch(new Rect(px, y - 4 * s, 380 * s, rowH - 2 * s), new Color(1, 1, 1, 0.08f));
+                int highlighted = turns.Phase == TurnPhase.CommonChoice ? turns.CommonChooser : common ? -1 : active;
+                if (t == highlighted) Swatch(new Rect(px, y - 4 * s, 380 * s, rowH - 2 * s), new Color(1, 1, 1, 0.08f));
                 Swatch(new Rect(px + 14 * s, y + 6 * s, 24 * s, 24 * s), td.color);
-                string name = t == active ? $"<b>{td.name}</b>" : td.name;
+                string name = t == highlighted ? $"<b>{td.name}</b>" : td.name;
                 GUI.Label(new Rect(px + 48 * s, y, 330 * s, 34 * s), name, label);
                 string gain = st.lastGain > 0 ? $"  <color=#7CFC7C>+{st.lastGain}</color>" : "";
                 GUI.Label(new Rect(px + 48 * s, y + 30 * s, 330 * s, 30 * s),
@@ -86,7 +89,7 @@ namespace PartyGame
             }
 
             // Legend
-            var cats = turns.Board.Data.categories;
+            var cats = BoardCategories();
             float ly = Screen.height - (cats.Count * 28 + 58) * s;
             Box(new Rect(16 * s, ly - 8 * s, 250 * s, (cats.Count * 28 + 50) * s));
             foreach (var c in cats)
@@ -124,13 +127,17 @@ namespace PartyGame
             }
 
             // Landed tile
-            if ((turns.Phase == TurnPhase.Landed || turns.Phase == TurnPhase.Settled) && turns.LandedCategory != null)
+            bool landedPhase = turns.Phase is TurnPhase.Landed or TurnPhase.Timing or TurnPhase.Scoring or TurnPhase.Settled;
+            if (landedPhase && turns.LandedCategory != null && turns.ActiveRule != null)
+                DrawRuledCategory(team, turns.LandedCategory, turns.ActiveRule);
+            else if (landedPhase && turns.LandedCategory != null)
             {
                 var c = turns.LandedCategory;
                 var r = CenterPanel(700, 240);
                 Swatch(new Rect(r.x, r.y, r.width, 16 * s), c.UnityColor);
                 GUI.Label(new Rect(r.x, r.y + 24 * s, r.width, 40 * s), $"<color=#{Hex(team.color)}>{team.name}</color> trafia na pole:", center);
-                GUI.Label(new Rect(r.x, r.y + 62 * s, r.width, 100 * s), $"<color=#{Hex(c.UnityColor)}>{c.name.ToUpper()}</color>", new GUIStyle(big) { fontSize = Mathf.RoundToInt(64 * s) });
+                string headline = c.Kind == TileKind.Drink ? "PORA SIĘ NAPIĆ!" : c.name.ToUpper();
+                GUI.Label(new Rect(r.x, r.y + 62 * s, r.width, 100 * s), $"<color=#{Hex(c.UnityColor)}>{headline}</color>", new GUIStyle(big) { fontSize = Mathf.RoundToInt(64 * s) });
 
                 string footer;
                 if (turns.Phase == TurnPhase.Settled)
@@ -144,6 +151,45 @@ namespace PartyGame
                 GUI.Label(new Rect(r.x, r.yMax - 56 * s, r.width, 40 * s), footer, center);
             }
 
+            // Common category choice
+            if (turns.Phase == TurnPhase.CommonChoice && turns.CommonChooser >= 0)
+            {
+                var chooser = cfg.teams[turns.CommonChooser];
+                var r = new Rect(Screen.width * 0.5f - 430 * s, Screen.height * 0.5f - 190 * s, 860 * s, 380 * s);
+                Swatch(r, new Color(0, 0, 0, 0.85f));
+                Swatch(new Rect(r.x, r.y, r.width, 16 * s), chooser.color);
+                GUI.Label(new Rect(r.x, r.y + 28 * s, r.width, 50 * s), $"KONIEC RUNDY {turns.Round}", new GUIStyle(title) { alignment = TextAnchor.MiddleCenter });
+                GUI.Label(new Rect(r.x, r.y + 82 * s, r.width, 40 * s),
+                    $"Kategorię wspólną wybiera <b><color=#{Hex(chooser.color)}>{chooser.name}</color></b> (najmniej żetonów)", center);
+
+                int n = turns.CommonOptions.Count;
+                float bw = 360 * s, bh = 150 * s, gap = 40 * s;
+                float bx = r.x + (r.width - (n * bw + (n - 1) * gap)) * 0.5f;
+                for (int i = 0; i < n; i++)
+                {
+                    var c = turns.CommonOptions[i];
+                    var br = new Rect(bx + i * (bw + gap), r.y + 160 * s, bw, bh);
+                    bool hover = br.Contains(Event.current.mousePosition);
+                    Swatch(br, hover ? Color.Lerp(c.UnityColor, Color.white, 0.25f) : c.UnityColor);
+                    GUI.Label(br, $"<b>{c.name.ToUpper()}</b>", new GUIStyle(big) { fontSize = Mathf.RoundToInt(44 * s) });
+                    if (GUI.Button(br, GUIContent.none, GUIStyle.none))
+                        turns.ChooseCommonCategory(i);
+                }
+                GUI.Label(new Rect(r.x, r.yMax - 46 * s, r.width, 34 * s), "Kliknij kategorię", new GUIStyle(small) { alignment = TextAnchor.MiddleCenter });
+            }
+
+            // Common round
+            if (turns.Phase == TurnPhase.CommonRound && turns.CommonCategory != null)
+            {
+                var c = turns.CommonCategory;
+                var r = new Rect(Screen.width * 0.5f - 400 * s, Screen.height * 0.5f - 140 * s, 800 * s, 280 * s);
+                Swatch(r, new Color(0, 0, 0, 0.85f));
+                Swatch(new Rect(r.x, r.y, r.width, 16 * s), c.UnityColor);
+                GUI.Label(new Rect(r.x, r.y + 28 * s, r.width, 40 * s), "Kategoria wspólna — grają wszystkie drużyny", center);
+                GUI.Label(new Rect(r.x, r.y + 70 * s, r.width, 110 * s), $"<color=#{Hex(c.UnityColor)}>{c.name.ToUpper()}</color>", new GUIStyle(big) { fontSize = Mathf.RoundToInt(72 * s) });
+                GUI.Label(new Rect(r.x, r.yMax - 60 * s, r.width, 40 * s), "Moduł kategorii w przygotowaniu   ·   Spacja / Enter — następna runda", center);
+            }
+
             // Notice
             if (!string.IsNullOrEmpty(turns.Notice))
             {
@@ -152,8 +198,70 @@ namespace PartyGame
                 GUI.Label(r, $"<b><color=#FFD24A>{turns.Notice}</color></b>", new GUIStyle(center) { fontSize = Mathf.RoundToInt(28 * s) });
             }
 
-            GUI.Label(new Rect(Screen.width - 1000 * s, Screen.height - 40 * s, 990 * s, 32 * s),
+            GUI.Label(new Rect(280 * s, Screen.height - 40 * s, Screen.width - 290 * s, 32 * s),
                 "<color=#FFFFFFAA>WASD — kamera (Shift szybciej)   ·   Scroll — zoom   ·   F — do pionka   ·   Tab — cała plansza / pionek   ·   +/− — korekta żetonów (MG)</color>", new GUIStyle(small) { alignment = TextAnchor.MiddleRight });
+        }
+
+        // Card + timer + scoring panel for categories with rules
+        void DrawRuledCategory(TeamDef team, CategoryDef c, CategoryRule rule)
+        {
+            float s = scale;
+            var r = CenterPanel(900, 330);
+            Swatch(new Rect(r.x, r.y, r.width, 16 * s), c.UnityColor);
+            GUI.Label(new Rect(r.x, r.y + 22 * s, r.width, 36 * s), $"<color=#{Hex(team.color)}>{team.name}</color> trafia na pole:", center);
+            GUI.Label(new Rect(r.x, r.y + 54 * s, r.width, 80 * s), $"<color=#{Hex(c.UnityColor)}>{c.name.ToUpper()}</color>", new GUIStyle(big) { fontSize = Mathf.RoundToInt(56 * s) });
+
+            string card = $"Karta {rule.cardSource} – {c.name}";
+            GUI.Label(new Rect(r.x, r.y + 132 * s, r.width, 34 * s), card, center);
+            GUI.Label(new Rect(r.x, r.y + 166 * s, r.width, 30 * s),
+                $"{rule.pointsPerAnswer} pkt za hasło   ·   max {rule.MaxPoints} pkt ({rule.maxAnswers} haseł)   ·   {rule.timeSeconds} s",
+                new GUIStyle(small) { alignment = TextAnchor.MiddleCenter });
+
+            var area = new Rect(r.x, r.y + 206 * s, r.width, r.height - 206 * s);
+            switch (turns.Phase)
+            {
+                case TurnPhase.Landed:
+                    var btn = new Rect(r.center.x - 130 * s, area.y + 4 * s, 260 * s, 70 * s);
+                    if (BigButton(btn, "START", new Color(0.2f, 0.65f, 0.3f))) turns.StartTimer();
+                    GUI.Label(new Rect(r.x, btn.yMax + 6 * s, r.width, 30 * s), "Kliknij lub Spacja / Enter, gdy drużyna jest gotowa", new GUIStyle(small) { alignment = TextAnchor.MiddleCenter });
+                    break;
+
+                case TurnPhase.Timing:
+                    float left = turns.TimeLeft;
+                    int secs = Mathf.CeilToInt(left);
+                    string col = left <= 10f ? "#FF5A5A" : "#FFFFFF";
+                    GUI.Label(new Rect(r.x, area.y - 6 * s, r.width, 90 * s), $"<color={col}>{secs / 60}:{secs % 60:00}</color>", new GUIStyle(big) { fontSize = Mathf.RoundToInt(80 * s) });
+                    Swatch(new Rect(r.x + 40 * s, area.y + 88 * s, (r.width - 80 * s), 8 * s), new Color(1, 1, 1, 0.15f));
+                    Swatch(new Rect(r.x + 40 * s, area.y + 88 * s, (r.width - 80 * s) * left / rule.timeSeconds, 8 * s), c.UnityColor);
+                    GUI.Label(new Rect(r.x, area.y + 98 * s, r.width, 26 * s), "Enter — zakończ wcześniej", new GUIStyle(small) { alignment = TextAnchor.MiddleCenter });
+                    break;
+
+                case TurnPhase.Scoring:
+                    GUI.Label(new Rect(r.x, area.y - 4 * s, r.width, 30 * s), "<b>Czas minął!</b> Ile punktów dostaje drużyna? (kliknij albo cyfra = liczba haseł)", center);
+                    int n = rule.maxAnswers + 1;
+                    float bw = Mathf.Min(86 * s, (r.width - 40 * s) / n - 6 * s), bh = 70 * s;
+                    float bx = r.center.x - (n * (bw + 6 * s) - 6 * s) * 0.5f;
+                    for (int i = 0; i < n; i++)
+                    {
+                        var br = new Rect(bx + i * (bw + 6 * s), area.y + 34 * s, bw, bh);
+                        if (BigButton(br, $"{i * rule.pointsPerAnswer}\n<size={Mathf.RoundToInt(16 * s)}>pkt ({i})</size>", new Color(0.25f, 0.25f, 0.3f), 30))
+                            turns.SubmitCategoryResult(i);
+                    }
+                    break;
+
+                case TurnPhase.Settled:
+                    GUI.Label(new Rect(r.x, area.y + 10 * s, r.width, 50 * s), $"<color=#7CFC7C>+{turns.Teams[turns.ActiveTeam].lastGain} pkt</color>", new GUIStyle(big) { fontSize = Mathf.RoundToInt(44 * s) });
+                    GUI.Label(new Rect(r.x, area.y + 66 * s, r.width, 30 * s), "Spacja / Enter — następna drużyna", center);
+                    break;
+            }
+        }
+
+        bool BigButton(Rect r, string text, Color color, int fontSize = 36)
+        {
+            bool hover = r.Contains(Event.current.mousePosition);
+            Swatch(r, hover ? Color.Lerp(color, Color.white, 0.25f) : color);
+            GUI.Label(r, $"<b>{text}</b>", new GUIStyle(big) { fontSize = Mathf.RoundToInt(fontSize * scale) });
+            return GUI.Button(r, GUIContent.none, GUIStyle.none);
         }
 
         int cachedFrom = -1, cachedCrown = -1, cachedDist = -1;
@@ -188,10 +296,27 @@ namespace PartyGame
             TurnPhase.Moving => "Ruch pionka...",
             TurnPhase.ChoosingPath => "Rozwidlenie! Wybierz ścieżkę strzałką na klawiaturze",
             TurnPhase.CrownOffer => "Korona! T — kup, N — idź dalej",
-            TurnPhase.Landed => turns.LandedNeedsResult ? "Zagrajcie kategorię, potem MG wpisuje wynik 0–5" : "Spacja — dalej",
+            TurnPhase.Landed => turns.ActiveRule != null ? "Weźcie kartę i kliknijcie START"
+                : turns.LandedNeedsResult ? "Zagrajcie kategorię, potem MG wpisuje wynik 0–5" : "Spacja — dalej",
+            TurnPhase.Timing => "Czas leci!",
+            TurnPhase.Scoring => "MG wpisuje liczbę odgadniętych haseł",
             TurnPhase.Settled => "Spacja / Enter — następna drużyna",
+            TurnPhase.CommonChoice => "Wybór kategorii wspólnej — kliknij przycisk",
+            TurnPhase.CommonRound => "Grają wszystkie drużyny",
             _ => "",
         };
+
+        System.Collections.Generic.List<CategoryDef> boardCategories;
+
+        // Categories that actually appear on tiles (common-only ones are hidden)
+        System.Collections.Generic.List<CategoryDef> BoardCategories()
+        {
+            if (boardCategories != null) return boardCategories;
+            var used = new System.Collections.Generic.HashSet<string>();
+            foreach (var t in turns.Board.Data.tiles) used.Add(t.type);
+            boardCategories = turns.Board.Data.categories.FindAll(c => used.Contains(c.id));
+            return boardCategories;
+        }
 
         static void Box(Rect r) => Swatch(r, new Color(0, 0, 0, 0.6f));
 

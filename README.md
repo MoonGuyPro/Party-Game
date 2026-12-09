@@ -17,6 +17,8 @@ Otwórz scenę `Assets/_Game/Scenes/Board.unity` i wciśnij Play.
 | **Scroll myszy** | przybliżanie / oddalanie |
 | **Tab** | widok całej planszy / kamera za pionkiem, przywraca bazowy zoom |
 
+Zasady kategorii i punktacji: [docs/Zasady.md](docs/Zasady.md).
+
 ## Plansza
 - 101 pól: pętla główna + 3 odnogi (skrót przez środek, trasa zachodnia, pętla widokowa), rozwidlenia na polach 8, 30 i 56.
 - 10 kategorii + 5 pól gamblingu (czarne) + start.

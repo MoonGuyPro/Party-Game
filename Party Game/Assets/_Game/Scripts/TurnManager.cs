@@ -5,7 +5,7 @@ using UnityEngine;
 
 namespace PartyGame
 {
-    public enum TurnPhase { WaitingForRoll, Rolling, Moving, ChoosingPath, CrownOffer, Landed, Settled }
+    public enum TurnPhase { WaitingForRoll, Rolling, Moving, ChoosingPath, CrownOffer, Landed, Timing, Scoring, Settled, CommonChoice, CommonRound }
 
     [Serializable]
     public class TeamState
@@ -41,14 +41,23 @@ namespace PartyGame
         public int StepsLeft { get; private set; }
         public int[] PathOptions { get; private set; }
         public CategoryDef LandedCategory { get; private set; }
+        public IReadOnlyList<CategoryDef> CommonOptions => commonOptions;
+        public int CommonChooser { get; private set; } = -1;
+        public CategoryDef CommonCategory { get; private set; }
         public string Notice { get; private set; }
         public string LastError { get; private set; }
 
         public bool LandedNeedsResult => LandedCategory != null && LandedCategory.Kind == TileKind.Category;
+        public CategoryRule ActiveRule { get; private set; }
+        public float TimeLeft => Phase == TurnPhase.Timing ? Mathf.Max(0f, timerEnd - Time.time) : 0f;
+
+        float timerEnd;
 
         readonly List<Pawn> pawns = new();
         readonly List<TeamState> teams = new();
         readonly List<int> turnOrder = new();
+        readonly List<CategoryDef> commonOptions = new();
+        string lastCommonId;
         int turnPos;
         int chosenPath = -1;
         int crownDecision = -1; // -1 pending, 0 no, 1 yes
@@ -115,6 +124,7 @@ namespace PartyGame
         void Update()
         {
             if (Notice != null && Time.time > noticeUntil) { Notice = null; Notify(); }
+            if (Phase == TurnPhase.Timing && Time.time >= timerEnd) StopTimer();
         }
 
         // Commands (keyboard now, phones later)
@@ -141,11 +151,32 @@ namespace PartyGame
             return true;
         }
 
+        public bool StartTimer(int team = HostTeam)
+        {
+            if (Phase != TurnPhase.Landed || ActiveRule == null || team != HostTeam) return false;
+            timerEnd = Time.time + ActiveRule.timeSeconds;
+            Phase = TurnPhase.Timing;
+            Notify();
+            return true;
+        }
+
+        public bool StopTimer(int team = HostTeam)
+        {
+            if (Phase != TurnPhase.Timing || team != HostTeam) return false;
+            Phase = TurnPhase.Scoring;
+            Notify();
+            return true;
+        }
+
+        // Ruled categories: answers counted after the timer; others: placeholder entry
         public bool SubmitCategoryResult(int correctAnswers, int team = HostTeam)
         {
-            if (Phase != TurnPhase.Landed || team != HostTeam) return false;
-            correctAnswers = Mathf.Clamp(correctAnswers, 0, config.maxCorrectAnswersPlaceholder);
-            int gain = correctAnswers * config.chipsPerCorrectAnswer;
+            if (team != HostTeam) return false;
+            if (ActiveRule != null ? Phase != TurnPhase.Scoring : Phase != TurnPhase.Landed) return false;
+            int max = ActiveRule?.maxAnswers ?? config.maxCorrectAnswersPlaceholder;
+            int perAnswer = ActiveRule?.pointsPerAnswer ?? config.chipsPerCorrectAnswer;
+            correctAnswers = Mathf.Clamp(correctAnswers, 0, max);
+            int gain = correctAnswers * perAnswer;
             AddChips(ActiveTeam, gain);
             teams[ActiveTeam].lastGain = gain;
             Phase = TurnPhase.Settled;
@@ -166,14 +197,42 @@ namespace PartyGame
             bool canEnd = Phase == TurnPhase.Settled || (Phase == TurnPhase.Landed && !LandedNeedsResult);
             if (!canEnd || !IsAllowed(team)) return false;
             LandedCategory = null;
+            ActiveRule = null;
             teams[ActiveTeam].lastGain = 0;
-            turnPos++;
-            if (turnPos >= turnOrder.Count)
+            if (turnPos + 1 >= turnOrder.Count)
             {
-                turnPos = 0;
-                Round++;
-                // TODO: common category round
+                StartCommonChoice();
+                return true;
             }
+            turnPos++;
+            Phase = TurnPhase.WaitingForRoll;
+            cameraRig?.SetFollow(pawns[ActiveTeam].transform);
+            Notify();
+            return true;
+        }
+
+        public bool ChooseCommonCategory(int option, int team = HostTeam)
+        {
+            if (Phase != TurnPhase.CommonChoice) return false;
+            if (team != HostTeam && team != CommonChooser) return false;
+            if (option < 0 || option >= commonOptions.Count) return false;
+            CommonCategory = commonOptions[option];
+            lastCommonId = CommonCategory.id;
+            Phase = TurnPhase.CommonRound;
+            Debug.Log($"[TurnManager] Runda {Round}: {config.teams[CommonChooser].name} wybiera kategorię wspólną → {CommonCategory.name}");
+            Notify();
+            return true;
+        }
+
+        // TODO: replace with the common category module result
+        public bool FinishCommonRound(int team = HostTeam)
+        {
+            if (Phase != TurnPhase.CommonRound || team != HostTeam) return false;
+            CommonCategory = null;
+            commonOptions.Clear();
+            CommonChooser = -1;
+            turnPos = 0;
+            Round++;
             Phase = TurnPhase.WaitingForRoll;
             cameraRig?.SetFollow(pawns[ActiveTeam].transform);
             Notify();
@@ -235,6 +294,7 @@ namespace PartyGame
 
             LayoutPawns(snap: false);
             LandedCategory = board.GetCategoryOf(pawn.TileId);
+            ActiveRule = config.GetRule(LandedCategory?.id);
             Phase = TurnPhase.Landed;
             Debug.Log($"[TurnManager] Runda {Round}: {config.teams[ActiveTeam].name} stoi na polu {pawn.TileId} → {LandedCategory?.name}");
             Landed?.Invoke(ActiveTeam, pawn.TileId, LandedCategory);
@@ -289,6 +349,44 @@ namespace PartyGame
             var far = spots.FindAll(s => dist[s] >= config.crownMinRespawnDistance && dist[s] != int.MaxValue);
             var pool = far.Count > 0 ? far : spots;
             return pool[UnityEngine.Random.Range(0, pool.Count)];
+        }
+
+        // Common round
+
+        void StartCommonChoice()
+        {
+            commonOptions.Clear();
+            var pool = new List<CategoryDef>();
+            foreach (var id in config.commonCategoryIds)
+            {
+                var c = board.Data.GetCategory(id);
+                if (c != null) pool.Add(c);
+                else Debug.LogWarning($"[TurnManager] Unknown common category '{id}'.");
+            }
+            if (config.avoidRepeatCommonCategory && pool.Count > config.commonChoiceCount)
+                pool.RemoveAll(c => c.id == lastCommonId);
+            Shuffle(pool);
+            for (int i = 0; i < pool.Count && i < config.commonChoiceCount; i++) commonOptions.Add(pool[i]);
+
+            CommonChooser = PickCommonChooser();
+            Phase = TurnPhase.CommonChoice;
+            Debug.Log($"[TurnManager] Koniec rundy {Round}. Wybiera {config.teams[CommonChooser].name}: " +
+                      string.Join(" / ", commonOptions.ConvertAll(c => c.name)));
+            Notify();
+        }
+
+        // Fewest chips; tie -> closest to start; then random
+        int PickCommonChooser()
+        {
+            var fromStart = board.Data.ForwardDistances(0);
+            var candidates = new List<int>(turnOrder);
+            int minChips = int.MaxValue;
+            foreach (int t in candidates) minChips = Mathf.Min(minChips, teams[t].chips);
+            candidates.RemoveAll(t => teams[t].chips != minChips);
+            int minDist = int.MaxValue;
+            foreach (int t in candidates) minDist = Mathf.Min(minDist, fromStart[pawns[t].TileId]);
+            candidates.RemoveAll(t => fromStart[pawns[t].TileId] != minDist);
+            return candidates[UnityEngine.Random.Range(0, candidates.Count)];
         }
 
         // Helpers
