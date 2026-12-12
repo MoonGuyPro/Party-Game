@@ -14,14 +14,15 @@ CATEGORIES = [
     ("hitster",    "Hitster",      "#17C3B2", "category"),
     ("film",       "Film",         "#8B5A2B", "category"),
     ("kielon",     "Kielon",       "#B6E33A", "drink"),
-    ("wyzwanie",   "Wyzwanie",     "#8E1B3A", "category"),
+    ("wyzwanie",   "Wyzwanie",     "#8E1B3A", "pool"),
+    ("znakZapytania", "?",          "#4B4B5C", "mystery"),
     ("gambling",   "Gambling",     "#1F1F1F", "common"),
     ("familiada",  "Familiada",    "#5C6BC0", "common"),
     ("aktorzy",    "Aktorzy",      "#C2185B", "common"),
     ("rezyserzy",  "Reżyserzy",    "#00897B", "common"),
     ("tworcyGier", "Twórcy gier",  "#7B1FA2", "common"),
 ]
-CAT_IDS = [c[0] for c in CATEGORIES if c[3] in ("category", "drink")]
+CAT_IDS = [c[0] for c in CATEGORIES if c[3] in ("category", "mystery")]
 
 
 def walk(waypoints):

@@ -16,9 +16,12 @@ namespace PartyGame
         public string categoryId;
         public int pointsPerAnswer = 1;
         public int maxAnswers = 8;
+        [Tooltip("0 = no timer.")]
         public int timeSeconds = 60;
-        [Tooltip("Physical deck the card comes from, shown on screen.")]
+        [Tooltip("Physical deck the card comes from, shown on screen. Empty = none.")]
         public string cardSource = "Party Time";
+        [Tooltip("Question topics the team picks from. Empty = no choice.")]
+        public string[] topics = { };
 
         public int MaxPoints => pointsPerAnswer * maxAnswers;
     }
@@ -57,10 +60,24 @@ namespace PartyGame
             new() { categoryId = "kalambury",  pointsPerAnswer = 3, maxAnswers = 8, timeSeconds = 60 },
             new() { categoryId = "tabu",       pointsPerAnswer = 2, maxAnswers = 8, timeSeconds = 45 },
             new() { categoryId = "znaneOsoby", pointsPerAnswer = 4, maxAnswers = 8, timeSeconds = 60 },
+            new() { categoryId = "pubQuiz",    pointsPerAnswer = 5, maxAnswers = 5, timeSeconds = 0, cardSource = "", topics = new[] { "Historia", "Geografia", "Sport" } },
+            new() { categoryId = "film",       pointsPerAnswer = 15, maxAnswers = 2, timeSeconds = 0, cardSource = "" },
         };
 
         public CategoryRule GetRule(string categoryId) =>
             categoryId == null ? null : Array.Find(categoryRules, r => r.categoryId == categoryId);
+
+        [Header("Question mark tile")]
+        [Tooltip("Category ids drawn at random when landing on a ? tile.")]
+        public string[] mysteryCategoryIds = { "wyzwanie", "gambling" };
+
+        [Header("Hitster")]
+        public string hitsterCategoryId = "hitster";
+        public int hitsterStartYears = 5;
+        public int hitsterYearMin = 1950;
+        public int hitsterYearMax = 2025;
+        public int hitsterSongs = 5;
+        public int hitsterPointsPerSong = 4;
 
         [Header("Crown")]
         public int crownPrice = 100;

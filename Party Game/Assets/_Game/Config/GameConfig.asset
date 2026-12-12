@@ -27,4 +27,64 @@ MonoBehaviour:
   diceRollAnimSeconds: 0.8
   hopSeconds: 0.28
   hopHeight: 0.6
+  startChips: 50
+  chipsPerCorrectAnswer: 10
+  maxCorrectAnswersPlaceholder: 5
+  gameMasterAdjustStep: 10
+  categoryRules:
+  - categoryId: kalambury
+    pointsPerAnswer: 3
+    maxAnswers: 8
+    timeSeconds: 60
+    cardSource: Party Time
+    topics: []
+  - categoryId: tabu
+    pointsPerAnswer: 2
+    maxAnswers: 8
+    timeSeconds: 45
+    cardSource: Party Time
+    topics: []
+  - categoryId: znaneOsoby
+    pointsPerAnswer: 4
+    maxAnswers: 8
+    timeSeconds: 60
+    cardSource: Party Time
+    topics: []
+  - categoryId: pubQuiz
+    pointsPerAnswer: 5
+    maxAnswers: 5
+    timeSeconds: 0
+    cardSource: 
+    topics:
+    - Historia
+    - Geografia
+    - Sport
+  - categoryId: film
+    pointsPerAnswer: 15
+    maxAnswers: 2
+    timeSeconds: 0
+    cardSource: 
+    topics: []
+  mysteryCategoryIds:
+  - wyzwanie
+  - gambling
+  hitsterCategoryId: hitster
+  hitsterStartYears: 5
+  hitsterYearMin: 1950
+  hitsterYearMax: 2025
+  hitsterSongs: 5
+  hitsterPointsPerSong: 4
+  crownPrice: 100
+  buyCrownWhenPassing: 1
+  crownMinRespawnDistance: 8
+  commonCategoryIds:
+  - ktoWiecej
+  - familiada
+  - piosenki
+  - gambling
+  - aktorzy
+  - rezyserzy
+  - tworcyGier
+  commonChoiceCount: 2
+  avoidRepeatCommonCategory: 1
   randomizeTurnOrder: 1

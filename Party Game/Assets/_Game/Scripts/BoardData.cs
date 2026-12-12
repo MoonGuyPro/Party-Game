@@ -5,7 +5,7 @@ using UnityEngine;
 
 namespace PartyGame
 {
-    public enum TileKind { Start, Category, Gambling, Drink }
+    public enum TileKind { Start, Category, Gambling, Drink, Mystery }
 
     [Serializable]
     public class CategoryDef
@@ -24,6 +24,7 @@ namespace PartyGame
             "start" => TileKind.Start,
             "gambling" => TileKind.Gambling,
             "drink" => TileKind.Drink,
+            "mystery" => TileKind.Mystery,
             _ => TileKind.Category,
         };
     }

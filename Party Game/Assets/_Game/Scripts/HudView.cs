@@ -128,14 +128,16 @@ namespace PartyGame
 
             // Landed tile
             bool landedPhase = turns.Phase is TurnPhase.Landed or TurnPhase.Timing or TurnPhase.Scoring or TurnPhase.Settled;
-            if (landedPhase && turns.LandedCategory != null && turns.ActiveRule != null)
+            if (turns.Phase == TurnPhase.Hitster && turns.LandedCategory != null)
+                DrawHitster(team, turns.LandedCategory);
+            else if (landedPhase && turns.LandedCategory != null && turns.ActiveRule != null)
                 DrawRuledCategory(team, turns.LandedCategory, turns.ActiveRule);
             else if (landedPhase && turns.LandedCategory != null)
             {
                 var c = turns.LandedCategory;
                 var r = CenterPanel(700, 240);
                 Swatch(new Rect(r.x, r.y, r.width, 16 * s), c.UnityColor);
-                GUI.Label(new Rect(r.x, r.y + 24 * s, r.width, 40 * s), $"<color=#{Hex(team.color)}>{team.name}</color> trafia na pole:", center);
+                GUI.Label(new Rect(r.x, r.y + 24 * s, r.width, 40 * s), LandedIntro(team), center);
                 string headline = c.Kind == TileKind.Drink ? "PORA SIĘ NAPIĆ!" : c.name.ToUpper();
                 GUI.Label(new Rect(r.x, r.y + 62 * s, r.width, 100 * s), $"<color=#{Hex(c.UnityColor)}>{headline}</color>", new GUIStyle(big) { fontSize = Mathf.RoundToInt(64 * s) });
 
@@ -206,20 +208,37 @@ namespace PartyGame
         void DrawRuledCategory(TeamDef team, CategoryDef c, CategoryRule rule)
         {
             float s = scale;
-            var r = CenterPanel(900, 330);
+            int topicCount = turns.NeedsTopic ? turns.Topics.Count : 0;
+            int cols = Mathf.Min(3, Mathf.Max(1, topicCount)), rows = (topicCount + cols - 1) / cols;
+            var r = CenterPanel(900, topicCount > 0 ? 206 + rows * 66 + 50 : 330);
             Swatch(new Rect(r.x, r.y, r.width, 16 * s), c.UnityColor);
-            GUI.Label(new Rect(r.x, r.y + 22 * s, r.width, 36 * s), $"<color=#{Hex(team.color)}>{team.name}</color> trafia na pole:", center);
+            GUI.Label(new Rect(r.x, r.y + 22 * s, r.width, 36 * s), LandedIntro(team), center);
             GUI.Label(new Rect(r.x, r.y + 54 * s, r.width, 80 * s), $"<color=#{Hex(c.UnityColor)}>{c.name.ToUpper()}</color>", new GUIStyle(big) { fontSize = Mathf.RoundToInt(56 * s) });
 
-            string card = $"Karta {rule.cardSource} – {c.name}";
-            GUI.Label(new Rect(r.x, r.y + 132 * s, r.width, 34 * s), card, center);
+            string info = !string.IsNullOrEmpty(rule.cardSource) ? $"Karta {rule.cardSource} – {c.name}"
+                : turns.ChosenTopic != null ? $"Kategoria pytań: <b><color=#FFD24A>{turns.ChosenTopic}</color></b>" : "";
+            GUI.Label(new Rect(r.x, r.y + 132 * s, r.width, 34 * s), info, center);
+            string timeInfo = rule.timeSeconds > 0 ? $"   ·   {rule.timeSeconds} s" : "";
+            string unit = string.IsNullOrEmpty(rule.cardSource) ? "odpowiedź" : "hasło";
             GUI.Label(new Rect(r.x, r.y + 166 * s, r.width, 30 * s),
-                $"{rule.pointsPerAnswer} pkt za hasło   ·   max {rule.MaxPoints} pkt ({rule.maxAnswers} haseł)   ·   {rule.timeSeconds} s",
+                $"{rule.pointsPerAnswer} pkt za {unit}   ·   max {rule.MaxPoints} pkt ({rule.maxAnswers}){timeInfo}",
                 new GUIStyle(small) { alignment = TextAnchor.MiddleCenter });
 
             var area = new Rect(r.x, r.y + 206 * s, r.width, r.height - 206 * s);
             switch (turns.Phase)
             {
+                case TurnPhase.Landed when topicCount > 0:
+                    GUI.Label(new Rect(r.x, area.y - 6 * s, r.width, 30 * s), $"<color=#{Hex(team.color)}>{team.name}</color> wybiera kategorię pytań (kliknij albo cyfra)", center);
+                    float tw = 270 * s, th = 56 * s, gap = 10 * s;
+                    float tx = r.center.x - (cols * tw + (cols - 1) * gap) * 0.5f;
+                    for (int i = 0; i < topicCount; i++)
+                    {
+                        var tr = new Rect(tx + (i % cols) * (tw + gap), area.y + 30 * s + (i / cols) * (th + gap), tw, th);
+                        string num = i < 9 ? $"{i + 1}. " : "";
+                        if (BigButton(tr, num + turns.Topics[i], new Color(0.22f, 0.3f, 0.45f), 22)) turns.ChooseTopic(i);
+                    }
+                    break;
+
                 case TurnPhase.Landed:
                     var btn = new Rect(r.center.x - 130 * s, area.y + 4 * s, 260 * s, 70 * s);
                     if (BigButton(btn, "START", new Color(0.2f, 0.65f, 0.3f))) turns.StartTimer();
@@ -237,7 +256,7 @@ namespace PartyGame
                     break;
 
                 case TurnPhase.Scoring:
-                    GUI.Label(new Rect(r.x, area.y - 4 * s, r.width, 30 * s), "<b>Czas minął!</b> Ile punktów dostaje drużyna? (kliknij albo cyfra = liczba haseł)", center);
+                    GUI.Label(new Rect(r.x, area.y - 4 * s, r.width, 30 * s), rule.timeSeconds > 0 ? "<b>Czas minął!</b> Ile punktów dostaje drużyna? (kliknij albo cyfra = liczba haseł)" : "MG czyta pytania. Ile punktów dostaje drużyna? (kliknij albo cyfra = liczba poprawnych)", center);
                     int n = rule.maxAnswers + 1;
                     float bw = Mathf.Min(86 * s, (r.width - 40 * s) / n - 6 * s), bh = 70 * s;
                     float bx = r.center.x - (n * (bw + 6 * s) - 6 * s) * 0.5f;
@@ -255,6 +274,57 @@ namespace PartyGame
                     break;
             }
         }
+
+        string hitsterInput = "";
+        int hitsterInputSong = -1;
+
+        // Year timeline: host types the song's year when placed correctly
+        void DrawHitster(TeamDef team, CategoryDef c)
+        {
+            float s = scale;
+            var cfg = turns.Config;
+            if (hitsterInputSong != turns.HitsterSongsPlayed) { hitsterInput = ""; hitsterInputSong = turns.HitsterSongsPlayed; }
+
+            var r = CenterPanel(1260, 400);
+            Swatch(new Rect(r.x, r.y, r.width, 16 * s), c.UnityColor);
+            GUI.Label(new Rect(r.x, r.y + 22 * s, r.width, 36 * s), LandedIntro(team), center);
+            GUI.Label(new Rect(r.x, r.y + 52 * s, r.width, 70 * s), $"<color=#{Hex(c.UnityColor)}>{c.name.ToUpper()}</color>", new GUIStyle(big) { fontSize = Mathf.RoundToInt(52 * s) });
+            GUI.Label(new Rect(r.x, r.y + 118 * s, r.width, 30 * s),
+                $"Piosenka <b>{Mathf.Min(turns.HitsterSongsPlayed + 1, cfg.hitsterSongs)}/{cfg.hitsterSongs}</b>   ·   dobrze: <b>{turns.HitsterCorrect}</b> ({turns.HitsterCorrect * cfg.hitsterPointsPerSong} pkt)   ·   {cfg.hitsterPointsPerSong} pkt za piosenkę",
+                new GUIStyle(small) { alignment = TextAnchor.MiddleCenter });
+
+            var years = turns.HitsterYears;
+            float bw = 108 * s, gap = 12 * s;
+            float bx = r.center.x - (years.Count * bw + (years.Count - 1) * gap) * 0.5f;
+            for (int i = 0; i < years.Count; i++)
+            {
+                var br = new Rect(bx + i * (bw + gap), r.y + 160 * s, bw, bw);
+                bool fresh = i == turns.HitsterLastAdded;
+                Swatch(br, fresh ? new Color(0.95f, 0.75f, 0.15f) : c.UnityColor);
+                GUI.Label(br, $"<b>{years[i]}</b>", new GUIStyle(big) { fontSize = Mathf.RoundToInt(32 * s), normal = { textColor = fresh ? Color.black : Color.white } });
+            }
+
+            float y = r.y + 160 * s + bw + 22 * s;
+            GUI.Label(new Rect(r.x + 40 * s, y, 380 * s, 56 * s), "Dobrze? Wpisz rok piosenki:", label);
+            bool enter = Event.current.type == EventType.KeyDown && (Event.current.keyCode == KeyCode.Return || Event.current.keyCode == KeyCode.KeypadEnter);
+            GUI.SetNextControlName("hitsterYear");
+            var field = new GUIStyle(GUI.skin.textField) { fontSize = Mathf.RoundToInt(32 * s), alignment = TextAnchor.MiddleCenter };
+            string typed = GUI.TextField(new Rect(r.x + 420 * s, y, 170 * s, 56 * s), hitsterInput, 4, field);
+            hitsterInput = new string(System.Array.FindAll(typed.ToCharArray(), char.IsDigit));
+            GUI.FocusControl("hitsterYear");
+
+            bool valid = int.TryParse(hitsterInput, out int year) && year >= 1000 && year <= 2100;
+            var ok = new Rect(r.x + 610 * s, y, 280 * s, 56 * s);
+            if ((BigButton(ok, "DOBRZE (Enter)", valid ? new Color(0.2f, 0.65f, 0.3f) : new Color(0.3f, 0.3f, 0.3f), 24) || enter) && valid)
+                turns.HitsterAnswer(year);
+            var bad = new Rect(r.x + 910 * s, y, 300 * s, 56 * s);
+            if (BigButton(bad, "ŹLE", new Color(0.75f, 0.2f, 0.2f), 24))
+                turns.HitsterAnswer(0);
+        }
+
+        string LandedIntro(TeamDef team) => turns.LandedViaMystery
+            ? $"<color=#{Hex(team.color)}>{team.name}</color> trafia na pole <b>?</b> — wylosowano:"
+            : $"<color=#{Hex(team.color)}>{team.name}</color> trafia na pole:";
 
         bool BigButton(Rect r, string text, Color color, int fontSize = 36)
         {
@@ -296,10 +366,12 @@ namespace PartyGame
             TurnPhase.Moving => "Ruch pionka...",
             TurnPhase.ChoosingPath => "Rozwidlenie! Wybierz ścieżkę strzałką na klawiaturze",
             TurnPhase.CrownOffer => "Korona! T — kup, N — idź dalej",
-            TurnPhase.Landed => turns.ActiveRule != null ? "Weźcie kartę i kliknijcie START"
+            TurnPhase.Landed => turns.NeedsTopic ? "Wybierzcie kategorię pytań"
+                : turns.ActiveRule != null ? "Weźcie kartę i kliknijcie START"
                 : turns.LandedNeedsResult ? "Zagrajcie kategorię, potem MG wpisuje wynik 0–5" : "Spacja — dalej",
             TurnPhase.Timing => "Czas leci!",
-            TurnPhase.Scoring => "MG wpisuje liczbę odgadniętych haseł",
+            TurnPhase.Scoring => "MG wpisuje wynik",
+            TurnPhase.Hitster => "MG puszcza piosenkę, drużyna wskazuje miejsce na osi lat",
             TurnPhase.Settled => "Spacja / Enter — następna drużyna",
             TurnPhase.CommonChoice => "Wybór kategorii wspólnej — kliknij przycisk",
             TurnPhase.CommonRound => "Grają wszystkie drużyny",
@@ -314,7 +386,7 @@ namespace PartyGame
             if (boardCategories != null) return boardCategories;
             var used = new System.Collections.Generic.HashSet<string>();
             foreach (var t in turns.Board.Data.tiles) used.Add(t.type);
-            boardCategories = turns.Board.Data.categories.FindAll(c => used.Contains(c.id));
+            boardCategories = turns.Board.Data.categories.FindAll(c => used.Contains(c.id) && c.Kind != TileKind.Mystery);
             return boardCategories;
         }
 

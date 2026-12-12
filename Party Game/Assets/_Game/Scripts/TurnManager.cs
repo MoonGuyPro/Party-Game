@@ -5,7 +5,7 @@ using UnityEngine;
 
 namespace PartyGame
 {
-    public enum TurnPhase { WaitingForRoll, Rolling, Moving, ChoosingPath, CrownOffer, Landed, Timing, Scoring, Settled, CommonChoice, CommonRound }
+    public enum TurnPhase { WaitingForRoll, Rolling, Moving, ChoosingPath, CrownOffer, Landed, Timing, Scoring, Hitster, Settled, CommonChoice, CommonRound }
 
     [Serializable]
     public class TeamState
@@ -49,9 +49,16 @@ namespace PartyGame
 
         public bool LandedNeedsResult => LandedCategory != null && LandedCategory.Kind == TileKind.Category;
         public CategoryRule ActiveRule { get; private set; }
+        public bool LandedViaMystery { get; private set; }
         public float TimeLeft => Phase == TurnPhase.Timing ? Mathf.Max(0f, timerEnd - Time.time) : 0f;
 
+        public IReadOnlyList<string> Topics => topics;
+        public string ChosenTopic { get; private set; }
+        public bool NeedsTopic => topics != null && topics.Length > 0 && ChosenTopic == null;
+
         float timerEnd;
+        string[] topics;
+        readonly List<int> hitsterYears = new();
 
         readonly List<Pawn> pawns = new();
         readonly List<TeamState> teams = new();
@@ -151,9 +158,67 @@ namespace PartyGame
             return true;
         }
 
+        public IReadOnlyList<int> HitsterYears => hitsterYears;
+        public int HitsterLastAdded { get; private set; } = -1;
+        public int HitsterSongsPlayed { get; private set; }
+        public int HitsterCorrect { get; private set; }
+
+        // year > 0: correct placement, year is added; year <= 0: wrong answer
+        public bool HitsterAnswer(int year, int team = HostTeam)
+        {
+            if (Phase != TurnPhase.Hitster || team != HostTeam) return false;
+            if (year > 0)
+            {
+                int i = 0;
+                while (i < hitsterYears.Count && hitsterYears[i] <= year) i++;
+                hitsterYears.Insert(i, year);
+                HitsterLastAdded = i;
+                HitsterCorrect++;
+            }
+            else HitsterLastAdded = -1;
+            HitsterSongsPlayed++;
+            Debug.Log($"[TurnManager] Hitster: piosenka {HitsterSongsPlayed}/{config.hitsterSongs} " + (year > 0 ? $"dobrze ({year})" : "źle"));
+            if (HitsterSongsPlayed >= config.hitsterSongs)
+            {
+                int gain = HitsterCorrect * config.hitsterPointsPerSong;
+                AddChips(ActiveTeam, gain);
+                teams[ActiveTeam].lastGain = gain;
+                Phase = TurnPhase.Settled;
+            }
+            Notify();
+            return true;
+        }
+
+        void StartHitster()
+        {
+            hitsterYears.Clear();
+            int min = config.hitsterYearMin, max = config.hitsterYearMax;
+            int count = Mathf.Min(config.hitsterStartYears, max - min + 1);
+            while (hitsterYears.Count < count)
+            {
+                int y = UnityEngine.Random.Range(min, max + 1);
+                if (!hitsterYears.Contains(y)) hitsterYears.Add(y);
+            }
+            hitsterYears.Sort();
+            HitsterLastAdded = -1;
+            HitsterSongsPlayed = 0;
+            HitsterCorrect = 0;
+        }
+
+        public bool ChooseTopic(int option, int team = HostTeam)
+        {
+            if (Phase != TurnPhase.Landed || !NeedsTopic || !IsAllowed(team)) return false;
+            if (option < 0 || option >= topics.Length) return false;
+            ChosenTopic = topics[option];
+            if (ActiveRule.timeSeconds <= 0) Phase = TurnPhase.Scoring;
+            Debug.Log($"[TurnManager] {config.teams[ActiveTeam].name} wybiera kategorię pytań: {ChosenTopic}");
+            Notify();
+            return true;
+        }
+
         public bool StartTimer(int team = HostTeam)
         {
-            if (Phase != TurnPhase.Landed || ActiveRule == null || team != HostTeam) return false;
+            if (Phase != TurnPhase.Landed || ActiveRule == null || ActiveRule.timeSeconds <= 0 || NeedsTopic || team != HostTeam) return false;
             timerEnd = Time.time + ActiveRule.timeSeconds;
             Phase = TurnPhase.Timing;
             Notify();
@@ -198,6 +263,9 @@ namespace PartyGame
             if (!canEnd || !IsAllowed(team)) return false;
             LandedCategory = null;
             ActiveRule = null;
+            LandedViaMystery = false;
+            ChosenTopic = null;
+            topics = null;
             teams[ActiveTeam].lastGain = 0;
             if (turnPos + 1 >= turnOrder.Count)
             {
@@ -294,8 +362,17 @@ namespace PartyGame
 
             LayoutPawns(snap: false);
             LandedCategory = board.GetCategoryOf(pawn.TileId);
+            LandedViaMystery = LandedCategory != null && LandedCategory.Kind == TileKind.Mystery;
+            if (LandedViaMystery) LandedCategory = DrawMysteryCategory() ?? LandedCategory;
             ActiveRule = config.GetRule(LandedCategory?.id);
-            Phase = TurnPhase.Landed;
+            ChosenTopic = null;
+            topics = ActiveRule?.topics;
+            Phase = ActiveRule != null && !NeedsTopic && ActiveRule.timeSeconds <= 0 ? TurnPhase.Scoring : TurnPhase.Landed;
+            if (LandedCategory != null && LandedCategory.id == config.hitsterCategoryId)
+            {
+                StartHitster();
+                Phase = TurnPhase.Hitster;
+            }
             Debug.Log($"[TurnManager] Runda {Round}: {config.teams[ActiveTeam].name} stoi na polu {pawn.TileId} → {LandedCategory?.name}");
             Landed?.Invoke(ActiveTeam, pawn.TileId, LandedCategory);
             Notify();
@@ -390,6 +467,18 @@ namespace PartyGame
         }
 
         // Helpers
+
+        CategoryDef DrawMysteryCategory()
+        {
+            var pool = new List<CategoryDef>();
+            foreach (var id in config.mysteryCategoryIds)
+            {
+                var c = board.Data.GetCategory(id);
+                if (c != null && c.Kind != TileKind.Mystery) pool.Add(c);
+                else Debug.LogWarning($"[TurnManager] Unknown ? category '{id}'.");
+            }
+            return pool.Count > 0 ? pool[UnityEngine.Random.Range(0, pool.Count)] : null;
+        }
 
         void AddChips(int team, int delta)
         {

@@ -62,7 +62,13 @@ namespace PartyGame
                     break;
 
                 case TurnPhase.Landed:
-                    if (turns.ActiveRule != null)
+                    if (turns.NeedsTopic)
+                    {
+                        for (int i = 1; i < DigitKeys.Length && i <= turns.Topics.Count; i++)
+                            if (kb[DigitKeys[i]].wasPressedThisFrame || kb[NumpadKeys[i]].wasPressedThisFrame)
+                                turns.ChooseTopic(i - 1);
+                    }
+                    else if (turns.ActiveRule != null)
                     {
                         if (Pressed(kb, Key.Space, Key.Enter, Key.NumpadEnter)) turns.StartTimer();
                     }
