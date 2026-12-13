@@ -38,6 +38,10 @@ namespace PartyGame
                 if (pan != Vector2.zero) cameraRig.Pan(pan.normalized, kb.shiftKey.isPressed ? 2.5f : 1f);
             }
 
+            // Text entry phases use the keyboard for typing
+            bool typing = turns.Phase is TurnPhase.PointsEntry or TurnPhase.Hitster || turns.IsCommonPoints;
+            if (typing) return;
+
             if (kb.numpadPlusKey.wasPressedThisFrame || kb.equalsKey.wasPressedThisFrame)
                 turns.AdjustChips(turns.ActiveTeam, turns.Config.gameMasterAdjustStep);
             if (kb.numpadMinusKey.wasPressedThisFrame || kb.minusKey.wasPressedThisFrame)
@@ -84,14 +88,77 @@ namespace PartyGame
                     ReadAnswerCount(kb, turns.ActiveRule.maxAnswers);
                     break;
 
+                case TurnPhase.Challenge:
+                    if (Pressed(kb, Key.T, Key.Y)) turns.ResolveChallenge(true);
+                    if (Pressed(kb, Key.N)) turns.ResolveChallenge(false);
+                    if (Pressed(kb, Key.R)) turns.SwapChallenge();
+                    break;
+
                 case TurnPhase.Settled:
                     if (Pressed(kb, Key.Space, Key.Enter, Key.NumpadEnter)) turns.EndTurn();
+                    break;
+
+                case TurnPhase.CommonRound when turns.IsKtoWiecej:
+                    switch (turns.KwStage)
+                    {
+                        case KtoWiecejStage.PickTeam:
+                        case KtoWiecejStage.Ready:
+                            for (int i = 0; i < turns.TurnOrder.Count; i++)
+                                if (kb[DigitKeys[i + 1]].wasPressedThisFrame || kb[NumpadKeys[i + 1]].wasPressedThisFrame)
+                                    turns.SelectKtoWiecejTeam(turns.TurnOrder[i]);
+                            if (turns.KwStage == KtoWiecejStage.Ready && kb.spaceKey.wasPressedThisFrame) turns.StartKtoWiecejTimer();
+                            break;
+                        case KtoWiecejStage.Timing:
+                            if (Pressed(kb, Key.Enter, Key.NumpadEnter)) turns.StopKtoWiecejTimer();
+                            break;
+                        case KtoWiecejStage.Result:
+                            if (Pressed(kb, Key.T, Key.Y)) turns.ResolveKtoWiecej(true);
+                            if (Pressed(kb, Key.N)) turns.ResolveKtoWiecej(false);
+                            break;
+                        case KtoWiecejStage.Done:
+                            if (Pressed(kb, Key.Space, Key.Enter, Key.NumpadEnter)) turns.FinishCommonRound();
+                            break;
+                    }
+                    break;
+
+                case TurnPhase.CommonRound when turns.CommonItems != null:
+                    if (turns.ItemsDone)
+                    {
+                        if (Pressed(kb, Key.Space, Key.Enter, Key.NumpadEnter)) turns.FinishCommonRound();
+                        break;
+                    }
+                    for (int i = 0; i < turns.TurnOrder.Count; i++)
+                        if (kb[DigitKeys[i + 1]].wasPressedThisFrame || kb[NumpadKeys[i + 1]].wasPressedThisFrame)
+                            turns.SubmitItemWinner(turns.TurnOrder[i]);
+                    if (Pressed(kb, Key.Digit0, Key.Numpad0)) turns.SubmitItemWinner(-1);
+                    break;
+
+                case TurnPhase.CommonRound when turns.CommonAward != null:
+                    if (turns.AwardDone)
+                    {
+                        if (Pressed(kb, Key.Space, Key.Enter, Key.NumpadEnter)) turns.FinishCommonRound();
+                    }
+                    else if (turns.AwardTeam < 0)
+                    {
+                        for (int i = 0; i < turns.TurnOrder.Count; i++)
+                            if (kb[DigitKeys[i + 1]].wasPressedThisFrame || kb[NumpadKeys[i + 1]].wasPressedThisFrame)
+                                turns.SelectAwardTeam(turns.TurnOrder[i]);
+                        if (turns.CommonAward.SingleShot && Pressed(kb, Key.Digit0, Key.Numpad0)) turns.SkipAward();
+                    }
+                    else ReadAwardAnswers(kb, turns.CommonAward.maxAnswers);
                     break;
 
                 case TurnPhase.CommonRound:
                     if (Pressed(kb, Key.Space, Key.Enter, Key.NumpadEnter)) turns.FinishCommonRound();
                     break;
             }
+        }
+
+        void ReadAwardAnswers(Keyboard kb, int max)
+        {
+            for (int i = 0; i <= Mathf.Min(DigitKeys.Length - 1, max); i++)
+                if (kb[DigitKeys[i]].wasPressedThisFrame || kb[NumpadKeys[i]].wasPressedThisFrame)
+                    turns.SubmitAward(i);
         }
 
         void ReadAnswerCount(Keyboard kb, int max)

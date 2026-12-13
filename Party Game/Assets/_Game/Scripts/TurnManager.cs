@@ -5,7 +5,9 @@ using UnityEngine;
 
 namespace PartyGame
 {
-    public enum TurnPhase { WaitingForRoll, Rolling, Moving, ChoosingPath, CrownOffer, Landed, Timing, Scoring, Hitster, Settled, CommonChoice, CommonRound }
+    public enum TurnPhase { WaitingForRoll, Rolling, Moving, ChoosingPath, CrownOffer, Landed, Timing, Scoring, Hitster, PointsEntry, Challenge, Settled, CommonChoice, CommonRound }
+
+    public enum KtoWiecejStage { PickTeam, Ready, Timing, Result, Done }
 
     [Serializable]
     public class TeamState
@@ -132,6 +134,7 @@ namespace PartyGame
         {
             if (Notice != null && Time.time > noticeUntil) { Notice = null; Notify(); }
             if (Phase == TurnPhase.Timing && Time.time >= timerEnd) StopTimer();
+            if (KwStage == KtoWiecejStage.Timing && Time.time >= kwTimerEnd) StopKtoWiecejTimer();
         }
 
         // Commands (keyboard now, phones later)
@@ -155,6 +158,52 @@ namespace PartyGame
         {
             if (Phase != TurnPhase.CrownOffer || !IsAllowed(team)) return false;
             crownDecision = buy ? 1 : 0;
+            return true;
+        }
+
+        public string CurrentChallenge { get; private set; }
+        public int ChallengeSwaps { get; private set; }
+
+        // Swapping costs a drink, handled at the table
+        public bool SwapChallenge(int team = HostTeam)
+        {
+            if (Phase != TurnPhase.Challenge || !IsAllowed(team)) return false;
+            CurrentChallenge = DrawChallenge(CurrentChallenge);
+            ChallengeSwaps++;
+            Notify();
+            return true;
+        }
+
+        public bool ResolveChallenge(bool success, int team = HostTeam)
+        {
+            if (Phase != TurnPhase.Challenge || team != HostTeam) return false;
+            int before = teams[ActiveTeam].chips;
+            AddChips(ActiveTeam, success ? config.challengePoints : -config.challengePoints);
+            teams[ActiveTeam].lastGain = teams[ActiveTeam].chips - before;
+            Phase = TurnPhase.Settled;
+            Debug.Log($"[TurnManager] Wyzwanie '{CurrentChallenge}': {(success ? "podołali" : "nie podołali")} → {teams[ActiveTeam].lastGain}");
+            Notify();
+            return true;
+        }
+
+        string DrawChallenge(string exclude)
+        {
+            var list = new List<string>();
+            foreach (var c in config.challenges) if (!string.IsNullOrWhiteSpace(c)) list.Add(c.Trim());
+            if (list.Count > 1) list.Remove(exclude);
+            return list.Count > 0 ? list[UnityEngine.Random.Range(0, list.Count)] : "(brak wyzwań w GameConfig)";
+        }
+
+        // Free points entry: positive adds, negative subtracts
+        public bool SubmitPoints(int delta, int team = HostTeam)
+        {
+            if (Phase != TurnPhase.PointsEntry || team != HostTeam) return false;
+            int before = teams[ActiveTeam].chips;
+            AddChips(ActiveTeam, delta);
+            teams[ActiveTeam].lastGain = teams[ActiveTeam].chips - before;
+            Phase = TurnPhase.Settled;
+            Debug.Log($"[TurnManager] {config.teams[ActiveTeam].name}: {LandedCategory?.name} {delta:+#;-#;0} żetonów (razem {teams[ActiveTeam].chips})");
+            Notify();
             return true;
         }
 
@@ -287,6 +336,11 @@ namespace PartyGame
             CommonCategory = commonOptions[option];
             lastCommonId = CommonCategory.id;
             Phase = TurnPhase.CommonRound;
+            if (IsKtoWiecej) StartKtoWiecej();
+            AwardTeam = -1;
+            AwardDone = false;
+            ItemIndex = 0;
+            CommonPointsTeam = -1;
             Debug.Log($"[TurnManager] Runda {Round}: {config.teams[CommonChooser].name} wybiera kategorię wspólną → {CommonCategory.name}");
             Notify();
             return true;
@@ -296,6 +350,10 @@ namespace PartyGame
         public bool FinishCommonRound(int team = HostTeam)
         {
             if (Phase != TurnPhase.CommonRound || team != HostTeam) return false;
+            if (IsKtoWiecej && KwStage != KtoWiecejStage.Done) return false;
+            if (CommonAward != null && !AwardDone) return false;
+            if (CommonItems != null && !ItemsDone) return false;
+            foreach (var t in teams) t.lastGain = 0;
             CommonCategory = null;
             commonOptions.Clear();
             CommonChooser = -1;
@@ -303,6 +361,151 @@ namespace PartyGame
             Round++;
             Phase = TurnPhase.WaitingForRoll;
             cameraRig?.SetFollow(pawns[ActiveTeam].transform);
+            Notify();
+            return true;
+        }
+
+        // Points entry round (Black Jack): any team, any number of entries, host ends the round
+
+        public bool IsCommonPoints => Phase == TurnPhase.CommonRound && CommonCategory != null && CommonCategory.id == config.pointsEntryCategoryId;
+        public int CommonPointsTeam { get; private set; } = -1;
+
+        public bool SelectCommonPointsTeam(int teamIndex)
+        {
+            if (!IsCommonPoints || teamIndex < 0 || teamIndex >= teams.Count) return false;
+            CommonPointsTeam = teamIndex;
+            Notify();
+            return true;
+        }
+
+        public bool SubmitCommonPoints(int delta)
+        {
+            if (!IsCommonPoints || CommonPointsTeam < 0) return false;
+            int t = CommonPointsTeam;
+            int before = teams[t].chips;
+            AddChips(t, delta);
+            teams[t].lastGain += teams[t].chips - before;
+            Debug.Log($"[TurnManager] {CommonCategory.name}: {config.teams[t].name} {delta:+#;-#;0} (razem {teams[t].chips})");
+            CommonPointsTeam = -1;
+            Notify();
+            return true;
+        }
+
+        // Item rounds (e.g. Piosenki): each item goes to one team or nobody
+
+        public CommonItemsRule CommonItems => Phase == TurnPhase.CommonRound ? config.GetCommonItems(CommonCategory?.id) : null;
+        public int ItemIndex { get; private set; }
+        public bool ItemsDone => CommonItems != null && ItemIndex >= CommonItems.items;
+
+        // teamIndex < 0: nobody scored
+        public bool SubmitItemWinner(int teamIndex)
+        {
+            var rule = CommonItems;
+            if (rule == null || ItemsDone || teamIndex >= teams.Count) return false;
+            if (teamIndex >= 0)
+            {
+                AddChips(teamIndex, rule.pointsPerItem);
+                teams[teamIndex].lastGain += rule.pointsPerItem;
+            }
+            ItemIndex++;
+            Debug.Log($"[TurnManager] {CommonCategory.name} {ItemIndex}/{rule.items}: {(teamIndex >= 0 ? config.teams[teamIndex].name : "nikt")}");
+            Notify();
+            return true;
+        }
+
+        // Award rounds (e.g. Familiada): host picks the winning team and its points
+
+        public CommonAwardRule CommonAward => Phase == TurnPhase.CommonRound ? config.GetCommonAward(CommonCategory?.id) : null;
+        public int AwardTeam { get; private set; } = -1;
+        public bool AwardDone { get; private set; }
+
+        public bool SelectAwardTeam(int teamIndex)
+        {
+            if (CommonAward == null || AwardDone || teamIndex < 0 || teamIndex >= teams.Count) return false;
+            AwardTeam = teamIndex;
+            if (CommonAward.SingleShot) return SubmitAward(1);
+            Notify();
+            return true;
+        }
+
+        public bool SkipAward()
+        {
+            if (CommonAward == null || AwardDone) return false;
+            AwardTeam = -1;
+            AwardDone = true;
+            Notify();
+            return true;
+        }
+
+        public bool SubmitAward(int correctAnswers)
+        {
+            var rule = CommonAward;
+            if (rule == null || AwardDone || AwardTeam < 0) return false;
+            int gain = Mathf.Clamp(correctAnswers, 0, rule.maxAnswers) * rule.pointsPerAnswer;
+            AddChips(AwardTeam, gain);
+            teams[AwardTeam].lastGain = gain;
+            AwardDone = true;
+            Debug.Log($"[TurnManager] {CommonCategory.name}: {config.teams[AwardTeam].name} +{gain}");
+            Notify();
+            return true;
+        }
+
+        // Kto więcej: bidding happens at the table, host picks the answering team
+
+        public bool IsKtoWiecej => Phase == TurnPhase.CommonRound && CommonCategory != null && CommonCategory.id == config.ktoWiecejCategoryId;
+        public KtoWiecejStage KwStage { get; private set; }
+        public string KwTopic { get; private set; }
+        public int KwTeam { get; private set; } = -1;
+        public float KwTimeLeft => KwStage == KtoWiecejStage.Timing ? Mathf.Max(0f, kwTimerEnd - Time.time) : 0f;
+        float kwTimerEnd;
+        string lastKwTopic;
+
+        void StartKtoWiecej()
+        {
+            var list = new List<string>();
+            foreach (var s in config.ktoWiecejTopics) if (!string.IsNullOrWhiteSpace(s)) list.Add(s.Trim());
+            if (list.Count > 1) list.Remove(lastKwTopic);
+            KwTopic = list.Count > 0 ? list[UnityEngine.Random.Range(0, list.Count)] : "(brak kategorii w GameConfig)";
+            lastKwTopic = KwTopic;
+            KwTeam = -1;
+            KwStage = KtoWiecejStage.PickTeam;
+        }
+
+        public bool SelectKtoWiecejTeam(int teamIndex)
+        {
+            if (!IsKtoWiecej || KwStage is not (KtoWiecejStage.PickTeam or KtoWiecejStage.Ready)) return false;
+            if (teamIndex < 0 || teamIndex >= teams.Count) return false;
+            KwTeam = teamIndex;
+            KwStage = KtoWiecejStage.Ready;
+            Notify();
+            return true;
+        }
+
+        public bool StartKtoWiecejTimer()
+        {
+            if (!IsKtoWiecej || KwStage != KtoWiecejStage.Ready) return false;
+            kwTimerEnd = Time.time + config.ktoWiecejSeconds;
+            KwStage = KtoWiecejStage.Timing;
+            Notify();
+            return true;
+        }
+
+        public bool StopKtoWiecejTimer()
+        {
+            if (KwStage != KtoWiecejStage.Timing) return false;
+            KwStage = KtoWiecejStage.Result;
+            Notify();
+            return true;
+        }
+
+        public bool ResolveKtoWiecej(bool success)
+        {
+            if (!IsKtoWiecej || KwStage != KtoWiecejStage.Result) return false;
+            int before = teams[KwTeam].chips;
+            AddChips(KwTeam, success ? config.ktoWiecejPoints : -config.ktoWiecejPoints);
+            teams[KwTeam].lastGain = teams[KwTeam].chips - before;
+            KwStage = KtoWiecejStage.Done;
+            Debug.Log($"[TurnManager] Kto więcej '{KwTopic}': {config.teams[KwTeam].name} {(success ? "wykonali" : "nie wykonali")} → {teams[KwTeam].lastGain}");
             Notify();
             return true;
         }
@@ -372,6 +575,14 @@ namespace PartyGame
             {
                 StartHitster();
                 Phase = TurnPhase.Hitster;
+            }
+            else if (LandedCategory != null && LandedCategory.id == config.pointsEntryCategoryId)
+                Phase = TurnPhase.PointsEntry;
+            else if (LandedCategory != null && LandedCategory.id == config.challengeCategoryId)
+            {
+                CurrentChallenge = DrawChallenge(null);
+                ChallengeSwaps = 0;
+                Phase = TurnPhase.Challenge;
             }
             Debug.Log($"[TurnManager] Runda {Round}: {config.teams[ActiveTeam].name} stoi na polu {pawn.TileId} → {LandedCategory?.name}");
             Landed?.Invoke(ActiveTeam, pawn.TileId, LandedCategory);

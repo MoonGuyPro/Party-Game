@@ -42,9 +42,23 @@ Zakres lat, liczbę piosenek i punkty zmienisz w `GameConfig` → **Hitster**.
 3. Gra się 2 filmy. Za każdy poprawny tytuł jest 15 pkt, max 30 pkt.
 4. MG klika wynik: 0, 15 albo 30 pkt (z klawiatury cyfra 0–2, czyli liczba odgadniętych filmów).
 
+### Wyzwanie
+
+1. Gra losuje wyzwanie z listy i pokazuje je na ekranie.
+2. Drużyna może wymienić wyzwanie na inne, pijąc kieliszek (**WYMIEŃ** albo R). Wymieniać można wielokrotnie.
+3. MG klika **PODOŁALI** (T): +20 żetonów, albo **NIE** (N): −20 żetonów. Żetony nie spadną poniżej 0.
+
+Listę wyzwań i liczbę punktów zmienisz w `GameConfig` → **Challenge**.
+
+### Black Jack
+
+1. Drużyna gra 1–3 rundy w Black Jacka, poza grą, obstawiając swoje punkty.
+2. MG wpisuje w pole, ile punktów drużyna zyskała, albo z minusem, ile straciła (np. `30` albo `-20`), i zatwierdza (**ZATWIERDŹ** albo Enter).
+3. Żetony nie spadną poniżej 0.
+
 ### Znak zapytania (?)
 
-Pole ze znakiem zapytania losuje jedną z przypisanych kategorii, na razie Wyzwanie albo Gambling. Na ekranie widać, co wypadło, i tura toczy się dalej według zasad tej kategorii. Listę kategorii do losowania zmienisz w `GameConfig` → **Question Mark Tile**.
+Pole ze znakiem zapytania losuje jedną z przypisanych kategorii, na razie Wyzwanie albo Black Jack. Na ekranie widać, co wypadło, i tura toczy się dalej według zasad tej kategorii. Listę kategorii do losowania zmienisz w `GameConfig` → **Question Mark Tile**.
 
 ### Przebieg tury w Kalamburach, Tabu i Znanych osobach
 
@@ -56,10 +70,47 @@ Pole ze znakiem zapytania losuje jedną z przypisanych kategorii, na razie Wyzwa
 
 ## Kategorie wspólne (między rundami)
 
-Po ruchu wszystkich drużyn losują się 2 z kategorii: Kto więcej, Familiada, Piosenki, Gambling, Aktorzy, Reżyserzy, Twórcy gier. Wybiera drużyna z najmniejszą liczbą żetonów. Przy remisie wybiera ta, której pionek jest najbliżej startu, a przy dalszym remisie losowo. Kategoria z poprzedniej rundy nie wypada w losowaniu.
+Po ruchu wszystkich drużyn losują się 2 z kategorii: Kto więcej, Familiada, Piosenki, Black Jack, Aktorzy, Reżyserzy, Twórcy gier. Wybiera drużyna z najmniejszą liczbą żetonów. Przy remisie wybiera ta, której pionek jest najbliżej startu, a przy dalszym remisie losowo. Kategoria z poprzedniej rundy nie wypada w losowaniu.
 
-Zasady tych kategorii: do ustalenia.
+### Kto więcej
 
-## Pozostałe kategorie
+1. Gra losuje kategorię, np. Marki aut (bez powtórki z poprzedniego razu).
+2. Drużyny licytują się przy stole, która wymieni więcej rzeczy z tej kategorii w 30 sekund.
+3. MG wybiera drużynę, która wygrała licytację i wymienia (kliknięcie albo 1–4), a potem klika **START** (Spacja).
+4. Po 30 sekundach (albo wcześniej, Enter) MG klika **WYKONALI** (T): +30 żetonów, albo **NIE** (N): −30 żetonów dla tej drużyny.
+5. Spacja przechodzi do następnej rundy.
 
-Wyzwanie (z pola ?): zasady do ustalenia.
+Kategorie, czas i punkty zmienisz w `GameConfig` → **Kto więcej (common)**.
+
+### Familiada
+
+1. MG prowadzi Familiadę poza grą. Jest 5 odpowiedzi, każda warta 10 pkt.
+2. Drużyna, która wygra, bierze wszystkie punkty z rundy, niezależnie od tego, kto odpowiadał.
+3. MG wybiera w grze zwycięską drużynę (kliknięcie albo 1–4) i liczbę punktów: 0–50 (kliknięcie albo cyfra 0–5 = liczba odpowiedzi).
+4. Spacja przechodzi do następnej rundy.
+
+Punkty i liczbę odpowiedzi zmienisz w `GameConfig` → **Common Award Rules**.
+
+### Piosenki
+
+1. MG puszcza piosenkę poza grą. Drużyny zgłaszają się, żeby podać tytuł i wykonawcę.
+2. MG klika drużynę, która zgadła (albo 1–4), albo **NIKT** (0). Ta drużyna dostaje 10 pkt.
+3. Gra się 4 piosenki. Punkty może zdobyć każda drużyna, max 40 pkt dla jednej.
+4. Po 4 piosenkach Spacja przechodzi do następnej rundy.
+
+Liczbę piosenek i punkty zmienisz w `GameConfig` → **Common Items Rules**.
+
+### Black Jack (między rundami)
+
+1. Drużyna gra 1–3 rundy w Black Jacka przy stole, obstawiając swoje punkty.
+2. MG klika drużynę, wpisuje zysk albo stratę (z minusem) i zatwierdza. Można wpisać wynik dla kilku drużyn po kolei.
+3. **ZAKOŃCZ RUNDĘ** przechodzi do następnej rundy.
+
+### Aktorzy, Reżyserzy, Twórcy gier
+
+1. MG prowadzi rundę poza grą.
+2. MG klika drużynę, która dostaje 40 pkt (albo 1–4), albo **NIKT** (0).
+3. Spacja przechodzi do następnej rundy.
+
+Punkty zmienisz w `GameConfig` → **Common Award Rules**.
+

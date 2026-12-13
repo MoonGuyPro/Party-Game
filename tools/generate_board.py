@@ -16,7 +16,7 @@ CATEGORIES = [
     ("kielon",     "Kielon",       "#B6E33A", "drink"),
     ("wyzwanie",   "Wyzwanie",     "#8E1B3A", "pool"),
     ("znakZapytania", "?",          "#4B4B5C", "mystery"),
-    ("gambling",   "Gambling",     "#1F1F1F", "common"),
+    ("gambling",   "Black Jack",   "#1F1F1F", "common"),
     ("familiada",  "Familiada",    "#5C6BC0", "common"),
     ("aktorzy",    "Aktorzy",      "#C2185B", "common"),
     ("rezyserzy",  "Reżyserzy",    "#00897B", "common"),

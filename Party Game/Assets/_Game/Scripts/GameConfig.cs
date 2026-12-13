@@ -26,6 +26,29 @@ namespace PartyGame
         public int MaxPoints => pointsPerAnswer * maxAnswers;
     }
 
+    // Common round where the host gives points to one chosen team
+    [Serializable]
+    public class CommonAwardRule
+    {
+        public string categoryId;
+        public int pointsPerAnswer = 10;
+        public int maxAnswers = 5;
+
+        public int MaxPoints => pointsPerAnswer * maxAnswers;
+        // One fixed prize: picking the team awards it at once
+        public bool SingleShot => maxAnswers <= 1;
+    }
+
+    // Common round of several items, each one may go to any team
+    [Serializable]
+    public class CommonItemsRule
+    {
+        public string categoryId;
+        public string itemName = "Piosenka";
+        public int items = 4;
+        public int pointsPerItem = 10;
+    }
+
     [CreateAssetMenu(menuName = "Party Game/Game Config", fileName = "GameConfig")]
     public class GameConfig : ScriptableObject
     {
@@ -71,6 +94,21 @@ namespace PartyGame
         [Tooltip("Category ids drawn at random when landing on a ? tile.")]
         public string[] mysteryCategoryIds = { "wyzwanie", "gambling" };
 
+        [Header("Challenge")]
+        public string challengeCategoryId = "wyzwanie";
+        [Tooltip("Chips won on success and lost on failure.")]
+        public int challengePoints = 20;
+        public string[] challenges =
+        {
+            "Wygraj w siłowaniu na rękę z wybraną drużyną",
+            "Zrób 20 pompek",
+            "Zaśpiewaj refren wybranej piosenki z pamięci",
+        };
+
+        [Header("Black Jack")]
+        [Tooltip("Category where the host types the points won or lost (negative subtracts).")]
+        public string pointsEntryCategoryId = "gambling";
+
         [Header("Hitster")]
         public string hitsterCategoryId = "hitster";
         public int hitsterStartYears = 5;
@@ -90,6 +128,34 @@ namespace PartyGame
         public string[] commonCategoryIds = { "ktoWiecej", "familiada", "piosenki", "gambling", "aktorzy", "rezyserzy", "tworcyGier" };
         public int commonChoiceCount = 2;
         public bool avoidRepeatCommonCategory = true;
+
+        [Header("Kto więcej (common)")]
+        public string ktoWiecejCategoryId = "ktoWiecej";
+        public int ktoWiecejSeconds = 30;
+        [Tooltip("Chips added on success or subtracted on failure for the answering team.")]
+        public int ktoWiecejPoints = 30;
+        public string[] ktoWiecejTopics = { "Marki aut", "Polskie firmy", "Marki kosmetyków" };
+
+        [Header("Common award rounds")]
+        public CommonAwardRule[] commonAwardRules =
+        {
+            new() { categoryId = "familiada", pointsPerAnswer = 10, maxAnswers = 5 },
+            new() { categoryId = "aktorzy",    pointsPerAnswer = 40, maxAnswers = 1 },
+            new() { categoryId = "rezyserzy",  pointsPerAnswer = 40, maxAnswers = 1 },
+            new() { categoryId = "tworcyGier", pointsPerAnswer = 40, maxAnswers = 1 },
+        };
+
+        public CommonAwardRule GetCommonAward(string categoryId) =>
+            categoryId == null ? null : Array.Find(commonAwardRules, r => r.categoryId == categoryId);
+
+        [Header("Common item rounds")]
+        public CommonItemsRule[] commonItemsRules =
+        {
+            new() { categoryId = "piosenki", itemName = "Piosenka", items = 4, pointsPerItem = 10 },
+        };
+
+        public CommonItemsRule GetCommonItems(string categoryId) =>
+            categoryId == null ? null : Array.Find(commonItemsRules, r => r.categoryId == categoryId);
 
         [Header("Turn order")]
         public bool randomizeTurnOrder = true;
