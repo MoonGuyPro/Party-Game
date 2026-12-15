@@ -120,7 +120,8 @@
     1
    ],
    "crownSpot": false,
-   "casino": false
+   "casino": false,
+   "shop": false
   },
   {
    "id": 1,
@@ -131,7 +132,8 @@
     2
    ],
    "crownSpot": false,
-   "casino": false
+   "casino": false,
+   "shop": false
   },
   {
    "id": 2,
@@ -142,7 +144,8 @@
     3
    ],
    "crownSpot": false,
-   "casino": false
+   "casino": false,
+   "shop": false
   },
   {
    "id": 3,
@@ -153,7 +156,8 @@
     4
    ],
    "crownSpot": false,
-   "casino": false
+   "casino": false,
+   "shop": false
   },
   {
    "id": 4,
@@ -164,7 +168,8 @@
     5
    ],
    "crownSpot": false,
-   "casino": false
+   "casino": false,
+   "shop": false
   },
   {
    "id": 5,
@@ -175,7 +180,8 @@
     6
    ],
    "crownSpot": false,
-   "casino": false
+   "casino": false,
+   "shop": false
   },
   {
    "id": 6,
@@ -186,7 +192,8 @@
     7
    ],
    "crownSpot": false,
-   "casino": false
+   "casino": false,
+   "shop": false
   },
   {
    "id": 7,
@@ -197,7 +204,8 @@
     8
    ],
    "crownSpot": false,
-   "casino": false
+   "casino": false,
+   "shop": false
   },
   {
    "id": 8,
@@ -209,7 +217,8 @@
     70
    ],
    "crownSpot": false,
-   "casino": false
+   "casino": false,
+   "shop": false
   },
   {
    "id": 9,
@@ -220,7 +229,8 @@
     10
    ],
    "crownSpot": false,
-   "casino": false
+   "casino": false,
+   "shop": false
   },
   {
    "id": 10,
@@ -231,7 +241,8 @@
     11
    ],
    "crownSpot": false,
-   "casino": false
+   "casino": false,
+   "shop": false
   },
   {
    "id": 11,
@@ -242,7 +253,8 @@
     12
    ],
    "crownSpot": false,
-   "casino": false
+   "casino": false,
+   "shop": false
   },
   {
    "id": 12,
@@ -253,7 +265,8 @@
     13
    ],
    "crownSpot": false,
-   "casino": false
+   "casino": false,
+   "shop": false
   },
   {
    "id": 13,
@@ -264,7 +277,8 @@
     14
    ],
    "crownSpot": false,
-   "casino": false
+   "casino": false,
+   "shop": true
   },
   {
    "id": 14,
@@ -275,7 +289,8 @@
     15
    ],
    "crownSpot": false,
-   "casino": false
+   "casino": false,
+   "shop": false
   },
   {
    "id": 15,
@@ -286,7 +301,8 @@
     16
    ],
    "crownSpot": false,
-   "casino": false
+   "casino": false,
+   "shop": false
   },
   {
    "id": 16,
@@ -297,7 +313,8 @@
     17
    ],
    "crownSpot": false,
-   "casino": false
+   "casino": false,
+   "shop": false
   },
   {
    "id": 17,
@@ -308,7 +325,8 @@
     18
    ],
    "crownSpot": false,
-   "casino": false
+   "casino": false,
+   "shop": false
   },
   {
    "id": 18,
@@ -319,7 +337,8 @@
     19
    ],
    "crownSpot": false,
-   "casino": false
+   "casino": false,
+   "shop": false
   },
   {
    "id": 19,
@@ -330,7 +349,8 @@
     20
    ],
    "crownSpot": false,
-   "casino": false
+   "casino": false,
+   "shop": false
   },
   {
    "id": 20,
@@ -341,7 +361,8 @@
     21
    ],
    "crownSpot": true,
-   "casino": false
+   "casino": false,
+   "shop": false
   },
   {
    "id": 21,
@@ -352,7 +373,8 @@
     22
    ],
    "crownSpot": false,
-   "casino": false
+   "casino": false,
+   "shop": false
   },
   {
    "id": 22,
@@ -363,7 +385,8 @@
     23
    ],
    "crownSpot": false,
-   "casino": false
+   "casino": false,
+   "shop": false
   },
   {
    "id": 23,
@@ -374,7 +397,8 @@
     24
    ],
    "crownSpot": false,
-   "casino": false
+   "casino": false,
+   "shop": false
   },
   {
    "id": 24,
@@ -385,7 +409,8 @@
     25
    ],
    "crownSpot": false,
-   "casino": false
+   "casino": false,
+   "shop": false
   },
   {
    "id": 25,
@@ -396,7 +421,8 @@
     26
    ],
    "crownSpot": false,
-   "casino": false
+   "casino": false,
+   "shop": false
   },
   {
    "id": 26,
@@ -407,7 +433,8 @@
     27
    ],
    "crownSpot": false,
-   "casino": false
+   "casino": false,
+   "shop": false
   },
   {
    "id": 27,
@@ -418,7 +445,8 @@
     28
    ],
    "crownSpot": false,
-   "casino": false
+   "casino": false,
+   "shop": true
   },
   {
    "id": 28,
@@ -429,7 +457,8 @@
     29
    ],
    "crownSpot": false,
-   "casino": false
+   "casino": false,
+   "shop": false
   },
   {
    "id": 29,
@@ -440,7 +469,8 @@
     30
    ],
    "crownSpot": false,
-   "casino": false
+   "casino": false,
+   "shop": false
   },
   {
    "id": 30,
@@ -452,7 +482,8 @@
     92
    ],
    "crownSpot": false,
-   "casino": false
+   "casino": false,
+   "shop": false
   },
   {
    "id": 31,
@@ -463,7 +494,8 @@
     32
    ],
    "crownSpot": true,
-   "casino": false
+   "casino": false,
+   "shop": false
   },
   {
    "id": 32,
@@ -474,7 +506,8 @@
     33
    ],
    "crownSpot": false,
-   "casino": false
+   "casino": false,
+   "shop": false
   },
   {
    "id": 33,
@@ -485,7 +518,8 @@
     34
    ],
    "crownSpot": false,
-   "casino": false
+   "casino": false,
+   "shop": false
   },
   {
    "id": 34,
@@ -496,7 +530,8 @@
     35
    ],
    "crownSpot": false,
-   "casino": false
+   "casino": false,
+   "shop": false
   },
   {
    "id": 35,
@@ -507,7 +542,8 @@
     36
    ],
    "crownSpot": false,
-   "casino": false
+   "casino": false,
+   "shop": false
   },
   {
    "id": 36,
@@ -518,7 +554,8 @@
     37
    ],
    "crownSpot": false,
-   "casino": false
+   "casino": false,
+   "shop": false
   },
   {
    "id": 37,
@@ -529,7 +566,8 @@
     38
    ],
    "crownSpot": false,
-   "casino": false
+   "casino": false,
+   "shop": false
   },
   {
    "id": 38,
@@ -540,7 +578,8 @@
     39
    ],
    "crownSpot": false,
-   "casino": false
+   "casino": false,
+   "shop": false
   },
   {
    "id": 39,
@@ -551,7 +590,8 @@
     40
    ],
    "crownSpot": false,
-   "casino": false
+   "casino": false,
+   "shop": false
   },
   {
    "id": 40,
@@ -562,7 +602,8 @@
     41
    ],
    "crownSpot": false,
-   "casino": false
+   "casino": false,
+   "shop": false
   },
   {
    "id": 41,
@@ -573,7 +614,8 @@
     42
    ],
    "crownSpot": true,
-   "casino": false
+   "casino": false,
+   "shop": false
   },
   {
    "id": 42,
@@ -584,7 +626,8 @@
     43
    ],
    "crownSpot": false,
-   "casino": false
+   "casino": false,
+   "shop": false
   },
   {
    "id": 43,
@@ -595,7 +638,8 @@
     44
    ],
    "crownSpot": false,
-   "casino": false
+   "casino": false,
+   "shop": false
   },
   {
    "id": 44,
@@ -606,7 +650,8 @@
     45
    ],
    "crownSpot": false,
-   "casino": false
+   "casino": false,
+   "shop": false
   },
   {
    "id": 45,
@@ -617,7 +662,8 @@
     46
    ],
    "crownSpot": false,
-   "casino": false
+   "casino": false,
+   "shop": true
   },
   {
    "id": 46,
@@ -628,7 +674,8 @@
     47
    ],
    "crownSpot": false,
-   "casino": false
+   "casino": false,
+   "shop": false
   },
   {
    "id": 47,
@@ -639,7 +686,8 @@
     48
    ],
    "crownSpot": false,
-   "casino": false
+   "casino": false,
+   "shop": false
   },
   {
    "id": 48,
@@ -650,7 +698,8 @@
     49
    ],
    "crownSpot": false,
-   "casino": false
+   "casino": false,
+   "shop": false
   },
   {
    "id": 49,
@@ -661,7 +710,8 @@
     50
    ],
    "crownSpot": false,
-   "casino": false
+   "casino": false,
+   "shop": false
   },
   {
    "id": 50,
@@ -672,7 +722,8 @@
     51
    ],
    "crownSpot": true,
-   "casino": false
+   "casino": false,
+   "shop": false
   },
   {
    "id": 51,
@@ -683,7 +734,8 @@
     52
    ],
    "crownSpot": false,
-   "casino": false
+   "casino": false,
+   "shop": false
   },
   {
    "id": 52,
@@ -694,7 +746,8 @@
     53
    ],
    "crownSpot": false,
-   "casino": false
+   "casino": false,
+   "shop": false
   },
   {
    "id": 53,
@@ -705,7 +758,8 @@
     54
    ],
    "crownSpot": false,
-   "casino": false
+   "casino": false,
+   "shop": false
   },
   {
    "id": 54,
@@ -716,7 +770,8 @@
     55
    ],
    "crownSpot": false,
-   "casino": false
+   "casino": false,
+   "shop": false
   },
   {
    "id": 55,
@@ -727,7 +782,8 @@
     56
    ],
    "crownSpot": false,
-   "casino": false
+   "casino": false,
+   "shop": false
   },
   {
    "id": 56,
@@ -739,7 +795,8 @@
     83
    ],
    "crownSpot": false,
-   "casino": false
+   "casino": false,
+   "shop": false
   },
   {
    "id": 57,
@@ -750,7 +807,8 @@
     58
    ],
    "crownSpot": false,
-   "casino": false
+   "casino": false,
+   "shop": false
   },
   {
    "id": 58,
@@ -761,7 +819,8 @@
     59
    ],
    "crownSpot": false,
-   "casino": false
+   "casino": false,
+   "shop": false
   },
   {
    "id": 59,
@@ -772,7 +831,8 @@
     60
    ],
    "crownSpot": false,
-   "casino": false
+   "casino": false,
+   "shop": false
   },
   {
    "id": 60,
@@ -783,7 +843,8 @@
     61
    ],
    "crownSpot": true,
-   "casino": false
+   "casino": false,
+   "shop": false
   },
   {
    "id": 61,
@@ -794,7 +855,8 @@
     62
    ],
    "crownSpot": false,
-   "casino": false
+   "casino": false,
+   "shop": false
   },
   {
    "id": 62,
@@ -805,7 +867,8 @@
     63
    ],
    "crownSpot": false,
-   "casino": false
+   "casino": false,
+   "shop": false
   },
   {
    "id": 63,
@@ -816,7 +879,8 @@
     64
    ],
    "crownSpot": false,
-   "casino": false
+   "casino": false,
+   "shop": true
   },
   {
    "id": 64,
@@ -827,7 +891,8 @@
     65
    ],
    "crownSpot": false,
-   "casino": false
+   "casino": false,
+   "shop": false
   },
   {
    "id": 65,
@@ -838,7 +903,8 @@
     66
    ],
    "crownSpot": false,
-   "casino": false
+   "casino": false,
+   "shop": false
   },
   {
    "id": 66,
@@ -849,7 +915,8 @@
     67
    ],
    "crownSpot": false,
-   "casino": false
+   "casino": false,
+   "shop": false
   },
   {
    "id": 67,
@@ -860,7 +927,8 @@
     68
    ],
    "crownSpot": false,
-   "casino": false
+   "casino": false,
+   "shop": false
   },
   {
    "id": 68,
@@ -871,7 +939,8 @@
     69
    ],
    "crownSpot": false,
-   "casino": false
+   "casino": false,
+   "shop": false
   },
   {
    "id": 69,
@@ -882,7 +951,8 @@
     0
    ],
    "crownSpot": false,
-   "casino": false
+   "casino": false,
+   "shop": false
   },
   {
    "id": 70,
@@ -893,7 +963,8 @@
     71
    ],
    "crownSpot": false,
-   "casino": false
+   "casino": false,
+   "shop": false
   },
   {
    "id": 71,
@@ -904,7 +975,8 @@
     72
    ],
    "crownSpot": false,
-   "casino": false
+   "casino": false,
+   "shop": false
   },
   {
    "id": 72,
@@ -915,7 +987,8 @@
     73
    ],
    "crownSpot": false,
-   "casino": true
+   "casino": true,
+   "shop": false
   },
   {
    "id": 73,
@@ -926,7 +999,8 @@
     74
    ],
    "crownSpot": false,
-   "casino": false
+   "casino": false,
+   "shop": false
   },
   {
    "id": 74,
@@ -937,7 +1011,8 @@
     75
    ],
    "crownSpot": false,
-   "casino": false
+   "casino": false,
+   "shop": false
   },
   {
    "id": 75,
@@ -948,7 +1023,8 @@
     76
    ],
    "crownSpot": false,
-   "casino": false
+   "casino": false,
+   "shop": false
   },
   {
    "id": 76,
@@ -959,7 +1035,8 @@
     77
    ],
    "crownSpot": false,
-   "casino": false
+   "casino": false,
+   "shop": false
   },
   {
    "id": 77,
@@ -970,7 +1047,8 @@
     78
    ],
    "crownSpot": false,
-   "casino": false
+   "casino": false,
+   "shop": false
   },
   {
    "id": 78,
@@ -981,7 +1059,8 @@
     79
    ],
    "crownSpot": false,
-   "casino": false
+   "casino": false,
+   "shop": false
   },
   {
    "id": 79,
@@ -992,7 +1071,8 @@
     80
    ],
    "crownSpot": false,
-   "casino": false
+   "casino": false,
+   "shop": false
   },
   {
    "id": 80,
@@ -1003,7 +1083,8 @@
     81
    ],
    "crownSpot": false,
-   "casino": false
+   "casino": false,
+   "shop": false
   },
   {
    "id": 81,
@@ -1014,7 +1095,8 @@
     82
    ],
    "crownSpot": false,
-   "casino": false
+   "casino": false,
+   "shop": false
   },
   {
    "id": 82,
@@ -1025,7 +1107,8 @@
     40
    ],
    "crownSpot": false,
-   "casino": false
+   "casino": false,
+   "shop": false
   },
   {
    "id": 83,
@@ -1036,7 +1119,8 @@
     84
    ],
    "crownSpot": false,
-   "casino": false
+   "casino": false,
+   "shop": false
   },
   {
    "id": 84,
@@ -1047,7 +1131,8 @@
     85
    ],
    "crownSpot": false,
-   "casino": false
+   "casino": false,
+   "shop": false
   },
   {
    "id": 85,
@@ -1058,7 +1143,8 @@
     86
    ],
    "crownSpot": false,
-   "casino": true
+   "casino": true,
+   "shop": false
   },
   {
    "id": 86,
@@ -1069,7 +1155,8 @@
     87
    ],
    "crownSpot": false,
-   "casino": false
+   "casino": false,
+   "shop": false
   },
   {
    "id": 87,
@@ -1080,7 +1167,8 @@
     88
    ],
    "crownSpot": true,
-   "casino": false
+   "casino": false,
+   "shop": false
   },
   {
    "id": 88,
@@ -1091,7 +1179,8 @@
     89
    ],
    "crownSpot": false,
-   "casino": false
+   "casino": false,
+   "shop": false
   },
   {
    "id": 89,
@@ -1102,7 +1191,8 @@
     90
    ],
    "crownSpot": false,
-   "casino": false
+   "casino": false,
+   "shop": false
   },
   {
    "id": 90,
@@ -1113,7 +1203,8 @@
     91
    ],
    "crownSpot": false,
-   "casino": false
+   "casino": false,
+   "shop": false
   },
   {
    "id": 91,
@@ -1124,7 +1215,8 @@
     66
    ],
    "crownSpot": false,
-   "casino": false
+   "casino": false,
+   "shop": false
   },
   {
    "id": 92,
@@ -1135,7 +1227,8 @@
     93
    ],
    "crownSpot": false,
-   "casino": false
+   "casino": false,
+   "shop": false
   },
   {
    "id": 93,
@@ -1146,7 +1239,8 @@
     94
    ],
    "crownSpot": false,
-   "casino": false
+   "casino": false,
+   "shop": false
   },
   {
    "id": 94,
@@ -1157,7 +1251,8 @@
     95
    ],
    "crownSpot": false,
-   "casino": true
+   "casino": true,
+   "shop": false
   },
   {
    "id": 95,
@@ -1168,7 +1263,8 @@
     96
    ],
    "crownSpot": false,
-   "casino": false
+   "casino": false,
+   "shop": false
   },
   {
    "id": 96,
@@ -1179,7 +1275,8 @@
     97
    ],
    "crownSpot": true,
-   "casino": false
+   "casino": false,
+   "shop": false
   },
   {
    "id": 97,
@@ -1190,7 +1287,8 @@
     98
    ],
    "crownSpot": false,
-   "casino": false
+   "casino": false,
+   "shop": false
   },
   {
    "id": 98,
@@ -1201,7 +1299,8 @@
     99
    ],
    "crownSpot": false,
-   "casino": false
+   "casino": false,
+   "shop": false
   },
   {
    "id": 99,
@@ -1212,7 +1311,8 @@
     100
    ],
    "crownSpot": false,
-   "casino": false
+   "casino": false,
+   "shop": false
   },
   {
    "id": 100,
@@ -1223,7 +1323,8 @@
     34
    ],
    "crownSpot": false,
-   "casino": false
+   "casino": false,
+   "shop": false
   }
  ]
 }

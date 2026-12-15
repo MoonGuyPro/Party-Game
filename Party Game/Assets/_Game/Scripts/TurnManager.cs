@@ -5,7 +5,7 @@ using UnityEngine;
 
 namespace PartyGame
 {
-    public enum TurnPhase { WaitingForRoll, Rolling, Moving, ChoosingPath, CrownOffer, Landed, Timing, Scoring, Hitster, PointsEntry, Challenge, Settled, CommonChoice, CommonRound, Setup, CasinoOffer }
+    public enum TurnPhase { WaitingForRoll, Rolling, Moving, ChoosingPath, CrownOffer, Landed, Timing, Scoring, Hitster, PointsEntry, Challenge, Settled, CommonChoice, CommonRound, Setup, CasinoOffer, ShopOffer, Shop }
 
     public enum KtoWiecejStage { PickTeam, Ready, Timing, Result, Done }
 
@@ -24,12 +24,16 @@ namespace PartyGame
         [SerializeField] GameConfig config;
         [SerializeField] Board board;
         [SerializeField] CameraRig cameraRig;
+        GameConfig defaultConfig;
+        const int BoardSeed = 11;
 
         public event Action StateChanged;
         public event Action<int, int, CategoryDef> Landed;
         public event Action<int> CrownBought;
 
         public GameConfig Config => config;
+        /// <summary>Values from the GameConfig asset, before the Settings menu changes them.</summary>
+        public GameConfig DefaultConfig => defaultConfig;
         public Board Board => board;
         public Crown Crown { get; private set; }
         public TurnPhase Phase { get; private set; }
@@ -77,8 +81,12 @@ namespace PartyGame
         void Awake()
         {
             if (config == null) config = GameConfig.CreateDefault();
+            // Work on a copy so menu settings never overwrite the asset
+            defaultConfig = config;
+            config = Instantiate(defaultConfig);
             if (board == null) board = FindAnyObjectByType<Board>();
             if (FindAnyObjectByType<PhoneServer>() == null) gameObject.AddComponent<PhoneServer>();
+            if (FindAnyObjectByType<MenuView>() == null) gameObject.AddComponent<MenuView>();
             if (cameraRig == null && Camera.main != null)
             {
                 cameraRig = Camera.main.GetComponent<CameraRig>();
@@ -90,7 +98,7 @@ namespace PartyGame
         {
             try
             {
-                board.Build(BoardData.LoadFromStreamingAssets());
+                BuildBoardWithSettings();
             }
             catch (Exception e)
             {
@@ -108,6 +116,39 @@ namespace PartyGame
                 cameraRig.SnapNow();
             }
             Notify();
+        }
+
+        /// <summary>Applies the saved Settings menu values and rebuilds the board (only before the game starts).</summary>
+        public void ReloadSettings()
+        {
+            if (Phase != TurnPhase.Setup) return;
+            config = Instantiate(defaultConfig);
+            BuildBoardWithSettings();
+            cameraRig?.SetOverviewBounds(board.Bounds);
+            Notify();
+        }
+
+        void BuildBoardWithSettings()
+        {
+            var data = BoardData.LoadFromStreamingAssets();
+            var saved = GameSettings.Load();
+
+            var scoring = GameSettings.DescribeScoring(config, data);
+            GameSettings.Fill(scoring, saved);
+            GameSettings.ApplyScoring(config, scoring);
+
+            var tiles = GameSettings.DescribeTiles(data);
+            int total = GameSettings.PlacedTileCount(data);
+            var fileCounts = GameSettings.TileCounts(tiles, total);
+            GameSettings.Fill(tiles, saved);
+            var counts = GameSettings.TileCounts(tiles, total);
+            bool changed = false;
+            foreach (var kv in counts)
+                if (!fileCounts.TryGetValue(kv.Key, out int n) || n != kv.Value) changed = true;
+            if (changed) GameSettings.AssignTileTypes(data, counts, BoardSeed);
+
+            board.ShopSign = config.shopSignText;
+            board.Build(data);
         }
 
         public int MaxTeams => Mathf.Min(4, config.teams.Length);
@@ -173,6 +214,49 @@ namespace PartyGame
             if (PathOptions == null || option < 0 || option >= PathOptions.Length) return false;
             chosenPath = option;
             return true;
+        }
+
+        // Shop
+
+        public bool InShop { get; private set; }
+        public int ShopTile { get; private set; } = -1;
+        static readonly CategoryDef ShopCategory = new() { id = "shop", name = "Sklep", color = "#2E86C1", kind = "shop" };
+
+        /// <summary>Last shopkeeper line and where it was said (tile id).</summary>
+        public string SpeechText { get; private set; }
+        public int SpeechTile { get; private set; } = -1;
+        public bool SpeechVisible => SpeechText != null && Time.time < speechUntil;
+        float speechUntil;
+        int shopDecision = -1;
+
+        public bool EnterShop(bool enter, int team = HostTeam)
+        {
+            if (Phase != TurnPhase.ShopOffer || !IsAllowed(team)) return false;
+            shopDecision = enter ? 1 : 0;
+            return true;
+        }
+
+        public bool LeaveShop(int team = HostTeam)
+        {
+            if (Phase != TurnPhase.Shop || !IsAllowed(team)) return false;
+            Say(config.shopLinesExit, ShopTile);
+            Phase = TurnPhase.Settled;
+            EndTurn(team);
+            return true;
+        }
+
+        /// <summary>For the item system: the shopkeeper reacts to a purchase.</summary>
+        public void SayShopBuy() => Say(config.shopLinesBuy, ShopTile);
+
+        void Say(string[] pool, int tile)
+        {
+            if (pool == null || pool.Length == 0) return;
+            string line = pool[UnityEngine.Random.Range(0, pool.Length)];
+            if (pool.Length > 1 && line == SpeechText) line = pool[(Array.IndexOf(pool, line) + 1) % pool.Length];
+            SpeechText = line;
+            SpeechTile = tile;
+            speechUntil = Time.time + config.shopkeeperLineSeconds;
+            Notify();
         }
 
         public bool EnterCasino(bool enter, int team = HostTeam)
@@ -550,6 +634,7 @@ namespace PartyGame
         IEnumerator RollAndMove()
         {
             InCasino = false;
+            InShop = false;
             Phase = TurnPhase.Rolling;
             DiceValue = UnityEngine.Random.Range(config.diceMin, config.diceMax + 1);
             Notify();
@@ -604,9 +689,30 @@ namespace PartyGame
                     yield return CasinoOfferRoutine();
                     if (InCasino) break;
                 }
+
+                if (board.GetTile(nextId).shop)
+                {
+                    Say(config.shopLinesPassing, nextId);
+                    yield return ShopOfferRoutine(nextId);
+                    if (InShop) break;
+                }
             }
 
             LayoutPawns(snap: false);
+            if (InShop)
+            {
+                LandedCategory = ShopCategory;
+                LandedViaMystery = false;
+                ActiveRule = null;
+                ChosenTopic = null;
+                topics = null;
+                Phase = TurnPhase.Shop;
+                Say(config.shopLinesEnter, ShopTile);
+                Debug.Log($"[TurnManager] Runda {Round}: {config.teams[ActiveTeam].name} wchodzi do sklepu na polu {pawn.TileId}");
+                Landed?.Invoke(ActiveTeam, pawn.TileId, LandedCategory);
+                Notify();
+                yield break;
+            }
             if (InCasino)
             {
                 LandedCategory = CasinoCategory;
@@ -642,6 +748,22 @@ namespace PartyGame
             }
             Debug.Log($"[TurnManager] Runda {Round}: {config.teams[ActiveTeam].name} stoi na polu {pawn.TileId} → {LandedCategory?.name}");
             Landed?.Invoke(ActiveTeam, pawn.TileId, LandedCategory);
+            Notify();
+        }
+
+        IEnumerator ShopOfferRoutine(int tile)
+        {
+            shopDecision = -1;
+            ShopTile = tile;
+            Phase = TurnPhase.ShopOffer;
+            Notify();
+            while (shopDecision < 0) yield return null;
+            Phase = TurnPhase.Moving;
+            if (shopDecision == 1)
+            {
+                InShop = true;
+                StepsLeft = 0;
+            }
             Notify();
         }
 

@@ -38,6 +38,7 @@ namespace PartyGame
         public int[] next;
         public bool crownSpot;
         public bool casino;
+        public bool shop;
     }
 
     [Serializable]

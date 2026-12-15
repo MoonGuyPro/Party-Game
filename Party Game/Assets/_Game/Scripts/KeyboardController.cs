@@ -8,6 +8,7 @@ namespace PartyGame
         [SerializeField] TurnManager turns;
         [SerializeField] CameraRig cameraRig;
         [SerializeField] PhoneServer phones;
+        MenuView menu;
 
         static readonly Key[] DigitKeys = { Key.Digit0, Key.Digit1, Key.Digit2, Key.Digit3, Key.Digit4, Key.Digit5, Key.Digit6, Key.Digit7, Key.Digit8, Key.Digit9 };
         static readonly Key[] NumpadKeys = { Key.Numpad0, Key.Numpad1, Key.Numpad2, Key.Numpad3, Key.Numpad4, Key.Numpad5, Key.Numpad6, Key.Numpad7, Key.Numpad8, Key.Numpad9 };
@@ -23,7 +24,7 @@ namespace PartyGame
             var kb = Keyboard.current;
             if (kb == null || turns == null) return;
 
-            if (cameraRig != null)
+            if (cameraRig != null && turns.Phase != TurnPhase.Setup)
             {
                 if (kb.tabKey.wasPressedThisFrame)
                 {
@@ -41,6 +42,10 @@ namespace PartyGame
 
             if (turns.Phase == TurnPhase.Setup)
             {
+                if (menu == null) menu = FindAnyObjectByType<MenuView>();
+                if (menu == null) return;
+                if (kb.escapeKey.wasPressedThisFrame) menu.Back();
+                if (menu.Screen != MenuScreen.Teams) return;
                 for (int n = 2; n <= turns.MaxTeams; n++)
                     if (kb[DigitKeys[n]].wasPressedThisFrame || kb[NumpadKeys[n]].wasPressedThisFrame) { turns.StartGame(n); break; }
                 return;
@@ -72,6 +77,15 @@ namespace PartyGame
                     if (arrows == null) break;
                     for (int i = 0; i < arrows.Length; i++)
                         if (kb[PathArrows.ToKey(arrows[i])].wasPressedThisFrame) { turns.ChoosePath(i); break; }
+                    break;
+
+                case TurnPhase.ShopOffer:
+                    if (Pressed(kb, Key.T, Key.Y, Key.Enter, Key.NumpadEnter)) turns.EnterShop(true);
+                    if (Pressed(kb, Key.N, Key.Escape)) turns.EnterShop(false);
+                    break;
+
+                case TurnPhase.Shop:
+                    if (Pressed(kb, Key.Space, Key.Enter, Key.NumpadEnter)) turns.LeaveShop();
                     break;
 
                 case TurnPhase.CasinoOffer:

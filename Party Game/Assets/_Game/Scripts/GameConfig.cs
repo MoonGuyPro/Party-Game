@@ -126,6 +126,40 @@ namespace PartyGame
         [Tooltip("Address shown in the QR codes. Empty = detect the computer's Wi-Fi address.")]
         public string phoneHostOverride = "";
 
+        [Header("Shop")]
+        public string shopkeeperName = "Pan Wiesiu";
+        [Tooltip("Sign on the ground by each shop.")]
+        public string shopSignText = "Sklep Pana Wiesia";
+        [Tooltip("Seconds a shopkeeper line stays on screen.")]
+        public float shopkeeperLineSeconds = 4f;
+        [Tooltip("Said when a pawn walks onto the shop tile.")]
+        public string[] shopLinesPassing =
+        {
+            "Kto zachodzi od tyłu jak pedał, ten pedał.",
+            "Kto piwo bezalkoholowe wypije, ten się zmieni w babę i mu fiutek obgnije.",
+            "Piwo na suma? Piwo to jest dobre dla dzieci.",
+        };
+        [Tooltip("Said when a team walks into the shop.")]
+        public string[] shopLinesEnter =
+        {
+            "Mhmhmhmhmhmmm, byle jak odkurzaczem, jak u obcego, bo i tak się zara nabrudzi.",
+            "U siebie rób jak u siebie, a u obcego na odpierdol. Ja nawet u siebie zrobiłem na odpierdol.",
+        };
+        [Tooltip("Said when a team buys something.")]
+        public string[] shopLinesBuy =
+        {
+            "Nawet pan Jezus wodę w alkohol zmieniał.",
+            "Po to pan Jezus dał nam oczy, żeby robić na oko, nie?",
+            "W chuj jest doskonały, kto wprowadza w błąd pały.",
+        };
+        [Tooltip("Said when a team leaves the shop.")]
+        public string[] shopLinesExit =
+        {
+            "Kto naparzać się cyka, ten po jednym piwie się zgrzy-ka.",
+            "Kto nie czeka na ziomka z otwieraniem flaszek, ten będzie grubszy niż Walaszek.",
+            "Którym ciągle baba dupę truje, tych po miesiącu strzelają chuje.",
+        };
+
         [Header("Crown")]
         public int crownPrice = 100;
         public bool buyCrownWhenPassing = true;

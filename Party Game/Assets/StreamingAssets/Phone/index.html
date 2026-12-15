@@ -13,6 +13,24 @@
   header { padding: 16px 20px; display: flex; justify-content: space-between; align-items: center; background: #333; }
   header .name { font-size: 26px; font-weight: 800; }
   header .stats { font-size: 18px; font-weight: 600; text-align: right; line-height: 1.3; }
+  header .right { display: flex; align-items: center; gap: 14px; }
+  #mapBtn { width: 58px; height: 58px; border-radius: 14px; background: rgba(0,0,0,.28); display: flex; align-items: center; justify-content: center; padding: 0; }
+  #mapBtn svg { width: 38px; height: 38px; }
+  #map { position: fixed; inset: 0; background: #14141c; display: none; flex-direction: column; z-index: 5; }
+  #map.show { display: flex; }
+  #map .bar { display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; background: #23232e; }
+  #map .bar b { font-size: 22px; margin-right: 8px; }
+  #map .close { width: 54px; height: 54px; border-radius: 14px; background: #3a3a48; font-size: 30px; font-weight: 800; }
+  #mapView { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; padding: 8px; touch-action: none; overflow: hidden; }
+  #map .tools { display: flex; gap: 10px; }
+  #map .tools button { height: 54px; min-width: 54px; padding: 0 12px; border-radius: 14px; background: #3a3a48; font-size: 16px; font-weight: 700; white-space: nowrap; }
+  #map .hint { font-size: 13px; opacity: .6; padding: 0 16px 6px; background: #23232e; }
+  #mapView svg { width: 100%; height: 100%; }
+  #legend { padding: 10px 14px 18px; display: flex; flex-wrap: wrap; gap: 8px 16px; font-size: 15px; background: #1b1b24; }
+  #legend span { display: inline-flex; align-items: center; gap: 6px; }
+  #legend i { width: 16px; height: 16px; border-radius: 50%; display: inline-block; border: 1px solid rgba(255,255,255,.4); }
+  @keyframes pulse { 0% { r: 0.3; opacity: 1; } 100% { r: 0.75; opacity: 0; } }
+  .pulse { animation: pulse 1.2s infinite; }
   main { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 20px; gap: 18px; text-align: center; }
   .label { font-size: 22px; opacity: .85; }
   .headline { font-size: 30px; font-weight: 800; }
@@ -36,14 +54,21 @@
   .yes { background: #2e9e4f; } .no { background: #555; }
   .waiting { font-size: 26px; }
   .waiting b { display: block; font-size: 36px; margin-top: 8px; }
+  .speech { max-width: 480px; background: #fffef5; color: #111; border-radius: 18px; padding: 14px 18px; font-size: 19px; line-height: 1.35; }
   #conn { position: fixed; inset: 0; background: rgba(10,10,14,.92); display: none; align-items: center; justify-content: center;
     flex-direction: column; gap: 12px; font-size: 24px; text-align: center; padding: 30px; }
   #conn.show { display: flex; }
 </style>
 </head>
 <body>
-<header id="hdr"><div class="name" id="tname">…</div><div class="stats" id="stats"></div></header>
+<header id="hdr"><div class="name" id="tname">…</div>
+  <div class="right"><div class="stats" id="stats"></div>
+    <button id="mapBtn" aria-label="Mapa"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3z"/><path d="M9 3v15M15 6v15"/></svg></button></div></header>
 <main id="main"></main>
+<div id="map"><div class="bar"><b>Mapa</b><div class="tools"><button id="mapMe">Mój pionek</button><button id="mapAll">Całość</button><button class="close" id="mapClose">✕</button></div></div>
+  <div class="hint">Rozsuń dwa palce, żeby przybliżyć, przesuwaj jednym</div>
+  <div id="mapView"></div><div id="legend"></div></div>
 <div id="conn" class="show"><div>Łączenie z grą…</div><div style="font-size:16px;opacity:.7">Telefon i komputer muszą być w tej samej sieci Wi-Fi</div></div>
 <script>
 (function () {
@@ -70,8 +95,171 @@
 
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
 
+  // Map
+  var board = null, mapOpen = false;
+  var mapEl = document.getElementById('map');
+  document.getElementById('mapBtn').onclick = function () {
+    mapOpen = true; mapEl.classList.add('show');
+    if (!board) fetch('/board.json', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (b) { board = b; drawMap(); });
+    else drawMap();
+  };
+  document.getElementById('mapClose').onclick = function () { mapOpen = false; mapEl.classList.remove('show'); };
+  document.getElementById('mapAll').onclick = function () { vb = null; drawMap(); };
+  document.getElementById('mapMe').onclick = function () {
+    if (!board || !state || !full) return;
+    var t = board.tiles[state.teams[state.team].tile];
+    var w = full.w / 2.5, h = full.h / 2.5;
+    vb = { x: t.x - w / 2, y: -t.z - h / 2, w: w, h: h };
+    applyVB();
+  };
+
+  // Zoom and pan
+  var vb = null, full = null, root = null, pointers = {}, lastPinch = 0;
+  var view = document.getElementById('mapView');
+  function applyVB() { if (root && vb) root.setAttribute('viewBox', vb.x + ' ' + vb.y + ' ' + vb.w + ' ' + vb.h); }
+  function unitsPerPx() { return Math.max(vb.w / view.clientWidth, vb.h / view.clientHeight); }
+  function toSvg(px, py) {
+    var r = view.getBoundingClientRect(), k = unitsPerPx();
+    return { x: vb.x + (px - r.left - (r.width - vb.w / k) / 2) * k, y: vb.y + (py - r.top - (r.height - vb.h / k) / 2) * k };
+  }
+  function zoomAt(px, py, f) {
+    var w = Math.min(full.w, Math.max(full.w / 6, vb.w / f));
+    f = vb.w / w;
+    var p = toSvg(px, py);
+    vb = { x: p.x - (p.x - vb.x) / f, y: p.y - (p.y - vb.y) / f, w: vb.w / f, h: vb.h / f };
+    applyVB();
+  }
+  function pinchInfo() {
+    var ps = Object.keys(pointers).map(function (k) { return pointers[k]; });
+    return { d: Math.hypot(ps[0].x - ps[1].x, ps[0].y - ps[1].y), x: (ps[0].x + ps[1].x) / 2, y: (ps[0].y + ps[1].y) / 2 };
+  }
+  view.addEventListener('pointerdown', function (e) {
+    pointers[e.pointerId] = { x: e.clientX, y: e.clientY };
+    if (Object.keys(pointers).length === 2) lastPinch = pinchInfo().d;
+  });
+  view.addEventListener('pointermove', function (e) {
+    if (!pointers[e.pointerId] || !vb) return;
+    var prev = pointers[e.pointerId];
+    var n = Object.keys(pointers).length;
+    if (n === 1) {
+      var k = unitsPerPx();
+      vb.x -= (e.clientX - prev.x) * k;
+      vb.y -= (e.clientY - prev.y) * k;
+      pointers[e.pointerId] = { x: e.clientX, y: e.clientY };
+      applyVB();
+    } else if (n === 2) {
+      pointers[e.pointerId] = { x: e.clientX, y: e.clientY };
+      var pi = pinchInfo();
+      if (lastPinch > 0) zoomAt(pi.x, pi.y, pi.d / lastPinch);
+      lastPinch = pi.d;
+    }
+  });
+  function up(e) { delete pointers[e.pointerId]; lastPinch = 0; }
+  view.addEventListener('pointerup', up);
+  view.addEventListener('pointercancel', up);
+  view.addEventListener('wheel', function (e) { if (vb) { e.preventDefault(); zoomAt(e.clientX, e.clientY, e.deltaY < 0 ? 1.2 : 1 / 1.2); } }, { passive: false });
+
+  var NS = 'http://www.w3.org/2000/svg';
+  function svg(tag, attrs, parent) {
+    var e = document.createElementNS(NS, tag);
+    for (var k in attrs) e.setAttribute(k, attrs[k]);
+    if (parent) parent.appendChild(e);
+    return e;
+  }
+  function label(parent, x, y, text, size, color) {
+    var t = svg('text', { x: x, y: y, 'font-size': size, fill: color, 'text-anchor': 'middle', 'dominant-baseline': 'central', 'font-weight': 800 }, parent);
+    t.textContent = text;
+    return t;
+  }
+
+  function drawMap() {
+    if (!board || !state || !mapOpen) return;
+    var cats = {};
+    board.categories.forEach(function (c) { cats[c.id] = c; });
+    var minX = 1e9, maxX = -1e9, minZ = 1e9, maxZ = -1e9;
+    board.tiles.forEach(function (t) { minX = Math.min(minX, t.x); maxX = Math.max(maxX, t.x); minZ = Math.min(minZ, t.z); maxZ = Math.max(maxZ, t.z); });
+    full = { x: minX - 1.2, y: -maxZ - 1.2, w: maxX - minX + 2.4, h: maxZ - minZ + 2.4 };
+    if (!vb) vb = { x: full.x, y: full.y, w: full.w, h: full.h };
+    root = svg('svg', {});
+    applyVB();
+
+    // Paths
+    board.tiles.forEach(function (t) {
+      t.next.forEach(function (n) {
+        var o = board.tiles[n];
+        svg('line', { x1: t.x, y1: -t.z, x2: o.x, y2: -o.z, stroke: '#a88f68', 'stroke-width': 0.16 }, root);
+      });
+    });
+    // Tiles
+    board.tiles.forEach(function (t) {
+      var c = cats[t.type] || { color: '#f0f', kind: 'category' };
+      if (t.crownSpot) svg('circle', { cx: t.x, cy: -t.z, r: 0.5, fill: 'none', stroke: '#FFC83A', 'stroke-width': 0.08 }, root);
+      if (t.casino) svg('circle', { cx: t.x, cy: -t.z, r: 0.5, fill: 'none', stroke: '#C0182A', 'stroke-width': 0.12 }, root);
+      var start = c.kind === 'start';
+      svg('circle', { cx: t.x, cy: -t.z, r: start ? 0.48 : 0.38, fill: c.color, stroke: '#00000088', 'stroke-width': 0.05 }, root);
+      if (c.kind === 'mystery') label(root, t.x, -t.z + 0.02, '?', 0.5, '#fff');
+      if (start) label(root, t.x, -t.z, 'START', 0.2, '#222');
+      if (t.shop) {
+        svg('circle', { cx: t.x, cy: -t.z, r: 0.5, fill: 'none', stroke: '#2E86C1', 'stroke-width': 0.12 }, root);
+        svg('circle', { cx: t.x + 0.42, cy: -t.z - 0.42, r: 0.26, fill: '#1E5A8C', stroke: '#9CD3FF', 'stroke-width': 0.05 }, root);
+        label(root, t.x + 0.42, -t.z - 0.41, 'S', 0.3, '#fff');
+      }
+      if (t.casino) {
+        svg('circle', { cx: t.x + 0.42, cy: -t.z - 0.42, r: 0.26, fill: '#7a0f1a', stroke: '#D4A017', 'stroke-width': 0.05 }, root);
+        label(root, t.x + 0.42, -t.z - 0.41, '$', 0.36, '#FFD24A');
+      }
+    });
+    // Crown
+    if (state.crown >= 0) {
+      var ct = board.tiles[state.crown];
+      var cx = ct.x, cy = -ct.z, k = 0.62;
+      var pts = [[-0.5, 0.3], [-0.5, -0.25], [-0.25, 0.02], [0, -0.42], [0.25, 0.02], [0.5, -0.25], [0.5, 0.3]]
+        .map(function (q) { return (cx + q[0] * k) + ',' + (cy + q[1] * k); }).join(' ');
+      svg('polygon', { points: pts, fill: '#FFD24A', stroke: '#5a3d00', 'stroke-width': 0.05, 'stroke-linejoin': 'round' }, root);
+    }
+    // Pawns (spread out when sharing a tile)
+    var byTile = {};
+    state.teams.forEach(function (tm, i) { (byTile[tm.tile] = byTile[tm.tile] || []).push(i); });
+    Object.keys(byTile).forEach(function (tileId) {
+      var list = byTile[tileId], t = board.tiles[tileId];
+      list.forEach(function (i, k) {
+        var a = list.length > 1 ? (k / list.length) * Math.PI * 2 - Math.PI / 2 : 0;
+        var d = list.length > 1 ? 0.3 : 0;
+        var x = t.x + Math.cos(a) * d, y = -t.z + Math.sin(a) * d;
+        var tm = state.teams[i], me = i === state.team;
+        if (me) svg('circle', { cx: x, cy: y, r: 0.3, fill: 'none', stroke: tm.color, 'stroke-width': 0.1, 'class': 'pulse' }, root);
+        svg('circle', { cx: x, cy: y, r: me ? 0.32 : 0.27, fill: tm.color, stroke: me ? '#fff' : '#111', 'stroke-width': me ? 0.1 : 0.06 }, root);
+      });
+    });
+
+    view.innerHTML = '';
+    view.appendChild(root);
+
+    // Legend
+    var lg = document.getElementById('legend');
+    lg.innerHTML = '';
+    function item(colorOrText, text, isGlyph, glyphColor) {
+      var sp = el('span');
+      if (isGlyph) { var g = el('b', null, colorOrText); g.style.color = glyphColor; sp.appendChild(g); }
+      else { var dot = el('i'); dot.style.background = colorOrText; sp.appendChild(dot); }
+      sp.appendChild(document.createTextNode(text));
+      lg.appendChild(sp);
+    }
+    state.teams.forEach(function (tm, i) { item(tm.color, tm.name + (i === state.team ? ' (wy)' : ''), false); });
+    item('♛', 'Korona', true, '#FFD24A');
+    item('$', 'Kasyno', true, '#FFD24A');
+    item('S', 'Sklep', true, '#6FB7FF');
+    var used = {};
+    board.tiles.forEach(function (t) { used[t.type] = true; });
+    board.categories.forEach(function (c) {
+      if (!used[c.id] || c.kind === 'start') return;
+      item(c.color, c.kind === 'mystery' ? '? (losowa)' : c.name, false);
+    });
+  }
+
   function render() {
     var s = state;
+    drawMap();
     document.getElementById('hdr').style.background = s.color;
     document.getElementById('tname').textContent = s.name;
     document.getElementById('stats').innerHTML = s.chips + ' żetonów<br>♛ ' + s.crowns;
@@ -81,7 +269,7 @@
     wasMine = s.mine;
 
     // Rebuild the screen only when what it shows changes
-    var key = [s.mine, s.phase, s.dice, s.steps, s.info, s.activeName, JSON.stringify(s.options), s.chips >= s.crownPrice].join('|');
+    var key = [s.mine, s.phase, s.dice, s.steps, s.info, s.activeName, JSON.stringify(s.options), s.chips >= s.crownPrice, s.speech].join('|');
     if (key === lastKey) return;
     lastKey = key;
     if (spinTimer) { clearInterval(spinTimer); spinTimer = null; }
@@ -98,6 +286,7 @@
         if (s.info) main.appendChild(el('div', 'label', s.info));
       }
       main.insertBefore(w, main.firstChild);
+      if (s.speech) main.appendChild(el('div', 'speech', '💬 ' + s.speech));
       return;
     }
 
@@ -162,6 +351,25 @@
         main.appendChild(cbox);
         break;
 
+      case 'shopOffer':
+        main.appendChild(el('div', 'headline', '🛒 Sklep!'));
+        main.appendChild(el('div', 'label', 'Wchodzicie do sklepu? Ruch kończy się tutaj.'));
+        var srow = el('div', 'row');
+        var sin = el('button', 'yes', 'Wchodzimy'); sin.onclick = function () { send('shop:1'); };
+        var sout = el('button', 'no', 'Idziemy dalej'); sout.onclick = function () { send('shop:0'); };
+        srow.appendChild(sin); srow.appendChild(sout);
+        main.appendChild(srow);
+        break;
+
+      case 'shop':
+        main.appendChild(el('div', 'headline', '🛒 W sklepie'));
+        main.appendChild(el('div', 'label', 'Przedmioty pojawią się wkrótce'));
+        var leave = el('button', 'no', 'Wyjdź ze sklepu');
+        leave.style.cssText = 'min-height:100px;width:100%;max-width:480px;border-radius:20px;font-size:28px;font-weight:800';
+        leave.onclick = function () { send('leaveShop'); };
+        main.appendChild(leave);
+        break;
+
       case 'casino':
         main.appendChild(el('div', 'headline', '🎰 Kasyno!'));
         main.appendChild(el('div', 'label', 'Wchodzicie zagrać o swoje żetony? Ruch kończy się tutaj. (macie ' + s.chips + ')'));
@@ -187,6 +395,7 @@
         main.appendChild(el('div', 'label', 'Patrzcie na ekran'));
         break;
     }
+    if (s.speech) main.appendChild(el('div', 'speech', '💬 ' + s.speech));
   }
 
   connect();

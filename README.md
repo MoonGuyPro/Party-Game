@@ -4,7 +4,16 @@ Projekt Unity: `Party Game/` (Unity 6000.3.6f1, URP). Specyfikacja: „Gra impre
 
 ## Uruchomienie
 Otwórz scenę `Assets/_Game/Scenes/Board.unity` i wciśnij Play.
-Na początku gra pyta, ile drużyn gra: kliknij 2, 3 lub 4 albo wciśnij ten klawisz.
+Na starcie jest menu: **START** (potem wybór liczby drużyn: 2, 3 lub 4), **USTAWIENIA** i **WYJŚCIE**. Esc wraca do menu głównego.
+
+**Ustawienia** mają dwie zakładki:
+- **Punktacja**: punkty, liczba pytań i czas dla każdej kategorii (także wspólnych). Przy nazwie kategorii widać maksimum punktów.
+- **Plansza**: jaki procent pól ma mieć każda kategoria i ile to pól. Start się nie liczy. Suma musi wynosić 100%
+  (przycisk „Wyrównaj do 100%”). Po zapisaniu plansza układa się od nowa, sąsiednie pola dostają różne kategorie, gdy to możliwe.
+
+**Domyślne** przywraca wartości z `GameConfig` i z pliku planszy. Zapisane ustawienia są w pliku `settings.json`
+w folderze danych gry (`%USERPROFILE%\AppData\LocalLow\DefaultCompany\Party Game`); jego usunięcie też przywraca domyślne.
+Menu nie zmienia pliku `GameConfig.asset`.
 
 | Klawisz | Działanie |
 |---|---|
@@ -25,7 +34,9 @@ Zasady kategorii i punktacji: [docs/Zasady.md](docs/Zasady.md).
 - Po wyborze liczby drużyn na środku ekranu jest panel z kodem QR dla każdej drużyny. Drużyna skanuje swój kod i w przeglądarce
   telefonu otwiera się kontroler (bez instalowania aplikacji). Pod kodem widać, czy telefon jest połączony. **Q** chowa panel.
 - Z telefonu drużyna w swojej turze: rzuca kostką (**RZUĆ**), wybiera drogę na rozwidleniu (strzałka i kolor pola jak na ekranie)
-  i decyduje o kupnie korony i wejściu do kasyna. Po rundzie drużyna, która wybiera kategorię wspólną, robi to na swoim telefonie. Poza swoją turą widzi, kto teraz gra. Klawiatura dalej działa jako sterowanie mistrza gry.
+  i decyduje o kupnie korony oraz wejściu do kasyna i sklepu.
+- Przycisk mapy w górnym pasku telefonu otwiera aktualną mapę: wszystkie pola z kategoriami, pionki drużyn (własny pulsuje),
+  koronę i kasyna. Mapę można przybliżać dwoma palcami i przesuwać; „Mój pionek” przybliża do własnego pionka. Po rundzie drużyna, która wybiera kategorię wspólną, robi to na swoim telefonie. Poza swoją turą widzi, kto teraz gra. Klawiatura dalej działa jako sterowanie mistrza gry.
 - Komputer i telefony muszą być w tej samej sieci Wi-Fi. Przy pierwszym uruchomieniu Windows może zapytać o dostęp do sieci:
   trzeba zezwolić (sieć prywatna). Jeśli sieć Wi-Fi jest oznaczona w Windows jako publiczna, zapora może blokować telefony.
 - Ustawienia w `GameConfig` → **Phones**: `phonesEnabled`, `phonePort` (domyślnie 8080), `phoneHostOverride`
@@ -35,7 +46,7 @@ Zasady kategorii i punktacji: [docs/Zasady.md](docs/Zasady.md).
 ## Plansza
 - 101 pól: pętla główna + 3 odnogi (skrót przez środek, trasa zachodnia, pętla widokowa), rozwidlenia na polach 8, 30, 34, 40, 56 i 66.
 - Ruch w obie strony: na starcie gry drużyna wybiera kierunek, a na każdym rozwidleniu wybiera dowolną drogę oprócz tej, z której przyszła. Pionek nie zawraca.
-- 7 rodzajów pól (6 kategorii i pole ?) + start. 3 kasyna przy polach 72, 85 i 94 (boczne odnogi).
+- 7 rodzajów pól (6 kategorii i pole ?) + start. 3 kasyna przy polach 72, 85 i 94 (boczne odnogi). 4 sklepy przy polach 13, 27, 45 i 63 (główna pętla).
 - 7 cokołów na koronę (złota obręcz ze słupkami). Na jednym z nich unosi się korona ze snopem światła.
 - Układ jest w `Assets/StreamingAssets/Content/board.json`, generowany przez `tools/generate_board.py`.
 

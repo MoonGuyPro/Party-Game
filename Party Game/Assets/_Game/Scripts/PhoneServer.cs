@@ -46,6 +46,8 @@ namespace PartyGame
         TcpListener listener;
         Thread acceptThread;
         byte[] pageBytes;
+        volatile byte[] boardBytes;
+        int boardVersion = -1;
         Texture2D[] qr;
         float nextState;
 
@@ -96,6 +98,12 @@ namespace PartyGame
         void Update()
         {
             if (!Running || turns == null) return;
+            // Phones draw the board that is actually built (it may follow the Settings menu)
+            if (turns.Board != null && turns.Board.Data != null && turns.Board.Version != boardVersion)
+            {
+                boardVersion = turns.Board.Version;
+                boardBytes = Encoding.UTF8.GetBytes(JsonUtility.ToJson(turns.Board.Data));
+            }
             if (turns.Teams.Count == 0) { inbox.Clear(); return; } // still choosing team count
 
             while (inbox.TryDequeue(out var m)) Handle(m.team, m.msg);
@@ -139,6 +147,12 @@ namespace PartyGame
                 case "common":
                     if (parts.Length > 1 && int.TryParse(parts[1], out int cat)) turns.ChooseCommonCategory(cat, team);
                     break;
+                case "shop":
+                    if (parts.Length > 1) turns.EnterShop(parts[1] == "1", team);
+                    break;
+                case "leaveShop":
+                    turns.LeaveShop(team);
+                    break;
                 case "casino":
                     if (parts.Length > 1) turns.EnterCasino(parts[1] == "1", team);
                     break;
@@ -166,6 +180,8 @@ namespace PartyGame
                 TurnPhase.ChoosingPath => "path",
                 TurnPhase.CrownOffer => "crown",
                 TurnPhase.CasinoOffer => "casino",
+                TurnPhase.ShopOffer => "shopOffer",
+                TurnPhase.Shop => "shop",
                 TurnPhase.CommonChoice => "commonChoice",
                 _ => common ? "common" : "other",
             };
@@ -185,6 +201,20 @@ namespace PartyGame
             Prop(sb, "steps", turns.StepsLeft); sb.Append(',');
             Prop(sb, "crownPrice", cfg.crownPrice); sb.Append(',');
             Prop(sb, "info", Info(common)); sb.Append(',');
+            Prop(sb, "speech", turns.SpeechVisible ? $"{cfg.shopkeeperName}: {turns.SpeechText}" : ""); sb.Append(',');
+            var crown = turns.Crown;
+            Prop(sb, "crown", crown != null && crown.gameObject.activeSelf ? crown.TileId : -1); sb.Append(',');
+            sb.Append("\"teams\":[");
+            for (int i = 0; i < turns.Teams.Count; i++)
+            {
+                if (i > 0) sb.Append(',');
+                sb.Append('{');
+                Prop(sb, "name", cfg.teams[i].name); sb.Append(',');
+                Prop(sb, "color", "#" + ColorUtility.ToHtmlStringRGB(cfg.teams[i].color)); sb.Append(',');
+                Prop(sb, "tile", turns.Pawns[i].TileId);
+                sb.Append('}');
+            }
+            sb.Append("],");
 
             sb.Append("\"options\":[");
             if (turns.Phase == TurnPhase.ChoosingPath && turns.PathOptions != null)
@@ -226,7 +256,7 @@ namespace PartyGame
                     return turns.CommonChooser >= 0 ? $"Kategorię wspólną wybiera: {turns.Config.teams[turns.CommonChooser].name}" : "Wybór kategorii wspólnej";
                 return turns.CommonCategory != null ? $"Kategoria wspólna: {turns.CommonCategory.name}" : "Kategoria wspólna";
             }
-            if (turns.LandedCategory != null && turns.Phase is not (TurnPhase.WaitingForRoll or TurnPhase.Rolling or TurnPhase.Moving or TurnPhase.ChoosingPath or TurnPhase.CrownOffer or TurnPhase.CasinoOffer))
+            if (turns.LandedCategory != null && turns.Phase is not (TurnPhase.WaitingForRoll or TurnPhase.Rolling or TurnPhase.Moving or TurnPhase.ChoosingPath or TurnPhase.CrownOffer or TurnPhase.CasinoOffer or TurnPhase.ShopOffer))
                 return turns.LandedCategory.name;
             return "";
         }
@@ -357,6 +387,14 @@ namespace PartyGame
                     client = new Client { tcp = tcp, stream = stream, team = QueryTeam(path) };
                     lock (clients) clients.Add(client);
                     ReadFrames(client);
+                }
+                else if (path.StartsWith("/board.json") && boardBytes != null)
+                {
+                    var boardBytes = this.boardBytes;
+                    WriteAscii(stream, "HTTP/1.1 200 OK\r\nContent-Type: application/json; charset=utf-8\r\nCache-Control: no-store\r\n" +
+                                       $"Content-Length: {boardBytes.Length}\r\nConnection: close\r\n\r\n");
+                    stream.Write(boardBytes, 0, boardBytes.Length);
+                    tcp.Close();
                 }
                 else if (path == "/" || path.StartsWith("/?") || path.StartsWith("/index.html"))
                 {

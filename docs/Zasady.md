@@ -8,6 +8,10 @@ Punkty zdobyte w kategoriach to żetony drużyny: 1 pkt = 1 żeton. Za żetony d
 
 Część kategorii korzysta z fizycznych kart z gry **Party Time**. Karty nie są częścią naszej gry: losujecie je fizycznie sami. Gra tylko odmierza czas i zapisuje punkty.
 
+## Ustawienia w menu
+
+Punkty, liczbę pytań i czasy każdej kategorii oraz procentowy udział kategorii na planszy zmienisz w grze: menu → **USTAWIENIA**. Wartości z menu mają pierwszeństwo przed `GameConfig`. Listy (tematy, wyzwania, kategorie wspólne) dalej edytuje się w `GameConfig`.
+
 ## Ruch
 
 Pionki chodzą w obie strony. Na początku gry każda drużyna przy pierwszym rzucie wybiera kierunek ze startu. Na każdym rozwidleniu drużyna wybiera dowolną drogę oprócz tej, z której przyszła, a na zwykłych polach idzie dalej przed siebie. Pionek nigdy nie zawraca. Kierunek zostaje między turami.
@@ -63,6 +67,17 @@ Na planszy stoją 3 kasyna, po jednym na każdej bocznej odnodze (pola 72, 85 i 
 3. Drużyna gra w Black Jacka albo Pokera przy stole, obstawiając swoje żetony.
 4. MG wpisuje, ile drużyna zyskała, albo z minusem, ile straciła (np. `30` albo `-20`), i zatwierdza (**ZATWIERDŹ** albo Enter). Żetony nie spadną poniżej 0.
 5. Drużyna bez żetonów nie może wejść, kasyno jest wtedy pomijane.
+
+### Sklep
+
+Na głównej pętli stoją 4 sklepy (pola 13, 27, 45 i 63), podpisane na ziemi „Sklep Pana Wiesia”. Przy każdym stoi sklepikarz (Pan Wiesiu).
+
+1. Gdy pionek przechodzi przez pole sklepu albo na nim staje, sklepikarz rzuca tekstem, a drużyna decyduje: **wchodzimy** albo **idziemy dalej** (T / N albo telefon).
+2. Po wejściu pionek zostaje przy sklepie, reszta oczek przepada, kategorii pola się nie gra. Sklepikarz wita drużynę.
+3. Kupowanie przedmiotów: w przygotowaniu.
+4. **Wyjdź ze sklepu** (Spacja albo telefon): sklepikarz żegna drużynę i tura przechodzi dalej.
+
+Imię sklepikarza, napis przy sklepie (`shopSignText`), jego teksty (przy przejściu, wejściu, zakupie i wyjściu) oraz czas wyświetlania dymka zmienisz w `GameConfig` → **Shop**. Tekst losuje się z puli przy każdej akcji.
 
 ### Znak zapytania (?)
 

@@ -39,11 +39,7 @@ namespace PartyGame
                 GUI.Label(new Rect(20 * s, 20 * s, Screen.width - 40 * s, 200 * s), "<color=red>" + turns.LastError + "</color>", label);
                 return;
             }
-            if (turns.Phase == TurnPhase.Setup && turns.Board != null && turns.Board.Data != null)
-            {
-                DrawSetup();
-                return;
-            }
+            if (turns.Phase == TurnPhase.Setup) return; // MenuView draws the start menu
             if (turns.Board == null || turns.Board.Data == null || turns.Pawns.Count == 0) return;
 
             var cfg = turns.Config;
@@ -64,7 +60,7 @@ namespace PartyGame
             GUI.Label(new Rect(32 * s, 142 * s, 540 * s, 70 * s), Instruction(), small);
 
             // Dice
-            if (turns.Phase is TurnPhase.Rolling or TurnPhase.Moving or TurnPhase.ChoosingPath or TurnPhase.CrownOffer or TurnPhase.CasinoOffer)
+            if (turns.Phase is TurnPhase.Rolling or TurnPhase.Moving or TurnPhase.ChoosingPath or TurnPhase.CrownOffer or TurnPhase.CasinoOffer or TurnPhase.ShopOffer)
             {
                 var r = new Rect(Screen.width - 196 * s, 16 * s, 180 * s, 180 * s);
                 Box(r);
@@ -129,6 +125,51 @@ namespace PartyGame
                 GUI.Label(new Rect(r.x, r.y + 112 * s, r.width, 40 * s),
                     $"<color=#{Hex(team.color)}>{team.name}</color>: kupić za {cfg.crownPrice} żetonów? (masz {turns.Teams[active].chips})", center);
                 GUI.Label(new Rect(r.x, r.yMax - 56 * s, r.width, 36 * s), "<b>T / Enter</b> — kupuję     <b>N / Esc</b> — nie teraz", center);
+            }
+
+            // Shopkeeper speech bubble
+            if (turns.SpeechVisible && Camera.main != null)
+            {
+                var head = turns.Board.GetShopkeeperHead(turns.SpeechTile);
+                if (head.HasValue)
+                {
+                    Vector3 sp = Camera.main.WorldToScreenPoint(head.Value);
+                    if (sp.z > 0)
+                    {
+                        var style = new GUIStyle(small) { wordWrap = true, alignment = TextAnchor.MiddleCenter, fontSize = Mathf.RoundToInt(22 * s) };
+                        string text = $"<b><color=#1E5A8C>{cfg.shopkeeperName}:</color></b> <color=#111111>{turns.SpeechText}</color>";
+                        float bw = 460 * s;
+                        float bh = style.CalcHeight(new GUIContent(text), bw - 24 * s) + 20 * s;
+                        float bx = Mathf.Clamp(sp.x - bw / 2f, 8 * s, Screen.width - bw - 8 * s);
+                        float by = Mathf.Clamp(Screen.height - sp.y - bh - 18 * s, 8 * s, Screen.height - bh - 8 * s);
+                        Swatch(new Rect(bx, by, bw, bh), new Color(1f, 1f, 0.97f, 0.97f));
+                        Swatch(new Rect(Mathf.Clamp(sp.x - 9 * s, bx + 6 * s, bx + bw - 24 * s), by + bh, 18 * s, 14 * s), new Color(1f, 1f, 0.97f, 0.97f));
+                        GUI.Label(new Rect(bx + 12 * s, by + 10 * s, bw - 24 * s, bh - 20 * s), text, style);
+                    }
+                }
+            }
+
+            // Shop offer
+            if (turns.Phase == TurnPhase.ShopOffer)
+            {
+                var r = CenterPanel(760, 250);
+                Swatch(new Rect(r.x, r.y, r.width, 16 * s), new Color(0.18f, 0.45f, 0.75f));
+                GUI.Label(new Rect(r.x, r.y + 26 * s, r.width, 90 * s), "<color=#6FB7FF>SKLEP</color>", new GUIStyle(big) { fontSize = Mathf.RoundToInt(60 * s) });
+                GUI.Label(new Rect(r.x, r.y + 112 * s, r.width, 40 * s),
+                    $"<color=#{Hex(team.color)}>{team.name}</color>: wchodzicie do sklepu? Ruch kończy się tutaj.", center);
+                GUI.Label(new Rect(r.x, r.yMax - 56 * s, r.width, 36 * s), "<b>T / Enter</b> — wchodzimy     <b>N / Esc</b> — idziemy dalej", center);
+            }
+
+            // In the shop (items come later)
+            if (turns.Phase == TurnPhase.Shop)
+            {
+                var r = CenterPanel(800, 280);
+                Swatch(new Rect(r.x, r.y, r.width, 16 * s), new Color(0.18f, 0.45f, 0.75f));
+                GUI.Label(new Rect(r.x, r.y + 22 * s, r.width, 36 * s), $"<color=#{Hex(team.color)}>{team.name}</color> w sklepie — sprzedaje {cfg.shopkeeperName}", center);
+                GUI.Label(new Rect(r.x, r.y + 60 * s, r.width, 80 * s), "<color=#6FB7FF>SKLEP</color>", new GUIStyle(big) { fontSize = Mathf.RoundToInt(56 * s) });
+                GUI.Label(new Rect(r.x, r.y + 140 * s, r.width, 34 * s), "<color=#AAAAAA>Przedmioty pojawią się wkrótce</color>", center);
+                if (BigButton(new Rect(r.center.x - 200 * s, r.yMax - 84 * s, 400 * s, 64 * s), "WYJDŹ ZE SKLEPU (Spacja)", new Color(0.3f, 0.3f, 0.36f), 24))
+                    turns.LeaveShop();
             }
 
             // Casino offer
@@ -623,27 +664,6 @@ namespace PartyGame
             : turns.LandedViaMystery ? $"<color=#{Hex(team.color)}>{team.name}</color> trafia na pole <b>?</b> — wylosowano:"
             : $"<color=#{Hex(team.color)}>{team.name}</color> trafia na pole:";
 
-        void DrawSetup()
-        {
-            float s = scale;
-            var cfg = turns.Config;
-            int max = turns.MaxTeams;
-            float bw = 220 * s, gap = 30 * s;
-            float w = (max - 1) * bw + max * gap;
-            var r = new Rect((Screen.width - w) / 2f, (Screen.height - 380 * s) / 2f, w, 380 * s);
-            Box(r);
-            GUI.Label(new Rect(r.x, r.y + 24 * s, r.width, 50 * s), "Ile drużyn gra?", new GUIStyle(title) { alignment = TextAnchor.MiddleCenter });
-            for (int n = 2; n <= max; n++)
-            {
-                var b = new Rect(r.x + gap + (n - 2) * (bw + gap), r.y + 100 * s, bw, 180 * s);
-                if (BigButton(b, n.ToString(), new Color(0.25f, 0.25f, 0.32f), 90)) turns.StartGame(n);
-                string names = "";
-                for (int i = 0; i < n; i++) names += $"<color=#{Hex(cfg.teams[i].color)}>■</color>";
-                GUI.Label(new Rect(b.x, b.yMax + 6 * s, b.width, 34 * s), names, center);
-            }
-            GUI.Label(new Rect(r.x, r.yMax - 46 * s, r.width, 34 * s), "Kliknij albo wciśnij 2, 3 lub 4", new GUIStyle(small) { alignment = TextAnchor.MiddleCenter });
-        }
-
         bool BigButton(Rect r, string text, Color color, int fontSize = 36)
         {
             bool hover = r.Contains(Event.current.mousePosition);
@@ -685,6 +705,8 @@ namespace PartyGame
             TurnPhase.ChoosingPath => "Rozwidlenie! Wybierz ścieżkę strzałką na klawiaturze",
             TurnPhase.CrownOffer => "Korona! T — kup, N — idź dalej",
             TurnPhase.CasinoOffer => "Kasyno! T — wejdź, N — idź dalej",
+            TurnPhase.ShopOffer => "Sklep! T — wejdź, N — idź dalej",
+            TurnPhase.Shop => "W sklepie. Spacja — wyjście",
             TurnPhase.Landed => turns.NeedsTopic ? "Wybierzcie kategorię pytań"
                 : turns.ActiveRule != null ? "Weźcie kartę i kliknijcie START"
                 : turns.LandedNeedsResult ? "Zagrajcie kategorię, potem MG wpisuje wynik 0–5" : "Spacja — dalej",

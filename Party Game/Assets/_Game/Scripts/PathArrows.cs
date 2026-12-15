@@ -24,31 +24,33 @@ namespace PartyGame
             for (int i = 0; i < options.Length; i++)
                 dirs[i] = (Vector2)cam.WorldToScreenPoint(turns.Board.GetTileTop(options[i])) - origin;
 
-            if (options.Length == 2)
-            {
-                Vector2 diff = dirs[1] - dirs[0];
-                bool horizontal = Mathf.Abs(diff.x) >= Mathf.Abs(diff.y);
-                bool firstIsLowerAxis = horizontal ? diff.x > 0 : diff.y > 0;
-                result[0] = horizontal ? (firstIsLowerAxis ? ArrowDir.Left : ArrowDir.Right) : (firstIsLowerAxis ? ArrowDir.Down : ArrowDir.Up);
-                result[1] = horizontal ? (firstIsLowerAxis ? ArrowDir.Right : ArrowDir.Left) : (firstIsLowerAxis ? ArrowDir.Up : ArrowDir.Down);
-                return result;
-            }
-
+            // Give each option the arrow closest to its on-screen direction,
+            // trying every assignment so two options never share an arrow
+            int n = Mathf.Min(options.Length, 4);
+            var current = new int[n];
+            var best = new int[n];
+            float bestScore = float.MinValue;
             var used = new bool[4];
-            for (int i = 0; i < options.Length; i++)
+
+            void Search(int i, float score)
             {
-                int best = -1;
-                float bestDot = float.MinValue;
+                if (i == n)
+                {
+                    if (score > bestScore) { bestScore = score; System.Array.Copy(current, best, n); }
+                    return;
+                }
                 for (int a = 0; a < 4; a++)
                 {
                     if (used[a]) continue;
-                    float dot = Vector2.Dot(dirs[i].normalized, ToVector((ArrowDir)a));
-                    if (dot > bestDot) { bestDot = dot; best = a; }
+                    used[a] = true;
+                    current[i] = a;
+                    Search(i + 1, score + Vector2.Dot(dirs[i].normalized, ToVector((ArrowDir)a)));
+                    used[a] = false;
                 }
-                if (best < 0) best = 0;
-                used[best] = true;
-                result[i] = (ArrowDir)best;
             }
+            Search(0, 0f);
+
+            for (int i = 0; i < options.Length; i++) result[i] = i < n ? (ArrowDir)best[i] : ArrowDir.Down;
             return result;
         }
 
