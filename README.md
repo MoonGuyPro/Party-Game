@@ -27,6 +27,7 @@ Menu nie zmienia pliku `GameConfig.asset`.
 | **Scroll myszy** | przybliżanie / oddalanie |
 | **Tab** | widok całej planszy / kamera za pionkiem, przywraca bazowy zoom |
 | **Q** | pokaż / schowaj panel z kodami QR dla telefonów |
+| **~** | tryb debug: przed rzutem wpisz cyframi, o ile pól się ruszyć (Backspace kasuje), Enter rusza pionek; ~ wyłącza |
 
 Zasady kategorii i punktacji: [docs/Zasady.md](docs/Zasady.md).
 
@@ -34,7 +35,8 @@ Zasady kategorii i punktacji: [docs/Zasady.md](docs/Zasady.md).
 - Po wyborze liczby drużyn na środku ekranu jest panel z kodem QR dla każdej drużyny. Drużyna skanuje swój kod i w przeglądarce
   telefonu otwiera się kontroler (bez instalowania aplikacji). Pod kodem widać, czy telefon jest połączony. **Q** chowa panel.
 - Z telefonu drużyna w swojej turze: rzuca kostką (**RZUĆ**), wybiera drogę na rozwidleniu (strzałka i kolor pola jak na ekranie)
-  i decyduje o kupnie korony oraz wejściu do kasyna i sklepu.
+  i decyduje o kupnie korony oraz wejściu do kasyna i sklepu. W sklepie kupuje przedmioty, a w **Skrzynce** (przycisk obok mapy)
+  używa ich przed rzutem kostką.
 - Przycisk mapy w górnym pasku telefonu otwiera aktualną mapę: wszystkie pola z kategoriami, pionki drużyn (własny pulsuje),
   koronę i kasyna. Mapę można przybliżać dwoma palcami i przesuwać; „Mój pionek” przybliża do własnego pionka. Po rundzie drużyna, która wybiera kategorię wspólną, robi to na swoim telefonie. Poza swoją turą widzi, kto teraz gra. Klawiatura dalej działa jako sterowanie mistrza gry.
 - Komputer i telefony muszą być w tej samej sieci Wi-Fi. Przy pierwszym uruchomieniu Windows może zapytać o dostęp do sieci:

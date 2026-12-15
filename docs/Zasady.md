@@ -74,8 +74,23 @@ Na głównej pętli stoją 4 sklepy (pola 13, 27, 45 i 63), podpisane na ziemi �
 
 1. Gdy pionek przechodzi przez pole sklepu albo na nim staje, sklepikarz rzuca tekstem, a drużyna decyduje: **wchodzimy** albo **idziemy dalej** (T / N albo telefon).
 2. Po wejściu pionek zostaje przy sklepie, reszta oczek przepada, kategorii pola się nie gra. Sklepikarz wita drużynę.
-3. Kupowanie przedmiotów: w przygotowaniu.
+3. W sklepie drużyna kupuje przedmioty za żetony (przyciski **KUP** na ekranie, klawisze 1–4 albo telefon). W jednej wizycie można kupić kilka.
 4. **Wyjdź ze sklepu** (Spacja albo telefon): sklepikarz żegna drużynę i tura przechodzi dalej.
+
+### Przedmioty
+
+| Przedmiot | Cena | Na kogo | Działanie |
+|---|---|---|---|
+| Gówno | 10 | przeciwnik | przez 3 tury rusza się o 1 pole mniej, niż wyrzuci (z 1 oczka robi się 0) |
+| Dzik | 20 | wy | przez 3 tury ruszacie się o 1 pole więcej, niż wyrzucicie |
+| Brzezin | 30 | przeciwnik | przy najbliższym wylądowaniu na polu gra Kalambury (pokazywanie), niezależnie od pola |
+| Kac Morderca | 100 | przeciwnik | przez 2 tury rusza się tylko o 1 pole (ważniejsze niż Gówno i Dzik) |
+
+- Kupione przedmioty trafiają do **Skrzynki** drużyny (przycisk ze skrzynką obok mapy na telefonie, z licznikiem).
+- Przedmiotu używa się w swojej turze, **przed rzutem kostką**. Na przeciwnika wybiera się drużynę na telefonie.
+- „Tura” efektu to jeden rzut drużyny, na którą działa. Ten sam przedmiot użyty drugi raz dodaje tury. Gówno i Dzik naraz się znoszą.
+- Na ekranie przy drużynach widać liczbę przedmiotów i co na nie działa. Po rzucie pojawia się np. „Wyrzucone 4 → 3 pola (Gówno −1)”.
+- Ceny zmienisz w menu → **USTAWIENIA** → Punktacja → „Sklep — ceny przedmiotów”. Nazwy, opisy, długość działania i kategorię Brzezina (`forcedCategoryId`) w `GameConfig` → **Shop Items**.
 
 Imię sklepikarza, napis przy sklepie (`shopSignText`), jego teksty (przy przejściu, wejściu, zakupie i wyjściu) oraz czas wyświetlania dymka zmienisz w `GameConfig` → **Shop**. Tekst losuje się z puli przy każdej akcji.
 

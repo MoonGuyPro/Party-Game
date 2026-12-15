@@ -15,6 +15,13 @@ namespace PartyGame
         public int chips;
         public int crowns;
         public int lastGain;
+        public int[] items = Array.Empty<int>(); // count per GameConfig.shopItems index
+
+        // Active item effects, counted in the team's own turns
+        public int slowTurns, slowAmount;
+        public int speedTurns, speedAmount;
+        public int oneStepTurns;
+        public bool forcedCategory;
     }
 
     public class TurnManager : MonoBehaviour
@@ -56,6 +63,8 @@ namespace PartyGame
         public bool LandedNeedsResult => LandedCategory != null && LandedCategory.Kind == TileKind.Category;
         public CategoryRule ActiveRule { get; private set; }
         public bool LandedViaMystery { get; private set; }
+        /// <summary>Landed category was forced by an item (e.g. Brzezin).</summary>
+        public bool LandedViaItem { get; private set; }
         public float TimeLeft => Phase == TurnPhase.Timing ? Mathf.Max(0f, timerEnd - Time.time) : 0f;
 
         public IReadOnlyList<string> Topics => topics;
@@ -164,7 +173,7 @@ namespace PartyGame
                 pawn.Init(i, config.teams[i].color);
                 pawn.TileId = 0;
                 pawns.Add(pawn);
-                teams.Add(new TeamState { chips = config.startChips });
+                teams.Add(new TeamState { chips = config.startChips, items = new int[config.shopItems.Length] });
                 cameFrom.Add(-1);
                 turnOrder.Add(i);
             }
@@ -204,7 +213,15 @@ namespace PartyGame
         public bool RequestRoll(int team = HostTeam)
         {
             if (Phase != TurnPhase.WaitingForRoll || !IsAllowed(team)) return false;
-            StartCoroutine(RollAndMove());
+            StartCoroutine(RollAndMove(-1));
+            return true;
+        }
+
+        /// <summary>Debug: moves exactly this many tiles, skipping the dice and item effects.</summary>
+        public bool DebugMove(int steps)
+        {
+            if (Phase != TurnPhase.WaitingForRoll || steps <= 0) return false;
+            StartCoroutine(RollAndMove(steps));
             return true;
         }
 
@@ -245,8 +262,90 @@ namespace PartyGame
             return true;
         }
 
-        /// <summary>For the item system: the shopkeeper reacts to a purchase.</summary>
-        public void SayShopBuy() => Say(config.shopLinesBuy, ShopTile);
+        public bool BuyItem(int index, int team = HostTeam)
+        {
+            if (Phase != TurnPhase.Shop || !IsAllowed(team)) return false;
+            if (index < 0 || index >= config.shopItems.Length) return false;
+            var item = config.shopItems[index];
+            var st = teams[ActiveTeam];
+            if (st.chips < item.price)
+            {
+                ShowNotice($"Za mało żetonów na: {item.name} ({st.chips}/{item.price})", 2.5f);
+                return false;
+            }
+            st.chips -= item.price;
+            st.items[index]++;
+            Say(config.shopLinesBuy, ShopTile);
+            Debug.Log($"[TurnManager] {config.teams[ActiveTeam].name} kupuje {item.name} za {item.price} (zostało {st.chips})");
+            Notify();
+            return true;
+        }
+
+        /// <summary>Uses an owned item before rolling. Target is ignored for items used on yourself.</summary>
+        public bool UseItem(int index, int target, int team = HostTeam)
+        {
+            if (Phase != TurnPhase.WaitingForRoll || !IsAllowed(team)) return false;
+            if (index < 0 || index >= config.shopItems.Length) return false;
+            int user = ActiveTeam;
+            var st = teams[user];
+            if (st.items[index] <= 0) return false;
+            var item = config.shopItems[index];
+            if (!item.targetsOpponent) target = user;
+            else if (target < 0 || target >= teams.Count || target == user) return false;
+
+            var t = teams[target];
+            switch (item.effect)
+            {
+                case ItemEffect.SlowDown: t.slowTurns += item.turns; t.slowAmount = item.amount; break;
+                case ItemEffect.SpeedUp: t.speedTurns += item.turns; t.speedAmount = item.amount; break;
+                case ItemEffect.OnlyOneStep: t.oneStepTurns += item.turns; break;
+                case ItemEffect.ForceCategory: t.forcedCategory = true; break;
+            }
+            st.items[index]--;
+            string who = config.teams[user].name;
+            ShowNotice(target == user ? $"{who} używa: {item.name}!" : $"{who} rzuca {item.name} na: {config.teams[target].name}!", 3.5f);
+            Debug.Log($"[TurnManager] {who} używa {item.name} na {config.teams[target].name}");
+            Notify();
+            return true;
+        }
+
+        /// <summary>Short list of what is affecting a team, e.g. "Gówno −1 (2 tury)".</summary>
+        public string EffectsSummary(int team)
+        {
+            var t = teams[team];
+            var parts = new List<string>();
+            string Name(ItemEffect e) { var it = Array.Find(config.shopItems, i => i.effect == e); return it?.name ?? e.ToString(); }
+            if (t.oneStepTurns > 0) parts.Add($"{Name(ItemEffect.OnlyOneStep)} ({t.oneStepTurns} {Tury(t.oneStepTurns)})");
+            if (t.slowTurns > 0) parts.Add($"{Name(ItemEffect.SlowDown)} −{t.slowAmount} ({t.slowTurns} {Tury(t.slowTurns)})");
+            if (t.speedTurns > 0) parts.Add($"{Name(ItemEffect.SpeedUp)} +{t.speedAmount} ({t.speedTurns} {Tury(t.speedTurns)})");
+            if (t.forcedCategory) parts.Add(Name(ItemEffect.ForceCategory));
+            return string.Join(", ", parts);
+        }
+
+        static string Tury(int n) => n == 1 ? "tura" : n % 10 is >= 2 and <= 4 && (n % 100 < 12 || n % 100 > 14) ? "tury" : "tur";
+
+        public int ItemCount(int team)
+        {
+            int n = 0;
+            foreach (int c in teams[team].items) n += c;
+            return n;
+        }
+
+        // Applies item effects to a roll; each active effect uses up one turn
+        int ModifiedSteps(int team, int roll, out string why)
+        {
+            var t = teams[team];
+            var notes = new List<string>();
+            int steps = roll;
+            if (t.slowTurns > 0) { steps -= t.slowAmount; t.slowTurns--; notes.Add($"{ItemName(ItemEffect.SlowDown)} −{t.slowAmount}"); }
+            if (t.speedTurns > 0) { steps += t.speedAmount; t.speedTurns--; notes.Add($"{ItemName(ItemEffect.SpeedUp)} +{t.speedAmount}"); }
+            if (t.oneStepTurns > 0) { steps = 1; t.oneStepTurns--; notes.Clear(); notes.Add($"{ItemName(ItemEffect.OnlyOneStep)}: tylko 1 pole"); }
+            steps = Mathf.Max(0, steps);
+            why = notes.Count > 0 ? $"Wyrzucone {roll} → {steps} pól ({string.Join(", ", notes)})" : null;
+            return steps;
+        }
+
+        string ItemName(ItemEffect e) => Array.Find(config.shopItems, i => i.effect == e)?.name ?? e.ToString();
 
         void Say(string[] pool, int tile)
         {
@@ -631,7 +730,7 @@ namespace PartyGame
 
         // Turn flow
 
-        IEnumerator RollAndMove()
+        IEnumerator RollAndMove(int forcedSteps)
         {
             InCasino = false;
             InShop = false;
@@ -643,8 +742,18 @@ namespace PartyGame
                 DiceDisplay = UnityEngine.Random.Range(config.diceMin, config.diceMax + 1);
                 yield return new WaitForSeconds(0.06f);
             }
+            if (forcedSteps > 0) DiceValue = forcedSteps;
             DiceDisplay = DiceValue;
-            StepsLeft = DiceValue;
+            if (forcedSteps > 0)
+            {
+                StepsLeft = forcedSteps;
+                ShowNotice($"DEBUG: ruch o {forcedSteps} pól", 2f);
+            }
+            else
+            {
+                StepsLeft = ModifiedSteps(ActiveTeam, DiceValue, out string why);
+                if (why != null) ShowNotice(why, 3f);
+            }
             Notify();
             yield return new WaitForSeconds(0.3f);
 
@@ -729,6 +838,18 @@ namespace PartyGame
             LandedCategory = board.GetCategoryOf(pawn.TileId);
             LandedViaMystery = LandedCategory != null && LandedCategory.Kind == TileKind.Mystery;
             if (LandedViaMystery) LandedCategory = DrawMysteryCategory() ?? LandedCategory;
+            LandedViaItem = false;
+            if (teams[ActiveTeam].forcedCategory)
+            {
+                var forced = board.Data.GetCategory(config.forcedCategoryId);
+                if (forced != null)
+                {
+                    LandedCategory = forced;
+                    LandedViaMystery = false;
+                    LandedViaItem = true;
+                }
+                teams[ActiveTeam].forcedCategory = false;
+            }
             ActiveRule = config.GetRule(LandedCategory?.id);
             ChosenTopic = null;
             topics = ActiveRule?.topics;

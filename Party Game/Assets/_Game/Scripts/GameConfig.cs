@@ -49,6 +49,29 @@ namespace PartyGame
         public int pointsPerItem = 10;
     }
 
+    public enum ItemEffect
+    {
+        SlowDown,     // target moves `amount` fewer tiles than rolled
+        SpeedUp,      // target moves `amount` more tiles than rolled
+        ForceCategory,// target's next landing plays forcedCategoryId
+        OnlyOneStep,  // target moves exactly 1 tile
+    }
+
+    [Serializable]
+    public class ShopItem
+    {
+        public string id;
+        public string name;
+        [TextArea] public string description;
+        public int price = 10;
+        public ItemEffect effect;
+        [Tooltip("How many of the target's turns it lasts.")]
+        public int turns = 1;
+        public int amount = 1;
+        [Tooltip("Used on an opposing team (otherwise on yourself).")]
+        public bool targetsOpponent = true;
+    }
+
     [CreateAssetMenu(menuName = "Party Game/Game Config", fileName = "GameConfig")]
     public class GameConfig : ScriptableObject
     {
@@ -159,6 +182,19 @@ namespace PartyGame
             "Kto nie czeka na ziomka z otwieraniem flaszek, ten będzie grubszy niż Walaszek.",
             "Którym ciągle baba dupę truje, tych po miesiącu strzelają chuje.",
         };
+
+        [Header("Shop items")]
+        public ShopItem[] shopItems =
+        {
+            new() { id = "gowno", name = "Gówno", description = "Przeciwnik przez 3 tury rusza się o 1 pole mniej, niż wyrzuci.", price = 10, effect = ItemEffect.SlowDown, turns = 3, amount = 1, targetsOpponent = true },
+            new() { id = "dzik", name = "Dzik", description = "Przez 3 tury ruszacie się o 1 pole więcej, niż wyrzucicie.", price = 20, effect = ItemEffect.SpeedUp, turns = 3, amount = 1, targetsOpponent = false },
+            new() { id = "brzezin", name = "Brzezin", description = "Przeciwnik w swojej najbliższej turze na pewno trafi na pokazywanie (Kalambury).", price = 30, effect = ItemEffect.ForceCategory, turns = 1, targetsOpponent = true },
+            new() { id = "kac", name = "Kac Morderca", description = "Przeciwnik przez 2 tury może ruszyć się tylko o 1 pole.", price = 100, effect = ItemEffect.OnlyOneStep, turns = 2, targetsOpponent = true },
+        };
+        [Tooltip("Category played by a team hit with a ForceCategory item.")]
+        public string forcedCategoryId = "kalambury";
+
+        public int ShopItemIndex(string id) => Array.FindIndex(shopItems, i => i.id == id);
 
         [Header("Crown")]
         public int crownPrice = 100;

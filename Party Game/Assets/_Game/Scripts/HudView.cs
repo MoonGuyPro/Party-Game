@@ -7,6 +7,7 @@ namespace PartyGame
         [SerializeField] TurnManager turns;
 
         GUIStyle label, big, title, small, center;
+        KeyboardController keys;
         float scale;
 
         void Awake()
@@ -70,7 +71,7 @@ namespace PartyGame
             }
 
             // Teams
-            float rowH = 64 * s;
+            float rowH = 90 * s;
             float y = 212 * s;
             float px = Screen.width - 396 * s;
             Box(new Rect(px, y - 10 * s, 380 * s, turns.TurnOrder.Count * rowH + 20 * s));
@@ -86,6 +87,10 @@ namespace PartyGame
                 string gain = st.lastGain != 0 ? "  " + Gain(st.lastGain) : "";
                 GUI.Label(new Rect(px + 48 * s, y + 30 * s, 330 * s, 30 * s),
                     $"<color=#9FD3FF>● {st.chips} żetonów</color>{gain}    <color=#FFD24A>♛ {st.crowns}</color>", small);
+                string fx = turns.EffectsSummary(t);
+                int owned = turns.ItemCount(t);
+                string line3 = (owned > 0 ? $"<color=#CCCCCC>Przedmioty: {owned}</color>" : "") + (fx.Length > 0 ? $"{(owned > 0 ? "   " : "")}<color=#FF9F43>{fx}</color>" : "");
+                if (line3.Length > 0) GUI.Label(new Rect(px + 48 * s, y + 56 * s, 330 * s, 30 * s), line3, new GUIStyle(small) { fontSize = Mathf.RoundToInt(16 * s) });
                 y += rowH;
             }
 
@@ -160,14 +165,28 @@ namespace PartyGame
                 GUI.Label(new Rect(r.x, r.yMax - 56 * s, r.width, 36 * s), "<b>T / Enter</b> — wchodzimy     <b>N / Esc</b> — idziemy dalej", center);
             }
 
-            // In the shop (items come later)
+            // In the shop
             if (turns.Phase == TurnPhase.Shop)
             {
-                var r = CenterPanel(800, 280);
+                var items = cfg.shopItems;
+                var st = turns.Teams[active];
+                float itemH = 84 * s;
+                var r = CenterPanel(1100, 200 + items.Length * 84);
                 Swatch(new Rect(r.x, r.y, r.width, 16 * s), new Color(0.18f, 0.45f, 0.75f));
-                GUI.Label(new Rect(r.x, r.y + 22 * s, r.width, 36 * s), $"<color=#{Hex(team.color)}>{team.name}</color> w sklepie — sprzedaje {cfg.shopkeeperName}", center);
-                GUI.Label(new Rect(r.x, r.y + 60 * s, r.width, 80 * s), "<color=#6FB7FF>SKLEP</color>", new GUIStyle(big) { fontSize = Mathf.RoundToInt(56 * s) });
-                GUI.Label(new Rect(r.x, r.y + 140 * s, r.width, 34 * s), "<color=#AAAAAA>Przedmioty pojawią się wkrótce</color>", center);
+                GUI.Label(new Rect(r.x, r.y + 22 * s, r.width, 36 * s),
+                    $"<b><color=#6FB7FF>{cfg.shopSignText.ToUpper()}</color></b>   ·   <color=#{Hex(team.color)}>{team.name}</color> ma <color=#9FD3FF>{st.chips} żetonów</color>", center);
+                float iy = r.y + 70 * s;
+                for (int i = 0; i < items.Length; i++)
+                {
+                    var it = items[i];
+                    bool afford = st.chips >= it.price;
+                    string owned = st.items[i] > 0 ? $"  <color=#9FFF9F>(macie: {st.items[i]})</color>" : "";
+                    GUI.Label(new Rect(r.x + 30 * s, iy, r.width - 330 * s, 36 * s), $"<b>{i + 1}. {it.name}</b>  <color=#FFD24A>{it.price} żetonów</color>{owned}", label);
+                    GUI.Label(new Rect(r.x + 30 * s, iy + 34 * s, r.width - 330 * s, 40 * s), $"<color=#BBBBBB>{it.description}</color>", new GUIStyle(small) { wordWrap = true, fontSize = Mathf.RoundToInt(17 * s) });
+                    if (BigButton(new Rect(r.xMax - 280 * s, iy + 8 * s, 250 * s, 60 * s), afford ? "KUP" : "ZA MAŁO", afford ? new Color(0.2f, 0.62f, 0.3f) : new Color(0.3f, 0.3f, 0.3f), 24) && afford)
+                        turns.BuyItem(i);
+                    iy += itemH;
+                }
                 if (BigButton(new Rect(r.center.x - 200 * s, r.yMax - 84 * s, 400 * s, 64 * s), "WYJDŹ ZE SKLEPU (Spacja)", new Color(0.3f, 0.3f, 0.36f), 24))
                     turns.LeaveShop();
             }
@@ -260,6 +279,17 @@ namespace PartyGame
                 GUI.Label(new Rect(r.x, r.y + 28 * s, r.width, 40 * s), "Kategoria wspólna — grają wszystkie drużyny", center);
                 GUI.Label(new Rect(r.x, r.y + 70 * s, r.width, 110 * s), $"<color=#{Hex(c.UnityColor)}>{c.name.ToUpper()}</color>", new GUIStyle(big) { fontSize = Mathf.RoundToInt(72 * s) });
                 GUI.Label(new Rect(r.x, r.yMax - 60 * s, r.width, 40 * s), "Moduł kategorii w przygotowaniu   ·   Spacja / Enter — następna runda", center);
+            }
+
+            // Debug move entry
+            if (keys == null) keys = FindAnyObjectByType<KeyboardController>();
+            if (keys != null && keys.DebugMode)
+            {
+                var dr = new Rect(Screen.width / 2f - 330 * s, 16 * s, 660 * s, 56 * s);
+                Swatch(dr, new Color(0.6f, 0.1f, 0.1f, 0.9f));
+                string val = keys.DebugSteps.Length > 0 ? keys.DebugSteps : "_";
+                string hint = turns.Phase == TurnPhase.WaitingForRoll ? $"ruch o <b>{val}</b> pól — Enter" : "czeka na rzut";
+                GUI.Label(dr, $"<b>DEBUG</b>  {hint}   (~ wyłącza)", new GUIStyle(center) { fontSize = Mathf.RoundToInt(24 * s) });
             }
 
             // Notice
@@ -660,7 +690,8 @@ namespace PartyGame
         }
 
         string LandedIntro(TeamDef team) =>
-            turns.InCasino ? $"<color=#{Hex(team.color)}>{team.name}</color> wchodzi do kasyna — Black Jack albo Poker o swoje żetony:"
+            turns.LandedViaItem ? $"<color=#{Hex(team.color)}>{team.name}</color> trafia na pole, ale przez przedmiot gra:"
+            : turns.InCasino ? $"<color=#{Hex(team.color)}>{team.name}</color> wchodzi do kasyna — Black Jack albo Poker o swoje żetony:"
             : turns.LandedViaMystery ? $"<color=#{Hex(team.color)}>{team.name}</color> trafia na pole <b>?</b> — wylosowano:"
             : $"<color=#{Hex(team.color)}>{team.name}</color> trafia na pole:";
 
@@ -706,7 +737,7 @@ namespace PartyGame
             TurnPhase.CrownOffer => "Korona! T — kup, N — idź dalej",
             TurnPhase.CasinoOffer => "Kasyno! T — wejdź, N — idź dalej",
             TurnPhase.ShopOffer => "Sklep! T — wejdź, N — idź dalej",
-            TurnPhase.Shop => "W sklepie. Spacja — wyjście",
+            TurnPhase.Shop => "W sklepie: 1–4 lub KUP — zakup, Spacja — wyjście",
             TurnPhase.Landed => turns.NeedsTopic ? "Wybierzcie kategorię pytań"
                 : turns.ActiveRule != null ? "Weźcie kartę i kliknijcie START"
                 : turns.LandedNeedsResult ? "Zagrajcie kategorię, potem MG wpisuje wynik 0–5" : "Spacja — dalej",

@@ -67,6 +67,9 @@ namespace PartyGame
                 }
             }
 
+            foreach (var item in cfg.shopItems)
+                list.Add(new SettingEntry { key = $"shop.{item.id}.price", group = "Sklep — ceny przedmiotów", label = item.name, value = item.price, min = 0, max = 1000, step = 5 });
+
             foreach (var r in cfg.commonItemsRules)
             {
                 string g = Name(r.categoryId);
@@ -104,6 +107,10 @@ namespace PartyGame
                         var award = cfg.GetCommonAward(k[1]);
                         if (award == null) break;
                         if (k[2] == "points") award.pointsPerAnswer = v; else award.maxAnswers = v;
+                        break;
+                    case "shop":
+                        int idx = cfg.ShopItemIndex(k[1]);
+                        if (idx >= 0) cfg.shopItems[idx].price = v;
                         break;
                     case "items":
                         var items = cfg.GetCommonItems(k[1]);

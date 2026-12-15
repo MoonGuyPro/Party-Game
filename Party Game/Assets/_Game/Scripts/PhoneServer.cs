@@ -150,6 +150,13 @@ namespace PartyGame
                 case "shop":
                     if (parts.Length > 1) turns.EnterShop(parts[1] == "1", team);
                     break;
+                case "buy":
+                    if (parts.Length > 1 && int.TryParse(parts[1], out int buyIdx)) turns.BuyItem(buyIdx, team);
+                    break;
+                case "use":
+                    if (parts.Length > 2 && int.TryParse(parts[1], out int useIdx) && int.TryParse(parts[2], out int target))
+                        turns.UseItem(useIdx, target, team);
+                    break;
                 case "leaveShop":
                     turns.LeaveShop(team);
                     break;
@@ -211,7 +218,23 @@ namespace PartyGame
                 sb.Append('{');
                 Prop(sb, "name", cfg.teams[i].name); sb.Append(',');
                 Prop(sb, "color", "#" + ColorUtility.ToHtmlStringRGB(cfg.teams[i].color)); sb.Append(',');
-                Prop(sb, "tile", turns.Pawns[i].TileId);
+                Prop(sb, "tile", turns.Pawns[i].TileId); sb.Append(',');
+                Prop(sb, "fx", turns.EffectsSummary(i));
+                sb.Append('}');
+            }
+            sb.Append("],");
+            Prop(sb, "canUse", mine && turns.Phase == TurnPhase.WaitingForRoll); sb.Append(',');
+            sb.Append("\"items\":[");
+            for (int i = 0; i < cfg.shopItems.Length; i++)
+            {
+                if (i > 0) sb.Append(',');
+                var it = cfg.shopItems[i];
+                sb.Append('{');
+                Prop(sb, "name", it.name); sb.Append(',');
+                Prop(sb, "desc", it.description); sb.Append(',');
+                Prop(sb, "price", it.price); sb.Append(',');
+                Prop(sb, "count", ts.items.Length > i ? ts.items[i] : 0); sb.Append(',');
+                Prop(sb, "opp", it.targetsOpponent);
                 sb.Append('}');
             }
             sb.Append("],");

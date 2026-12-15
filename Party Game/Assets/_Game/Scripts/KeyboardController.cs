@@ -10,6 +10,10 @@ namespace PartyGame
         [SerializeField] PhoneServer phones;
         MenuView menu;
 
+        /// <summary>Debug mode (~): type how many tiles to move, Enter to go.</summary>
+        public bool DebugMode { get; private set; }
+        public string DebugSteps { get; private set; } = "";
+
         static readonly Key[] DigitKeys = { Key.Digit0, Key.Digit1, Key.Digit2, Key.Digit3, Key.Digit4, Key.Digit5, Key.Digit6, Key.Digit7, Key.Digit8, Key.Digit9 };
         static readonly Key[] NumpadKeys = { Key.Numpad0, Key.Numpad1, Key.Numpad2, Key.Numpad3, Key.Numpad4, Key.Numpad5, Key.Numpad6, Key.Numpad7, Key.Numpad8, Key.Numpad9 };
 
@@ -51,6 +55,12 @@ namespace PartyGame
                 return;
             }
 
+            if (kb.backquoteKey.wasPressedThisFrame)
+            {
+                DebugMode = !DebugMode;
+                DebugSteps = "";
+            }
+
             // Text entry phases use the keyboard for typing
             bool typing = turns.Phase is TurnPhase.PointsEntry or TurnPhase.Hitster || turns.IsCommonPoints;
             if (typing) return;
@@ -69,6 +79,15 @@ namespace PartyGame
             switch (turns.Phase)
             {
                 case TurnPhase.WaitingForRoll:
+                    if (DebugMode)
+                    {
+                        for (int d = 0; d < DigitKeys.Length; d++)
+                            if ((kb[DigitKeys[d]].wasPressedThisFrame || kb[NumpadKeys[d]].wasPressedThisFrame) && DebugSteps.Length < 3)
+                                DebugSteps += d;
+                        if (kb.backspaceKey.wasPressedThisFrame && DebugSteps.Length > 0) DebugSteps = DebugSteps.Substring(0, DebugSteps.Length - 1);
+                        if (Pressed(kb, Key.Enter, Key.NumpadEnter) && int.TryParse(DebugSteps, out int steps) && turns.DebugMove(steps))
+                            DebugSteps = "";
+                    }
                     if (kb.spaceKey.wasPressedThisFrame) turns.RequestRoll();
                     break;
 
@@ -85,6 +104,8 @@ namespace PartyGame
                     break;
 
                 case TurnPhase.Shop:
+                    for (int i = 1; i < DigitKeys.Length && i <= turns.Config.shopItems.Length; i++)
+                        if (kb[DigitKeys[i]].wasPressedThisFrame || kb[NumpadKeys[i]].wasPressedThisFrame) turns.BuyItem(i - 1);
                     if (Pressed(kb, Key.Space, Key.Enter, Key.NumpadEnter)) turns.LeaveShop();
                     break;
 
