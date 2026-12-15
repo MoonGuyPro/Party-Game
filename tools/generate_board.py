@@ -17,6 +17,7 @@ CATEGORIES = [
     ("wyzwanie",   "Wyzwanie",     "#8E1B3A", "pool"),
     ("znakZapytania", "?",          "#4B4B5C", "mystery"),
     ("gambling",   "Black Jack",   "#1F1F1F", "common"),
+    ("poker",      "Poker",        "#0B6E3A", "common"),
     ("familiada",  "Familiada",    "#5C6BC0", "common"),
     ("aktorzy",    "Aktorzy",      "#C2185B", "common"),
     ("rezyserzy",  "Reżyserzy",    "#00897B", "common"),
@@ -94,6 +95,15 @@ start_dist = forward_distances(0)
 for spot in sorted(crown_spots, key=lambda s: start_dist[s])[:2]:
     crown_spots.discard(spot)
 
+# Casinos: one on each side branch, away from its crown spot, so going there is a choice at the fork
+casino_spots = set()
+for ids in branch_tiles:
+    for i in (ids[2], ids[1], ids[3]):
+        if i not in crown_spots:
+            casino_spots.add(i)
+            break
+assert len(casino_spots) == 3
+
 rng = random.Random(11)
 pool = [i for i in range(len(pos)) if i != 0]
 neighbours = {i: set() for i in range(len(pos))}
@@ -124,10 +134,10 @@ data = {
     "tileSpacing": 2.0,
     "categories": [{"id": c[0], "name": c[1], "color": c[2], "kind": c[3]} for c in CATEGORIES],
     "tiles": [{"id": i, "type": types[i], "x": p[0], "z": p[1], "next": nxt[i],
-               "crownSpot": i in crown_spots} for i, p in enumerate(pos)],
+               "crownSpot": i in crown_spots, "casino": i in casino_spots} for i, p in enumerate(pos)],
 }
 out = os.path.join(os.path.dirname(__file__), "..", "Party Game", "Assets", "StreamingAssets", "Content", "board.json")
 with open(out, "w", encoding="utf-8") as f:
     json.dump(data, f, ensure_ascii=False, indent=1)
-print(len(pos), "pol | rozwidlenia:", sorted(forks), "| cokoly korony:", sorted(crown_spots))
+print(len(pos), "pol | rozwidlenia:", sorted(forks), "| cokoly korony:", sorted(crown_spots), "| kasyna:", sorted(casino_spots))
 print(Counter(types.values()))

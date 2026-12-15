@@ -5,7 +5,7 @@ using UnityEngine;
 
 namespace PartyGame
 {
-    public enum TurnPhase { WaitingForRoll, Rolling, Moving, ChoosingPath, CrownOffer, Landed, Timing, Scoring, Hitster, PointsEntry, Challenge, Settled, CommonChoice, CommonRound }
+    public enum TurnPhase { WaitingForRoll, Rolling, Moving, ChoosingPath, CrownOffer, Landed, Timing, Scoring, Hitster, PointsEntry, Challenge, Settled, CommonChoice, CommonRound, Setup, CasinoOffer }
 
     public enum KtoWiecejStage { PickTeam, Ready, Timing, Result, Done }
 
@@ -65,17 +65,20 @@ namespace PartyGame
         readonly List<Pawn> pawns = new();
         readonly List<TeamState> teams = new();
         readonly List<int> turnOrder = new();
+        readonly List<int> cameFrom = new(); // per team, -1 = can go any way
         readonly List<CategoryDef> commonOptions = new();
         string lastCommonId;
         int turnPos;
         int chosenPath = -1;
         int crownDecision = -1; // -1 pending, 0 no, 1 yes
+        int casinoDecision = -1;
         float noticeUntil;
 
         void Awake()
         {
             if (config == null) config = GameConfig.CreateDefault();
             if (board == null) board = FindAnyObjectByType<Board>();
+            if (FindAnyObjectByType<PhoneServer>() == null) gameObject.AddComponent<PhoneServer>();
             if (cameraRig == null && Camera.main != null)
             {
                 cameraRig = Camera.main.GetComponent<CameraRig>();
@@ -97,7 +100,22 @@ namespace PartyGame
                 return;
             }
 
-            int teamCount = Mathf.Clamp(config.teamCount, 2, Mathf.Min(4, config.teams.Length));
+            Phase = TurnPhase.Setup;
+            if (cameraRig != null)
+            {
+                cameraRig.SetOverviewBounds(board.Bounds);
+                cameraRig.Overview = true;
+                cameraRig.SnapNow();
+            }
+            Notify();
+        }
+
+        public int MaxTeams => Mathf.Min(4, config.teams.Length);
+
+        /// <summary>Starts the game with the chosen number of teams (2–4).</summary>
+        public bool StartGame(int teamCount)
+        {
+            if (Phase != TurnPhase.Setup || teamCount < 2 || teamCount > MaxTeams) return false;
             for (int i = 0; i < teamCount; i++)
             {
                 var go = new GameObject($"Pawn_{config.teams[i].name}");
@@ -106,6 +124,7 @@ namespace PartyGame
                 pawn.TileId = 0;
                 pawns.Add(pawn);
                 teams.Add(new TeamState { chips = config.startChips });
+                cameFrom.Add(-1);
                 turnOrder.Add(i);
             }
             if (config.randomizeTurnOrder) Shuffle(turnOrder);
@@ -118,7 +137,8 @@ namespace PartyGame
 
             if (cameraRig != null)
             {
-                cameraRig.SetOverviewBounds(board.Bounds);
+                cameraRig.Overview = false;
+                cameraRig.ResetZoom();
                 cameraRig.SetFollow(pawns[ActiveTeam].transform);
                 cameraRig.SnapNow();
                 if (spot >= 0) cameraRig.Focus(board.GetTileTop(spot), 2.5f);
@@ -128,6 +148,7 @@ namespace PartyGame
             Debug.Log($"[TurnManager] Start gry: {teamCount} drużyny, {board.TileCount} pól, korona na polu {spot}. Kolejność: " +
                       string.Join(", ", turnOrder.ConvertAll(t => config.teams[t].name)));
             Notify();
+            return true;
         }
 
         void Update()
@@ -137,7 +158,7 @@ namespace PartyGame
             if (KwStage == KtoWiecejStage.Timing && Time.time >= kwTimerEnd) StopKtoWiecejTimer();
         }
 
-        // Commands (keyboard now, phones later)
+        // Commands (keyboard and phones)
 
         public bool RequestRoll(int team = HostTeam)
         {
@@ -153,6 +174,18 @@ namespace PartyGame
             chosenPath = option;
             return true;
         }
+
+        public bool EnterCasino(bool enter, int team = HostTeam)
+        {
+            if (Phase != TurnPhase.CasinoOffer || !IsAllowed(team)) return false;
+            casinoDecision = enter ? 1 : 0;
+            return true;
+        }
+
+        /// <summary>True while the active team plays in a casino this turn.</summary>
+        public bool InCasino { get; private set; }
+
+        static readonly CategoryDef CasinoCategory = new() { id = "casino", name = "Kasyno", color = "#D4A017", kind = "casino" };
 
         public bool BuyCrown(bool buy, int team = HostTeam)
         {
@@ -367,7 +400,7 @@ namespace PartyGame
 
         // Points entry round (Black Jack): any team, any number of entries, host ends the round
 
-        public bool IsCommonPoints => Phase == TurnPhase.CommonRound && CommonCategory != null && CommonCategory.id == config.pointsEntryCategoryId;
+        public bool IsCommonPoints => Phase == TurnPhase.CommonRound && CommonCategory != null && config.IsPointsEntry(CommonCategory.id);
         public int CommonPointsTeam { get; private set; } = -1;
 
         public bool SelectCommonPointsTeam(int teamIndex)
@@ -516,6 +549,7 @@ namespace PartyGame
 
         IEnumerator RollAndMove()
         {
+            InCasino = false;
             Phase = TurnPhase.Rolling;
             DiceValue = UnityEngine.Random.Range(config.diceMin, config.diceMax + 1);
             Notify();
@@ -535,25 +569,28 @@ namespace PartyGame
             Notify();
             while (StepsLeft > 0)
             {
-                var tile = board.GetTile(pawn.TileId);
+                // Every link except the one we came from
+                var options = new List<int>(board.Data.Neighbours(pawn.TileId));
+                if (options.Count > 1) options.Remove(cameFrom[ActiveTeam]);
                 int nextId;
-                if (tile.next.Length > 1)
+                if (options.Count > 1)
                 {
-                    PathOptions = tile.next;
+                    PathOptions = options.ToArray();
                     chosenPath = -1;
-                    board.SetHighlighted(tile.next);
+                    board.SetHighlighted(PathOptions);
                     Phase = TurnPhase.ChoosingPath;
                     Notify();
                     while (chosenPath < 0) yield return null;
-                    nextId = tile.next[chosenPath];
+                    nextId = PathOptions[chosenPath];
                     board.SetHighlighted(null);
                     PathOptions = null;
                     Phase = TurnPhase.Moving;
                     Notify();
                 }
-                else nextId = tile.next[0];
+                else nextId = options[0];
 
                 yield return pawn.HopTo(board.GetTileTop(nextId), config.hopSeconds, config.hopHeight);
+                cameFrom[ActiveTeam] = pawn.TileId;
                 pawn.TileId = nextId;
                 StepsLeft--;
                 Notify();
@@ -561,9 +598,28 @@ namespace PartyGame
                 bool onCrown = Crown != null && Crown.gameObject.activeSelf && Crown.TileId == nextId;
                 if (onCrown && (StepsLeft == 0 || config.buyCrownWhenPassing))
                     yield return CrownOfferRoutine();
+
+                if (board.GetTile(nextId).casino)
+                {
+                    yield return CasinoOfferRoutine();
+                    if (InCasino) break;
+                }
             }
 
             LayoutPawns(snap: false);
+            if (InCasino)
+            {
+                LandedCategory = CasinoCategory;
+                LandedViaMystery = false;
+                ActiveRule = null;
+                ChosenTopic = null;
+                topics = null;
+                Phase = TurnPhase.PointsEntry;
+                Debug.Log($"[TurnManager] Runda {Round}: {config.teams[ActiveTeam].name} wchodzi do kasyna na polu {pawn.TileId}");
+                Landed?.Invoke(ActiveTeam, pawn.TileId, LandedCategory);
+                Notify();
+                yield break;
+            }
             LandedCategory = board.GetCategoryOf(pawn.TileId);
             LandedViaMystery = LandedCategory != null && LandedCategory.Kind == TileKind.Mystery;
             if (LandedViaMystery) LandedCategory = DrawMysteryCategory() ?? LandedCategory;
@@ -576,7 +632,7 @@ namespace PartyGame
                 StartHitster();
                 Phase = TurnPhase.Hitster;
             }
-            else if (LandedCategory != null && LandedCategory.id == config.pointsEntryCategoryId)
+            else if (LandedCategory != null && config.IsPointsEntry(LandedCategory.id))
                 Phase = TurnPhase.PointsEntry;
             else if (LandedCategory != null && LandedCategory.id == config.challengeCategoryId)
             {
@@ -586,6 +642,28 @@ namespace PartyGame
             }
             Debug.Log($"[TurnManager] Runda {Round}: {config.teams[ActiveTeam].name} stoi na polu {pawn.TileId} → {LandedCategory?.name}");
             Landed?.Invoke(ActiveTeam, pawn.TileId, LandedCategory);
+            Notify();
+        }
+
+        IEnumerator CasinoOfferRoutine()
+        {
+            if (teams[ActiveTeam].chips <= 0)
+            {
+                ShowNotice("Kasyno! Brak żetonów do postawienia", 2f);
+                yield return new WaitForSeconds(1.2f);
+                yield break;
+            }
+
+            casinoDecision = -1;
+            Phase = TurnPhase.CasinoOffer;
+            Notify();
+            while (casinoDecision < 0) yield return null;
+            Phase = TurnPhase.Moving;
+            if (casinoDecision == 1)
+            {
+                InCasino = true;
+                StepsLeft = 0;
+            }
             Notify();
         }
 
@@ -633,7 +711,7 @@ namespace PartyGame
             var spots = board.Data.CrownSpots();
             spots.Remove(exclude);
             if (spots.Count == 0) return -1;
-            var dist = board.Data.ForwardDistances(fromTile);
+            var dist = board.Data.Distances(fromTile);
             var far = spots.FindAll(s => dist[s] >= config.crownMinRespawnDistance && dist[s] != int.MaxValue);
             var pool = far.Count > 0 ? far : spots;
             return pool[UnityEngine.Random.Range(0, pool.Count)];
@@ -654,7 +732,15 @@ namespace PartyGame
             if (config.avoidRepeatCommonCategory && pool.Count > config.commonChoiceCount)
                 pool.RemoveAll(c => c.id == lastCommonId);
             Shuffle(pool);
-            for (int i = 0; i < pool.Count && i < config.commonChoiceCount; i++) commonOptions.Add(pool[i]);
+            bool exclusiveTaken = false;
+            foreach (var c in pool)
+            {
+                if (commonOptions.Count >= config.commonChoiceCount) break;
+                bool exclusive = config.commonExclusiveIds != null && Array.IndexOf(config.commonExclusiveIds, c.id) >= 0;
+                if (exclusive && exclusiveTaken) continue;
+                exclusiveTaken |= exclusive;
+                commonOptions.Add(c);
+            }
 
             CommonChooser = PickCommonChooser();
             Phase = TurnPhase.CommonChoice;
@@ -666,7 +752,7 @@ namespace PartyGame
         // Fewest chips; tie -> closest to start; then random
         int PickCommonChooser()
         {
-            var fromStart = board.Data.ForwardDistances(0);
+            var fromStart = board.Data.Distances(0);
             var candidates = new List<int>(turnOrder);
             int minChips = int.MaxValue;
             foreach (int t in candidates) minChips = Mathf.Min(minChips, teams[t].chips);

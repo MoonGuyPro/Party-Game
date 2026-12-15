@@ -37,6 +37,7 @@ namespace PartyGame
         public int x, z;
         public int[] next;
         public bool crownSpot;
+        public bool casino;
     }
 
     [Serializable]
@@ -72,8 +73,27 @@ namespace PartyGame
             return list;
         }
 
-        // BFS along movement direction
-        public int[] ForwardDistances(int from)
+        List<int>[] neighbours;
+
+        /// <summary>Tiles linked to this one in either direction (pawns can walk both ways).</summary>
+        public IReadOnlyList<int> Neighbours(int id)
+        {
+            if (neighbours == null)
+            {
+                neighbours = new List<int>[tiles.Count];
+                for (int i = 0; i < tiles.Count; i++) neighbours[i] = new List<int>();
+                foreach (var t in tiles)
+                    foreach (int n in t.next)
+                    {
+                        if (!neighbours[t.id].Contains(n)) neighbours[t.id].Add(n);
+                        if (!neighbours[n].Contains(t.id)) neighbours[n].Add(t.id);
+                    }
+            }
+            return neighbours[id];
+        }
+
+        // BFS over links in both directions
+        public int[] Distances(int from)
         {
             var dist = new int[tiles.Count];
             for (int i = 0; i < dist.Length; i++) dist[i] = int.MaxValue;
@@ -83,7 +103,7 @@ namespace PartyGame
             while (queue.Count > 0)
             {
                 int a = queue.Dequeue();
-                foreach (int b in tiles[a].next)
+                foreach (int b in Neighbours(a))
                     if (dist[b] == int.MaxValue) { dist[b] = dist[a] + 1; queue.Enqueue(b); }
             }
             return dist;

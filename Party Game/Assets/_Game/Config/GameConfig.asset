@@ -67,7 +67,6 @@ MonoBehaviour:
     topics: []
   mysteryCategoryIds:
   - wyzwanie
-  - gambling
   hitsterCategoryId: hitster
   hitsterStartYears: 5
   hitsterYearMin: 1950
@@ -82,6 +81,7 @@ MonoBehaviour:
   - familiada
   - piosenki
   - gambling
+  - poker
   - aktorzy
   - rezyserzy
   - tworcyGier

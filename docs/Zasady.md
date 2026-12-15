@@ -8,6 +8,10 @@ Punkty zdobyte w kategoriach to żetony drużyny: 1 pkt = 1 żeton. Za żetony d
 
 Część kategorii korzysta z fizycznych kart z gry **Party Time**. Karty nie są częścią naszej gry: losujecie je fizycznie sami. Gra tylko odmierza czas i zapisuje punkty.
 
+## Ruch
+
+Pionki chodzą w obie strony. Na początku gry każda drużyna przy pierwszym rzucie wybiera kierunek ze startu. Na każdym rozwidleniu drużyna wybiera dowolną drogę oprócz tej, z której przyszła, a na zwykłych polach idzie dalej przed siebie. Pionek nigdy nie zawraca. Kierunek zostaje między turami.
+
 ## Kategorie na planszy
 
 | Kategoria | Karta | Czas | Punkty za hasło | Max |
@@ -50,15 +54,19 @@ Zakres lat, liczbę piosenek i punkty zmienisz w `GameConfig` → **Hitster**.
 
 Listę wyzwań i liczbę punktów zmienisz w `GameConfig` → **Challenge**.
 
-### Black Jack
+### Kasyno
 
-1. Drużyna gra 1–3 rundy w Black Jacka, poza grą, obstawiając swoje punkty.
-2. MG wpisuje w pole, ile punktów drużyna zyskała, albo z minusem, ile straciła (np. `30` albo `-20`), i zatwierdza (**ZATWIERDŹ** albo Enter).
-3. Żetony nie spadną poniżej 0.
+Na planszy stoją 3 kasyna, po jednym na każdej bocznej odnodze (pola 72, 85 i 94). Żeby do nich dojść, trzeba na rozwidleniu wybrać odnogę z kasynem.
+
+1. Gdy pionek przechodzi przez pole kasyna albo na nim staje, drużyna decyduje: **wchodzimy** albo **idziemy dalej** (klawisze T / N albo przyciski na telefonie).
+2. Po wejściu pionek zostaje na polu kasyna, a reszta oczek przepada. Kategorii tego pola się nie gra.
+3. Drużyna gra w Black Jacka albo Pokera przy stole, obstawiając swoje żetony.
+4. MG wpisuje, ile drużyna zyskała, albo z minusem, ile straciła (np. `30` albo `-20`), i zatwierdza (**ZATWIERDŹ** albo Enter). Żetony nie spadną poniżej 0.
+5. Drużyna bez żetonów nie może wejść, kasyno jest wtedy pomijane.
 
 ### Znak zapytania (?)
 
-Pole ze znakiem zapytania losuje jedną z przypisanych kategorii, na razie Wyzwanie albo Black Jack. Na ekranie widać, co wypadło, i tura toczy się dalej według zasad tej kategorii. Listę kategorii do losowania zmienisz w `GameConfig` → **Question Mark Tile**.
+Pole ze znakiem zapytania losuje jedną z przypisanych kategorii, na razie tylko Wyzwanie. Na ekranie widać, co wypadło, i tura toczy się dalej według zasad tej kategorii. Listę kategorii do losowania zmienisz w `GameConfig` → **Question Mark Tile**.
 
 ### Przebieg tury w Kalamburach, Tabu i Znanych osobach
 
@@ -70,7 +78,7 @@ Pole ze znakiem zapytania losuje jedną z przypisanych kategorii, na razie Wyzwa
 
 ## Kategorie wspólne (między rundami)
 
-Po ruchu wszystkich drużyn losują się 2 z kategorii: Kto więcej, Familiada, Piosenki, Black Jack, Aktorzy, Reżyserzy, Twórcy gier. Wybiera drużyna z najmniejszą liczbą żetonów. Przy remisie wybiera ta, której pionek jest najbliżej startu, a przy dalszym remisie losowo. Kategoria z poprzedniej rundy nie wypada w losowaniu.
+Po ruchu wszystkich drużyn losują się 2 z kategorii: Kto więcej, Familiada, Piosenki, Black Jack, Poker, Aktorzy, Reżyserzy, Twórcy gier. Black Jack i Poker nigdy nie wypadają razem w jednym wyborze (lista takich kategorii: `GameConfig` → `commonExclusiveIds`). Wybiera drużyna z najmniejszą liczbą żetonów. Przy remisie wybiera ta, której pionek jest najbliżej startu, a przy dalszym remisie losowo. Kategoria z poprzedniej rundy nie wypada w losowaniu.
 
 ### Kto więcej
 
@@ -100,9 +108,9 @@ Punkty i liczbę odpowiedzi zmienisz w `GameConfig` → **Common Award Rules**.
 
 Liczbę piosenek i punkty zmienisz w `GameConfig` → **Common Items Rules**.
 
-### Black Jack (między rundami)
+### Black Jack i Poker (między rundami)
 
-1. Drużyna gra 1–3 rundy w Black Jacka przy stole, obstawiając swoje punkty.
+1. Drużyny grają w Black Jacka (1–3 rundy) albo w Pokera przy stole, obstawiając swoje punkty.
 2. MG klika drużynę, wpisuje zysk albo stratę (z minusem) i zatwierdza. Można wpisać wynik dla kilku drużyn po kolei.
 3. **ZAKOŃCZ RUNDĘ** przechodzi do następnej rundy.
 

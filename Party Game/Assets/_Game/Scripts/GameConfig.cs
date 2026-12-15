@@ -52,7 +52,6 @@ namespace PartyGame
     [CreateAssetMenu(menuName = "Party Game/Game Config", fileName = "GameConfig")]
     public class GameConfig : ScriptableObject
     {
-        [Range(2, 4)] public int teamCount = 4;
         public TeamDef[] teams =
         {
             new() { name = "Czerwoni",  color = new Color(0.90f, 0.20f, 0.20f) },
@@ -92,7 +91,7 @@ namespace PartyGame
 
         [Header("Question mark tile")]
         [Tooltip("Category ids drawn at random when landing on a ? tile.")]
-        public string[] mysteryCategoryIds = { "wyzwanie", "gambling" };
+        public string[] mysteryCategoryIds = { "wyzwanie" };
 
         [Header("Challenge")]
         public string challengeCategoryId = "wyzwanie";
@@ -105,9 +104,12 @@ namespace PartyGame
             "Zaśpiewaj refren wybranej piosenki z pamięci",
         };
 
-        [Header("Black Jack")]
-        [Tooltip("Category where the host types the points won or lost (negative subtracts).")]
-        public string pointsEntryCategoryId = "gambling";
+        [Header("Black Jack / Poker / Casino")]
+        [Tooltip("Categories where the host types the points won or lost (negative subtracts).")]
+        public string[] pointsEntryCategoryIds = { "gambling", "poker" };
+
+        public bool IsPointsEntry(string categoryId) =>
+            categoryId != null && Array.IndexOf(pointsEntryCategoryIds, categoryId) >= 0;
 
         [Header("Hitster")]
         public string hitsterCategoryId = "hitster";
@@ -117,15 +119,24 @@ namespace PartyGame
         public int hitsterSongs = 5;
         public int hitsterPointsPerSong = 4;
 
+        [Header("Phones")]
+        [Tooltip("Phone controllers over Wi-Fi (QR code per team).")]
+        public bool phonesEnabled = true;
+        public int phonePort = 8080;
+        [Tooltip("Address shown in the QR codes. Empty = detect the computer's Wi-Fi address.")]
+        public string phoneHostOverride = "";
+
         [Header("Crown")]
         public int crownPrice = 100;
         public bool buyCrownWhenPassing = true;
-        [Tooltip("Min forward distance from the buyer for the next crown spot.")]
+        [Tooltip("Min distance (in tiles, any direction) from the buyer for the next crown spot.")]
         public int crownMinRespawnDistance = 8;
 
         [Header("Common round")]
         [Tooltip("Category ids from board.json played by all teams after each round.")]
-        public string[] commonCategoryIds = { "ktoWiecej", "familiada", "piosenki", "gambling", "aktorzy", "rezyserzy", "tworcyGier" };
+        public string[] commonCategoryIds = { "ktoWiecej", "familiada", "piosenki", "gambling", "poker", "aktorzy", "rezyserzy", "tworcyGier" };
+        [Tooltip("At most one of these is offered in the same common choice.")]
+        public string[] commonExclusiveIds = { "gambling", "poker" };
         public int commonChoiceCount = 2;
         public bool avoidRepeatCommonCategory = true;
 

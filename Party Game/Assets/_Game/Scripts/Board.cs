@@ -18,6 +18,7 @@ namespace PartyGame
         readonly List<Transform> tileObjects = new();
         readonly List<Vector3> baseScales = new();
         readonly HashSet<int> highlighted = new();
+        readonly List<Vector3> casinoSpots = new();
 
         public void Build(BoardData data)
         {
@@ -25,6 +26,7 @@ namespace PartyGame
             foreach (Transform child in transform) Destroy(child.gameObject);
             tileObjects.Clear();
             baseScales.Clear();
+            casinoSpots.Clear();
 
             var tilesRoot = new GameObject("Tiles").transform;
             tilesRoot.SetParent(transform, false);
@@ -63,6 +65,12 @@ namespace PartyGame
                     var link = Mats.Prim(PrimitiveType.Cube, pathRoot, mid, new Vector3(0.35f, 0.08f, Vector3.Distance(a, c)), plank, "Link");
                     link.rotation = Quaternion.LookRotation(c - a);
                 }
+
+            // Casinos beside their tiles
+            var casinoRoot = new GameObject("Casinos").transform;
+            casinoRoot.SetParent(transform, false);
+            foreach (var t in data.tiles)
+                if (t.casino) BuildCasino(casinoRoot, t);
 
             b.Expand(new Vector3(6f, 0f, 6f));
             Bounds = b;
@@ -103,6 +111,71 @@ namespace PartyGame
             }
         }
 
+        static readonly Color CasinoRed = new(0.5f, 0.06f, 0.1f);
+        static readonly Color CasinoGold = new(0.83f, 0.63f, 0.09f);
+
+        void BuildCasino(Transform parent, TileDef t)
+        {
+            Vector3 p = TilePos(t);
+            Vector3 dir = (TilePos(Data.tiles[t.next[0]]) - p).normalized;
+            Vector3 side = Vector3.Cross(Vector3.up, dir);
+            float off = Data.tileSpacing * 0.95f;
+            // Pick the side with more free space
+            if (DistanceToPath(p - side * off) > DistanceToPath(p + side * off)) side = -side;
+            Vector3 c = p + side * off;
+            casinoSpots.Add(c);
+
+            // Marker ring on the tile itself
+            Mats.Prim(PrimitiveType.Cylinder, parent, p + Vector3.down * 0.05f, new Vector3(tileDiameter * 1.3f, 0.1f, tileDiameter * 1.3f), Mats.Emissive(CasinoRed, 1.2f), $"CasinoRing_{t.id:000}");
+
+            var root = new GameObject($"Casino_{t.id:000}").transform;
+            root.SetParent(parent, false);
+            root.position = c;
+            root.rotation = Quaternion.LookRotation(-side); // front faces the tile
+
+            var red = Mats.Lit(CasinoRed, 0.4f);
+            var gold = Mats.Emissive(CasinoGold, 0.9f);
+            Mats.Prim(PrimitiveType.Cube, root, new Vector3(0f, 0.5f, 0f), new Vector3(1.5f, 1.0f, 1.1f), red, "Hall");
+            Mats.Prim(PrimitiveType.Cube, root, new Vector3(0f, 1.06f, 0f), new Vector3(1.7f, 0.12f, 1.3f), gold, "Roof");
+            Mats.Prim(PrimitiveType.Cube, root, new Vector3(0f, 1.3f, 0.1f), new Vector3(0.9f, 0.36f, 0.6f), red, "Tower");
+            Mats.Prim(PrimitiveType.Cube, root, new Vector3(0f, 0.32f, 0.56f), new Vector3(0.42f, 0.62f, 0.04f), Mats.Lit(new Color(0.1f, 0.05f, 0.03f)), "Door");
+            for (int i = -1; i <= 1; i += 2)
+            {
+                Mats.Prim(PrimitiveType.Cylinder, root, new Vector3(0.48f * i, 0.5f, 0.62f), new Vector3(0.12f, 0.5f, 0.12f), gold, "Column");
+                Mats.Prim(PrimitiveType.Sphere, root, new Vector3(0.48f * i, 1.55f, 0.1f), Vector3.one * 0.18f, Mats.Emissive(new Color(1f, 0.2f, 0.25f), 2f), "Bulb");
+            }
+            // Walkway to the tile
+            Vector3 walkMid = (p + c) * 0.5f + Vector3.down * 0.08f;
+            var walk = Mats.Prim(PrimitiveType.Cube, parent, walkMid, new Vector3(0.45f, 0.08f, Vector3.Distance(p, c)), gold, "Walkway");
+            walk.rotation = Quaternion.LookRotation(c - p);
+
+            // Dollar sign above, facing the camera
+            var dollar = MakeText(parent, "$", c + Vector3.up * 1.95f, Quaternion.Euler(50f, 0f, 0f), 0.11f, new Color(1f, 0.85f, 0.3f));
+            dollar.name = "Dollar";
+            // Name painted on the ground below the building (towards the bottom of the screen)
+            var label = MakeText(parent, "KASYNO", c + new Vector3(0f, -0.17f, -1.05f), Quaternion.Euler(90f, 0f, 0f), 0.045f, new Color(1f, 0.85f, 0.3f));
+            label.name = "CasinoLabel";
+        }
+
+        static GameObject MakeText(Transform parent, string value, Vector3 pos, Quaternion rot, float size, Color color)
+        {
+            var go = new GameObject("Text");
+            go.transform.SetParent(parent, false);
+            go.transform.position = pos;
+            go.transform.rotation = rot;
+            var text = go.AddComponent<TextMesh>();
+            text.text = value;
+            text.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            text.GetComponent<MeshRenderer>().sharedMaterial = text.font.material;
+            text.fontSize = 64;
+            text.characterSize = size;
+            text.anchor = TextAnchor.MiddleCenter;
+            text.alignment = TextAlignment.Center;
+            text.fontStyle = FontStyle.Bold;
+            text.color = color;
+            return go;
+        }
+
         void BuildGround(Bounds b)
         {
             var root = new GameObject("Environment").transform;
@@ -127,6 +200,9 @@ namespace PartyGame
                     Mathf.Lerp(b.min.x + 0.8f, b.max.x - 0.8f, (float)rng.NextDouble()), -0.2f,
                     Mathf.Lerp(b.min.z + 0.8f, b.max.z - 0.8f, (float)rng.NextDouble()));
                 if (DistanceToPath(p) < 1.6f) continue;
+                bool nearCasino = false;
+                foreach (var cs in casinoSpots) if (Vector3.Distance(new Vector3(p.x, 0f, p.z), new Vector3(cs.x, 0f, cs.z)) < 1.8f) nearCasino = true;
+                if (nearCasino) continue;
                 placed++;
                 float s = 0.7f + (float)rng.NextDouble() * 0.7f;
                 if (rng.NextDouble() < 0.78)

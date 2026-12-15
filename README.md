@@ -1,9 +1,10 @@
-﻿# Party Game — prototyp
+# Party Game — prototyp
 
 Projekt Unity: `Party Game/` (Unity 6000.3.6f1, URP). Specyfikacja: „Gra imprezowa — specyfikacja dla Unity”.
 
 ## Uruchomienie
 Otwórz scenę `Assets/_Game/Scenes/Board.unity` i wciśnij Play.
+Na początku gra pyta, ile drużyn gra: kliknij 2, 3 lub 4 albo wciśnij ten klawisz.
 
 | Klawisz | Działanie |
 |---|---|
@@ -16,12 +17,25 @@ Otwórz scenę `Assets/_Game/Scenes/Board.unity` i wciśnij Play.
 | **F** | powrót kamery do pionka |
 | **Scroll myszy** | przybliżanie / oddalanie |
 | **Tab** | widok całej planszy / kamera za pionkiem, przywraca bazowy zoom |
+| **Q** | pokaż / schowaj panel z kodami QR dla telefonów |
 
 Zasady kategorii i punktacji: [docs/Zasady.md](docs/Zasady.md).
 
+## Telefony
+- Po wyborze liczby drużyn na środku ekranu jest panel z kodem QR dla każdej drużyny. Drużyna skanuje swój kod i w przeglądarce
+  telefonu otwiera się kontroler (bez instalowania aplikacji). Pod kodem widać, czy telefon jest połączony. **Q** chowa panel.
+- Z telefonu drużyna w swojej turze: rzuca kostką (**RZUĆ**), wybiera drogę na rozwidleniu (strzałka i kolor pola jak na ekranie)
+  i decyduje o kupnie korony i wejściu do kasyna. Po rundzie drużyna, która wybiera kategorię wspólną, robi to na swoim telefonie. Poza swoją turą widzi, kto teraz gra. Klawiatura dalej działa jako sterowanie mistrza gry.
+- Komputer i telefony muszą być w tej samej sieci Wi-Fi. Przy pierwszym uruchomieniu Windows może zapytać o dostęp do sieci:
+  trzeba zezwolić (sieć prywatna). Jeśli sieć Wi-Fi jest oznaczona w Windows jako publiczna, zapora może blokować telefony.
+- Ustawienia w `GameConfig` → **Phones**: `phonesEnabled`, `phonePort` (domyślnie 8080), `phoneHostOverride`
+  (ręczny adres IP komputera, gdy wykryty jest zły; puste = automatycznie).
+- Strona kontrolera: `Assets/StreamingAssets/Phone/index.html`, serwer: `PhoneServer.cs`, kody QR: `QrCode.cs`.
+
 ## Plansza
-- 101 pól: pętla główna + 3 odnogi (skrót przez środek, trasa zachodnia, pętla widokowa), rozwidlenia na polach 8, 30 i 56.
-- 10 kategorii + 5 pól gamblingu (czarne) + start.
+- 101 pól: pętla główna + 3 odnogi (skrót przez środek, trasa zachodnia, pętla widokowa), rozwidlenia na polach 8, 30, 34, 40, 56 i 66.
+- Ruch w obie strony: na starcie gry drużyna wybiera kierunek, a na każdym rozwidleniu wybiera dowolną drogę oprócz tej, z której przyszła. Pionek nie zawraca.
+- 7 rodzajów pól (6 kategorii i pole ?) + start. 3 kasyna przy polach 72, 85 i 94 (boczne odnogi).
 - 7 cokołów na koronę (złota obręcz ze słupkami). Na jednym z nich unosi się korona ze snopem światła.
 - Układ jest w `Assets/StreamingAssets/Content/board.json`, generowany przez `tools/generate_board.py`.
 
@@ -29,7 +43,7 @@ Zasady kategorii i punktacji: [docs/Zasady.md](docs/Zasady.md).
 - Każda drużyna zaczyna z 50 żetonami (spec). Korona kosztuje 100.
 - Koronę można kupić **przechodząc** przez jej pole, nie trzeba wyrzucić dokładnej liczby oczek
   (spec [PROPOZYCJA], jak kielich w Pummel Party). Wyłącza to `buyCrownWhenPassing` w GameConfig.
-- Po zakupie korona przelatuje na losowy cokół oddalony o co najmniej 8 pól (w kierunku ruchu) od kupującego.
+- Po zakupie korona przelatuje na losowy cokół oddalony o co najmniej 8 pól (w dowolną stronę) od kupującego.
 - Liczby (start, cena, żetony za odpowiedź, odległość) są w `Assets/_Game/Config/GameConfig.asset`.
 
 ## Pliki
@@ -40,11 +54,12 @@ Zasady kategorii i punktacji: [docs/Zasady.md](docs/Zasady.md).
 | `Crown.cs` | Korona: model, światło, przelot na nowy cokół. |
 | `CameraRig.cs` | Kamera za aktywnym pionkiem, podgląd nowej korony, widok całości. |
 | `Pawn.cs`, `Mats.cs` | Pionki i materiały. |
-| `KeyboardController.cs` | Sterowanie z klawiatury (zamiast telefonu). |
+| `KeyboardController.cs` | Sterowanie z klawiatury (mistrz gry). |
+| `PhoneServer.cs`, `QrCode.cs` | Serwer kontrolerów na telefony (HTTP + WebSocket w sieci Wi-Fi) i kody QR. |
 | `HudView.cs` | HUD: tura, kostka, żetony i korony drużyn, propozycja kupna, wynik pola. |
 
 ## Założenia
 - Komendy `RequestRoll`, `ChoosePath`, `BuyCrown`, `EndTurn` przyjmują numer drużyny i sprawdzają, czy to jej tura.
-  `team = -1` oznacza hosta. Telefony będą wołać te same metody.
+  `team = -1` oznacza hosta. Telefony wołają te same metody ze swoim numerem drużyny.
 - Wpisywanie wyniku 0–5 przez mistrza gry jest tymczasowe. Docelowo wynik zwróci moduł kategorii (`ICategoryRound`).
 - Pole korony liczy się jako zwykły krok. Kategoria tego pola gra się normalnie, jeśli pionek na nim skończy ruch.

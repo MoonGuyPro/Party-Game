@@ -7,6 +7,7 @@ namespace PartyGame
     {
         [SerializeField] TurnManager turns;
         [SerializeField] CameraRig cameraRig;
+        [SerializeField] PhoneServer phones;
 
         static readonly Key[] DigitKeys = { Key.Digit0, Key.Digit1, Key.Digit2, Key.Digit3, Key.Digit4, Key.Digit5, Key.Digit6, Key.Digit7, Key.Digit8, Key.Digit9 };
         static readonly Key[] NumpadKeys = { Key.Numpad0, Key.Numpad1, Key.Numpad2, Key.Numpad3, Key.Numpad4, Key.Numpad5, Key.Numpad6, Key.Numpad7, Key.Numpad8, Key.Numpad9 };
@@ -38,9 +39,22 @@ namespace PartyGame
                 if (pan != Vector2.zero) cameraRig.Pan(pan.normalized, kb.shiftKey.isPressed ? 2.5f : 1f);
             }
 
+            if (turns.Phase == TurnPhase.Setup)
+            {
+                for (int n = 2; n <= turns.MaxTeams; n++)
+                    if (kb[DigitKeys[n]].wasPressedThisFrame || kb[NumpadKeys[n]].wasPressedThisFrame) { turns.StartGame(n); break; }
+                return;
+            }
+
             // Text entry phases use the keyboard for typing
             bool typing = turns.Phase is TurnPhase.PointsEntry or TurnPhase.Hitster || turns.IsCommonPoints;
             if (typing) return;
+
+            if (kb.qKey.wasPressedThisFrame)
+            {
+                if (phones == null) phones = FindAnyObjectByType<PhoneServer>();
+                if (phones != null) phones.ShowPanel = !phones.ShowPanel;
+            }
 
             if (kb.numpadPlusKey.wasPressedThisFrame || kb.equalsKey.wasPressedThisFrame)
                 turns.AdjustChips(turns.ActiveTeam, turns.Config.gameMasterAdjustStep);
@@ -58,6 +72,11 @@ namespace PartyGame
                     if (arrows == null) break;
                     for (int i = 0; i < arrows.Length; i++)
                         if (kb[PathArrows.ToKey(arrows[i])].wasPressedThisFrame) { turns.ChoosePath(i); break; }
+                    break;
+
+                case TurnPhase.CasinoOffer:
+                    if (Pressed(kb, Key.T, Key.Y, Key.Enter, Key.NumpadEnter)) turns.EnterCasino(true);
+                    if (Pressed(kb, Key.N, Key.Escape)) turns.EnterCasino(false);
                     break;
 
                 case TurnPhase.CrownOffer:
