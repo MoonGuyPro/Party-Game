@@ -46,6 +46,25 @@ namespace PartyGame
             return cache[key] = m;
         }
 
+        /// <summary>Unlit alpha-blended material showing a texture (icons lying on tiles).</summary>
+        public static Material Decal(Texture2D tex)
+        {
+            string key = "decal" + tex.GetInstanceID();
+            if (cache.TryGetValue(key, out var m) && m != null) return m;
+            m = new Material(Shader.Find("Universal Render Pipeline/Unlit"));
+            m.SetFloat("_Surface", 1);
+            m.SetFloat("_Blend", 0);
+            m.SetFloat("_SrcBlend", (float)UnityEngine.Rendering.BlendMode.SrcAlpha);
+            m.SetFloat("_DstBlend", (float)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
+            m.SetFloat("_ZWrite", 0);
+            m.SetOverrideTag("RenderType", "Transparent");
+            m.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+            m.renderQueue = (int)UnityEngine.Rendering.RenderQueue.Transparent;
+            m.SetTexture("_BaseMap", tex);
+            m.SetColor("_BaseColor", Color.white);
+            return cache[key] = m;
+        }
+
         public static Transform Prim(PrimitiveType type, Transform parent, Vector3 localPos, Vector3 localScale, Material mat, string name = null)
         {
             var go = GameObject.CreatePrimitive(type);

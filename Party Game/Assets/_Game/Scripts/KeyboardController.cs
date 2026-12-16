@@ -187,6 +187,12 @@ namespace PartyGame
                     if (Pressed(kb, Key.Digit0, Key.Numpad0)) turns.SubmitItemWinner(-1);
                     break;
 
+                case TurnPhase.CommonRound when turns.NeedsFloorTopic:
+                    for (int i = 0; i < turns.FloorOptions.Count && i + 1 < DigitKeys.Length; i++)
+                        if (kb[DigitKeys[i + 1]].wasPressedThisFrame || kb[NumpadKeys[i + 1]].wasPressedThisFrame)
+                            turns.ChooseFloorTopic(i);
+                    break;
+
                 case TurnPhase.CommonRound when turns.CommonAward != null:
                     if (turns.AwardDone)
                     {

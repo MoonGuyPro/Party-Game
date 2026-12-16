@@ -310,7 +310,7 @@ namespace PartyGame
             float s = scale;
             int topicCount = turns.NeedsTopic ? turns.Topics.Count : 0;
             int cols = Mathf.Min(3, Mathf.Max(1, topicCount)), rows = (topicCount + cols - 1) / cols;
-            var r = CenterPanel(900, topicCount > 0 ? 206 + rows * 66 + 50 : 330);
+            var r = CenterPanel(900, topicCount > 0 ? 206 + rows * 66 + 50 : 370);
             Swatch(new Rect(r.x, r.y, r.width, 16 * s), c.UnityColor);
             GUI.Label(new Rect(r.x, r.y + 22 * s, r.width, 36 * s), LandedIntro(team), center);
             GUI.Label(new Rect(r.x, r.y + 54 * s, r.width, 80 * s), $"<color=#{Hex(c.UnityColor)}>{c.name.ToUpper()}</color>", new GUIStyle(big) { fontSize = Mathf.RoundToInt(56 * s) });
@@ -356,13 +356,16 @@ namespace PartyGame
                     break;
 
                 case TurnPhase.Scoring:
-                    GUI.Label(new Rect(r.x, area.y - 4 * s, r.width, 30 * s), rule.timeSeconds > 0 ? "<b>Czas minął!</b> Ile punktów dostaje drużyna? (kliknij albo cyfra = liczba haseł)" : "MG czyta pytania. Ile punktów dostaje drużyna? (kliknij albo cyfra = liczba poprawnych)", center);
+                    GUI.Label(new Rect(r.x + 20 * s, area.y - 8 * s, r.width - 40 * s, 58 * s), rule.timeSeconds > 0
+                        ? "<b>Czas minął!</b>\nIle punktów dostaje drużyna? (kliknij albo cyfra = liczba haseł)"
+                        : "<b>MG czyta pytania.</b>\nIle punktów dostaje drużyna? (kliknij albo cyfra = liczba poprawnych)",
+                        new GUIStyle(center) { wordWrap = true });
                     int n = rule.maxAnswers + 1;
                     float bw = Mathf.Min(86 * s, (r.width - 40 * s) / n - 6 * s), bh = 70 * s;
                     float bx = r.center.x - (n * (bw + 6 * s) - 6 * s) * 0.5f;
                     for (int i = 0; i < n; i++)
                     {
-                        var br = new Rect(bx + i * (bw + 6 * s), area.y + 34 * s, bw, bh);
+                        var br = new Rect(bx + i * (bw + 6 * s), area.y + 56 * s, bw, bh);
                         if (BigButton(br, $"{i * rule.pointsPerAnswer}\n<size={Mathf.RoundToInt(16 * s)}>pkt ({i})</size>", new Color(0.25f, 0.25f, 0.3f), 30))
                             turns.SubmitCategoryResult(i);
                     }
@@ -483,6 +486,23 @@ namespace PartyGame
 
             float y = r.y + 146 * s;
             int n = turns.TurnOrder.Count;
+            if (turns.NeedsFloorTopic)
+            {
+                var chooser = cfg.teams[turns.CommonChooser];
+                GUI.Label(new Rect(r.x, y, r.width, 30 * s), $"<color=#{Hex(chooser.color)}>{chooser.name}</color> wybiera kategorię (kliknij, cyfra albo telefon)", center);
+                int k = turns.FloorOptions.Count;
+                float fw = 300 * s, fg = 20 * s;
+                float fx = r.center.x - (k * fw + (k - 1) * fg) * 0.5f;
+                for (int i = 0; i < k; i++)
+                    if (BigButton(new Rect(fx + i * (fw + fg), y + 44 * s, fw, 90 * s), $"{i + 1}. {turns.FloorOptions[i]}", c.UnityColor * 0.8f, 30))
+                        turns.ChooseFloorTopic(i);
+                return;
+            }
+            if (turns.IsFloor && turns.FloorTopic != null)
+            {
+                GUI.Label(new Rect(r.x, r.y + 118 * s, r.width, 30 * s), $"Kategoria: <b><color=#FFD24A>{turns.FloorTopic}</color></b>", center);
+                y += 10 * s;
+            }
             if (turns.AwardDone)
             {
                 string result = turns.AwardTeam >= 0

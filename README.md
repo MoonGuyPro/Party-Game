@@ -9,7 +9,7 @@ Na starcie jest menu: **START** (potem wybór liczby drużyn: 2, 3 lub 4), **UST
 **Ustawienia** mają dwie zakładki:
 - **Punktacja**: punkty, liczba pytań i czas dla każdej kategorii (także wspólnych). Przy nazwie kategorii widać maksimum punktów.
 - **Plansza**: jaki procent pól ma mieć każda kategoria i ile to pól. Start się nie liczy. Suma musi wynosić 100%
-  (przycisk „Wyrównaj do 100%”). Po zapisaniu plansza układa się od nowa, sąsiednie pola dostają różne kategorie, gdy to możliwe.
+  (przycisk „Wyrównaj do 100%”). Po zapisaniu plansza układa się od nowa.
 
 **Domyślne** przywraca wartości z `GameConfig` i z pliku planszy. Zapisane ustawienia są w pliku `settings.json`
 w folderze danych gry (`%USERPROFILE%\AppData\LocalLow\DefaultCompany\Party Game`); jego usunięcie też przywraca domyślne.
@@ -50,7 +50,9 @@ Zasady kategorii i punktacji: [docs/Zasady.md](docs/Zasady.md).
 - Ruch w obie strony: na starcie gry drużyna wybiera kierunek, a na każdym rozwidleniu wybiera dowolną drogę oprócz tej, z której przyszła. Pionek nie zawraca.
 - 7 rodzajów pól (6 kategorii i pole ?) + start. 3 kasyna przy polach 72, 85 i 94 (boczne odnogi). 4 sklepy przy polach 13, 27, 45 i 63 (główna pętla).
 - 7 cokołów na koronę (złota obręcz ze słupkami). Na jednym z nich unosi się korona ze snopem światła.
-- Układ jest w `Assets/StreamingAssets/Content/board.json`, generowany przez `tools/generate_board.py`.
+- Kształt planszy (pola, drogi, cokoły, kasyna, sklepy) jest w `Assets/StreamingAssets/Content/board.json`, generowany przez `tools/generate_board.py`.
+- Kategorie na polach gra rozkłada sama przy starcie (`GameSettings.AssignTileTypes`): każda kategoria jest rozłożona równo wzdłuż dróg,
+  ta sama kategoria wypada zwykle co 5–7 pól, nigdy na sąsiednich polach. Ten sam układ przy tych samych proporcjach.
 
 ## Korona i żetony
 - Każda drużyna zaczyna z 50 żetonami (spec). Korona kosztuje 100.
@@ -68,6 +70,7 @@ Zasady kategorii i punktacji: [docs/Zasady.md](docs/Zasady.md).
 | `CameraRig.cs` | Kamera za aktywnym pionkiem, podgląd nowej korony, widok całości. |
 | `Pawn.cs`, `Mats.cs` | Pionki i materiały. |
 | `KeyboardController.cs` | Sterowanie z klawiatury (mistrz gry). |
+| `TileIcons.cs` | Rysunki kategorii na polach (rysowane w kodzie, też na mapie w telefonie). |
 | `PhoneServer.cs`, `QrCode.cs` | Serwer kontrolerów na telefony (HTTP + WebSocket w sieci Wi-Fi) i kody QR. |
 | `HudView.cs` | HUD: tura, kostka, żetony i korony drużyn, propozycja kupna, wynik pola. |
 

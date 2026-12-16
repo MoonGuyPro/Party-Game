@@ -204,7 +204,7 @@ namespace PartyGame
 
         [Header("Common round")]
         [Tooltip("Category ids from board.json played by all teams after each round.")]
-        public string[] commonCategoryIds = { "ktoWiecej", "familiada", "piosenki", "gambling", "poker", "aktorzy", "rezyserzy", "tworcyGier" };
+        public string[] commonCategoryIds = { "ktoWiecej", "familiada", "piosenki", "gambling", "poker", "aktorzy", "rezyserzy", "theFloor" };
         [Tooltip("At most one of these is offered in the same common choice.")]
         public string[] commonExclusiveIds = { "gambling", "poker" };
         public int commonChoiceCount = 2;
@@ -223,11 +223,17 @@ namespace PartyGame
             new() { categoryId = "familiada", pointsPerAnswer = 10, maxAnswers = 5 },
             new() { categoryId = "aktorzy",    pointsPerAnswer = 40, maxAnswers = 1 },
             new() { categoryId = "rezyserzy",  pointsPerAnswer = 40, maxAnswers = 1 },
-            new() { categoryId = "tworcyGier", pointsPerAnswer = 40, maxAnswers = 1 },
+            new() { categoryId = "theFloor",   pointsPerAnswer = 40, maxAnswers = 1 },
         };
 
         public CommonAwardRule GetCommonAward(string categoryId) =>
             categoryId == null ? null : Array.Find(commonAwardRules, r => r.categoryId == categoryId);
+
+        [Header("The Floor (common)")]
+        public string floorCategoryId = "theFloor";
+        [Tooltip("Topics for The Floor; the choosing team picks one of floorTopicChoices random ones.")]
+        public string[] floorTopics = { "E-sportowcy", "Gry", "Aktorzy", "Bajki", "Miasta", "Wiedźmin" };
+        public int floorTopicChoices = 2;
 
         [Header("Common item rounds")]
         public CommonItemsRule[] commonItemsRules =

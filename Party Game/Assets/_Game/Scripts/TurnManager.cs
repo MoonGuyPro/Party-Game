@@ -146,15 +146,11 @@ namespace PartyGame
             GameSettings.Fill(scoring, saved);
             GameSettings.ApplyScoring(config, scoring);
 
+            // Categories are always laid out here, spread evenly (board.json only gives the default share)
             var tiles = GameSettings.DescribeTiles(data);
             int total = GameSettings.PlacedTileCount(data);
-            var fileCounts = GameSettings.TileCounts(tiles, total);
             GameSettings.Fill(tiles, saved);
-            var counts = GameSettings.TileCounts(tiles, total);
-            bool changed = false;
-            foreach (var kv in counts)
-                if (!fileCounts.TryGetValue(kv.Key, out int n) || n != kv.Value) changed = true;
-            if (changed) GameSettings.AssignTileTypes(data, counts, BoardSeed);
+            GameSettings.AssignTileTypes(data, GameSettings.TileCounts(tiles, total), BoardSeed);
 
             board.ShopSign = config.shopSignText;
             board.Build(data);
@@ -553,6 +549,7 @@ namespace PartyGame
             lastCommonId = CommonCategory.id;
             Phase = TurnPhase.CommonRound;
             if (IsKtoWiecej) StartKtoWiecej();
+            if (IsFloor) StartFloor();
             AwardTeam = -1;
             AwardDone = false;
             ItemIndex = 0;
@@ -570,6 +567,8 @@ namespace PartyGame
             if (CommonAward != null && !AwardDone) return false;
             if (CommonItems != null && !ItemsDone) return false;
             foreach (var t in teams) t.lastGain = 0;
+            FloorTopic = null;
+            floorOptions.Clear();
             CommonCategory = null;
             commonOptions.Clear();
             CommonChooser = -1;
@@ -635,8 +634,39 @@ namespace PartyGame
         public int AwardTeam { get; private set; } = -1;
         public bool AwardDone { get; private set; }
 
+        // The Floor: the choosing team picks the topic first, then it is an award round
+
+        public bool IsFloor => Phase == TurnPhase.CommonRound && CommonCategory != null && CommonCategory.id == config.floorCategoryId;
+        public IReadOnlyList<string> FloorOptions => floorOptions;
+        public string FloorTopic { get; private set; }
+        public bool NeedsFloorTopic => IsFloor && FloorTopic == null && floorOptions.Count > 0;
+        readonly List<string> floorOptions = new();
+        string lastFloorTopic;
+
+        void StartFloor()
+        {
+            FloorTopic = null;
+            floorOptions.Clear();
+            var pool = new List<string>();
+            foreach (var t in config.floorTopics) if (!string.IsNullOrWhiteSpace(t)) pool.Add(t.Trim());
+            if (pool.Count > config.floorTopicChoices) pool.Remove(lastFloorTopic);
+            Shuffle(pool);
+            for (int i = 0; i < pool.Count && i < Mathf.Max(1, config.floorTopicChoices); i++) floorOptions.Add(pool[i]);
+        }
+
+        public bool ChooseFloorTopic(int option, int team = HostTeam)
+        {
+            if (!NeedsFloorTopic || option < 0 || option >= floorOptions.Count) return false;
+            if (team != HostTeam && team != CommonChooser) return false;
+            FloorTopic = lastFloorTopic = floorOptions[option];
+            Debug.Log($"[TurnManager] The Floor: {config.teams[CommonChooser].name} wybiera kategorię {FloorTopic}");
+            Notify();
+            return true;
+        }
+
         public bool SelectAwardTeam(int teamIndex)
         {
+            if (NeedsFloorTopic) return false;
             if (CommonAward == null || AwardDone || teamIndex < 0 || teamIndex >= teams.Count) return false;
             AwardTeam = teamIndex;
             if (CommonAward.SingleShot) return SubmitAward(1);
@@ -646,6 +676,7 @@ namespace PartyGame
 
         public bool SkipAward()
         {
+            if (NeedsFloorTopic) return false;
             if (CommonAward == null || AwardDone) return false;
             AwardTeam = -1;
             AwardDone = true;

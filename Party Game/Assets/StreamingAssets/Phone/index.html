@@ -279,6 +279,7 @@
       var start = c.kind === 'start';
       svg('circle', { cx: t.x, cy: -t.z, r: start ? 0.48 : 0.38, fill: c.color, stroke: '#00000088', 'stroke-width': 0.05 }, root);
       if (c.kind === 'mystery') label(root, t.x, -t.z + 0.02, '?', 0.5, '#fff');
+      else if (c.kind === 'category') svg('image', { href: '/icon/' + t.type + '.png', x: t.x - 0.27, y: -t.z - 0.27, width: 0.54, height: 0.54 }, root);
       if (start) label(root, t.x, -t.z, 'START', 0.2, '#222');
       if (t.shop) {
         svg('circle', { cx: t.x, cy: -t.z, r: 0.5, fill: 'none', stroke: '#2E86C1', 'stroke-width': 0.12 }, root);
@@ -360,7 +361,7 @@
 
     if (!s.mine) {
       var w = el('div', 'waiting');
-      if (s.phase === 'common' || s.phase === 'commonChoice') {
+      if (s.phase === 'common' || s.phase === 'commonChoice' || s.phase === 'floorChoice') {
         w.appendChild(document.createTextNode('Runda wspólna'));
         w.appendChild(el('b', null, s.info));
       } else {
@@ -421,14 +422,16 @@
         break;
 
       case 'commonChoice':
-        main.appendChild(el('div', 'headline', 'Kategoria wspólna'));
-        main.appendChild(el('div', 'label', 'Wybierzcie, w co gracie wszyscy'));
+      case 'floorChoice':
+        var floor = s.phase === 'floorChoice';
+        main.appendChild(el('div', 'headline', floor ? 'The Floor' : 'Kategoria wspólna'));
+        main.appendChild(el('div', 'label', floor ? 'Wybierzcie kategorię dla wszystkich' : 'Wybierzcie, w co gracie wszyscy'));
         var cbox = el('div', 'options');
         s.options.forEach(function (o, i) {
           var btn = el('button', 'opt');
           btn.style.background = o.color;
           btn.appendChild(el('span', null, o.name));
-          btn.onclick = function () { send('common:' + i); };
+          btn.onclick = function () { send((floor ? 'floor:' : 'common:') + i); };
           cbox.appendChild(btn);
         });
         main.appendChild(cbox);

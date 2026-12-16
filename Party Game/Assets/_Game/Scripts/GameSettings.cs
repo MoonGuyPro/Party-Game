@@ -183,7 +183,11 @@ namespace PartyGame
             return result;
         }
 
-        /// <summary>Re-colours the board's tiles to match the counts, keeping neighbours different where possible.</summary>
+        /// <summary>
+        /// Re-colours the board's tiles to match the counts, spreading each category evenly:
+        /// tiles of the same category close to each other (by walking distance) are penalised,
+        /// and swaps are tried (simulated annealing) until the layout is as even as it gets.
+        /// </summary>
         public static void AssignTileTypes(BoardData data, Dictionary<string, int> counts, int seed)
         {
             var pool = new List<int>();
@@ -195,39 +199,69 @@ namespace PartyGame
 
             var bag = new List<string>();
             foreach (var kv in counts) for (int i = 0; i < kv.Value; i++) bag.Add(kv.Key);
-            if (bag.Count != pool.Count) return;
+            if (bag.Count != pool.Count || pool.Count < 2) return;
 
+            // Category per pool slot, as small ints
+            var ids = new List<string>(counts.Keys);
+            var type = new int[pool.Count];
             var rng = new System.Random(seed);
             for (int i = bag.Count - 1; i > 0; i--)
             {
                 int j = rng.Next(i + 1);
                 (bag[i], bag[j]) = (bag[j], bag[i]);
             }
-            for (int i = 0; i < pool.Count; i++) data.tiles[pool[i]].type = bag[i];
+            for (int i = 0; i < pool.Count; i++) type[i] = ids.IndexOf(bag[i]);
 
-            int Clashes(int id)
-            {
-                int n = 0;
-                foreach (int nb in data.Neighbours(id))
-                    if (data.tiles[nb].type == data.tiles[id].type) n++;
-                return n;
-            }
+            // Ideal gap: tiles divided by how many of the most common category there are
+            int maxCount = 0;
+            foreach (var kv in counts) maxCount = Mathf.Max(maxCount, kv.Value);
+            int radius = Mathf.Clamp(Mathf.FloorToInt((float)pool.Count / Mathf.Max(1, maxCount)) - 1, 2, 10);
 
-            var bad = new List<int>();
-            for (int iter = 0; iter < 200000; iter++)
+            // Nearby slots with their penalty weight
+            var slotOf = new Dictionary<int, int>();
+            for (int i = 0; i < pool.Count; i++) slotOf[pool[i]] = i;
+            var near = new List<(int slot, float w)>[pool.Count];
+            for (int i = 0; i < pool.Count; i++)
             {
-                if (iter % 50 == 0)
+                near[i] = new List<(int, float)>();
+                var dist = data.Distances(pool[i]);
+                for (int j = 0; j < pool.Count; j++)
                 {
-                    bad.Clear();
-                    foreach (int id in pool) if (Clashes(id) > 0) bad.Add(id);
-                    if (bad.Count == 0) break;
+                    if (j == i) continue;
+                    int d = dist[pool[j]];
+                    if (d > radius) continue;
+                    float w = (radius + 1 - d) * (radius + 1 - d);
+                    if (d == 1) w += 200f; // neighbours must differ
+                    near[i].Add((j, w));
                 }
-                int a = bad[rng.Next(bad.Count)], b = pool[rng.Next(pool.Count)];
-                int before = Clashes(a) + Clashes(b);
-                (data.tiles[a].type, data.tiles[b].type) = (data.tiles[b].type, data.tiles[a].type);
-                if (Clashes(a) + Clashes(b) > before)
-                    (data.tiles[a].type, data.tiles[b].type) = (data.tiles[b].type, data.tiles[a].type);
             }
+
+            float Cost(int slot, int cat)
+            {
+                float c = 0f;
+                foreach (var (j, w) in near[slot]) if (type[j] == cat) c += w;
+                return c;
+            }
+
+            float temp = 30f;
+            const int Iterations = 300000;
+            float cool = Mathf.Pow(0.01f / temp, 1f / Iterations);
+            for (int it = 0; it < Iterations; it++, temp *= cool)
+            {
+                int a = rng.Next(pool.Count), b = rng.Next(pool.Count);
+                int ta = type[a], tb = type[b];
+                if (ta == tb) continue;
+                float before = Cost(a, ta) + Cost(b, tb);
+                type[a] = tb; type[b] = ta;
+                float after = Cost(a, tb) + Cost(b, ta);
+                float delta = after - before;
+                if (delta > 0f && rng.NextDouble() >= Mathf.Exp(-delta / temp))
+                {
+                    type[a] = ta; type[b] = tb; // undo
+                }
+            }
+
+            for (int i = 0; i < pool.Count; i++) data.tiles[pool[i]].type = ids[type[i]];
         }
 
         // Save file

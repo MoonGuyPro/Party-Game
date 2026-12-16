@@ -47,6 +47,7 @@ namespace PartyGame
         Thread acceptThread;
         byte[] pageBytes;
         volatile byte[] boardBytes;
+        readonly ConcurrentDictionary<string, byte[]> iconPngs = new();
         int boardVersion = -1;
         Texture2D[] qr;
         float nextState;
@@ -103,6 +104,11 @@ namespace PartyGame
             {
                 boardVersion = turns.Board.Version;
                 boardBytes = Encoding.UTF8.GetBytes(JsonUtility.ToJson(turns.Board.Data));
+                foreach (var c in turns.Board.Data.categories)
+                {
+                    var tex = TileIcons.Get(c.id);
+                    if (tex != null && !iconPngs.ContainsKey(c.id)) iconPngs[c.id] = tex.EncodeToPNG();
+                }
             }
             if (turns.Teams.Count == 0) { inbox.Clear(); return; } // still choosing team count
 
@@ -144,6 +150,9 @@ namespace PartyGame
                 case "path":
                     if (parts.Length > 1 && int.TryParse(parts[1], out int opt)) turns.ChoosePath(opt, team);
                     break;
+                case "floor":
+                    if (parts.Length > 1 && int.TryParse(parts[1], out int floorIdx)) turns.ChooseFloorTopic(floorIdx, team);
+                    break;
                 case "common":
                     if (parts.Length > 1 && int.TryParse(parts[1], out int cat)) turns.ChooseCommonCategory(cat, team);
                     break;
@@ -175,7 +184,8 @@ namespace PartyGame
             var sb = new StringBuilder(512);
             int active = turns.ActiveTeam;
             bool common = turns.Phase is TurnPhase.CommonChoice or TurnPhase.CommonRound;
-            bool choosing = turns.Phase == TurnPhase.CommonChoice;
+            bool floorChoice = turns.NeedsFloorTopic;
+            bool choosing = turns.Phase == TurnPhase.CommonChoice || floorChoice;
             bool mine = choosing ? turns.CommonChooser == team : !common && active == team;
             var ts = turns.Teams[team];
 
@@ -190,6 +200,7 @@ namespace PartyGame
                 TurnPhase.ShopOffer => "shopOffer",
                 TurnPhase.Shop => "shop",
                 TurnPhase.CommonChoice => "commonChoice",
+                _ when floorChoice => "floorChoice",
                 _ => common ? "common" : "other",
             };
 
@@ -254,6 +265,18 @@ namespace PartyGame
                     sb.Append('}');
                 }
             }
+            else if (floorChoice)
+            {
+                for (int i = 0; i < turns.FloorOptions.Count; i++)
+                {
+                    if (i > 0) sb.Append(',');
+                    sb.Append('{');
+                    Prop(sb, "arrow", (i + 1).ToString()); sb.Append(',');
+                    Prop(sb, "name", turns.FloorOptions[i]); sb.Append(',');
+                    Prop(sb, "color", turns.CommonCategory?.color ?? "#888888");
+                    sb.Append('}');
+                }
+            }
             else if (choosing)
             {
                 for (int i = 0; i < turns.CommonOptions.Count; i++)
@@ -277,6 +300,9 @@ namespace PartyGame
             {
                 if (turns.Phase == TurnPhase.CommonChoice)
                     return turns.CommonChooser >= 0 ? $"Kategorię wspólną wybiera: {turns.Config.teams[turns.CommonChooser].name}" : "Wybór kategorii wspólnej";
+                if (turns.NeedsFloorTopic && turns.CommonChooser >= 0)
+                    return $"The Floor — kategorię wybiera: {turns.Config.teams[turns.CommonChooser].name}";
+                if (turns.IsFloor && turns.FloorTopic != null) return $"The Floor: {turns.FloorTopic}";
                 return turns.CommonCategory != null ? $"Kategoria wspólna: {turns.CommonCategory.name}" : "Kategoria wspólna";
             }
             if (turns.LandedCategory != null && turns.Phase is not (TurnPhase.WaitingForRoll or TurnPhase.Rolling or TurnPhase.Moving or TurnPhase.ChoosingPath or TurnPhase.CrownOffer or TurnPhase.CasinoOffer or TurnPhase.ShopOffer))
@@ -410,6 +436,13 @@ namespace PartyGame
                     client = new Client { tcp = tcp, stream = stream, team = QueryTeam(path) };
                     lock (clients) clients.Add(client);
                     ReadFrames(client);
+                }
+                else if (path.StartsWith("/icon/") && iconPngs.TryGetValue(path.Substring(6).Replace(".png", ""), out var png))
+                {
+                    WriteAscii(stream, "HTTP/1.1 200 OK\r\nContent-Type: image/png\r\nCache-Control: max-age=3600\r\n" +
+                                       $"Content-Length: {png.Length}\r\nConnection: close\r\n\r\n");
+                    stream.Write(png, 0, png.Length);
+                    tcp.Close();
                 }
                 else if (path.StartsWith("/board.json") && boardBytes != null)
                 {

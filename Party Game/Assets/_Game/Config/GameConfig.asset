@@ -84,7 +84,7 @@ MonoBehaviour:
   - poker
   - aktorzy
   - rezyserzy
-  - tworcyGier
+  - theFloor
   commonChoiceCount: 2
   avoidRepeatCommonCategory: 1
   randomizeTurnOrder: 1

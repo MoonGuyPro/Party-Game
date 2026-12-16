@@ -108,7 +108,7 @@ Pole ze znakiem zapytania losuje jedną z przypisanych kategorii, na razie tylko
 
 ## Kategorie wspólne (między rundami)
 
-Po ruchu wszystkich drużyn losują się 2 z kategorii: Kto więcej, Familiada, Piosenki, Black Jack, Poker, Aktorzy, Reżyserzy, Twórcy gier. Black Jack i Poker nigdy nie wypadają razem w jednym wyborze (lista takich kategorii: `GameConfig` → `commonExclusiveIds`). Wybiera drużyna z najmniejszą liczbą żetonów. Przy remisie wybiera ta, której pionek jest najbliżej startu, a przy dalszym remisie losowo. Kategoria z poprzedniej rundy nie wypada w losowaniu.
+Po ruchu wszystkich drużyn losują się 2 z kategorii: Kto więcej, Familiada, Piosenki, Black Jack, Poker, Aktorzy, Reżyserzy, The Floor. Black Jack i Poker nigdy nie wypadają razem w jednym wyborze (lista takich kategorii: `GameConfig` → `commonExclusiveIds`). Wybiera drużyna z najmniejszą liczbą żetonów. Przy remisie wybiera ta, której pionek jest najbliżej startu, a przy dalszym remisie losowo. Kategoria z poprzedniej rundy nie wypada w losowaniu.
 
 ### Kto więcej
 
@@ -144,7 +144,10 @@ Liczbę piosenek i punkty zmienisz w `GameConfig` → **Common Items Rules**.
 2. MG klika drużynę, wpisuje zysk albo stratę (z minusem) i zatwierdza. Można wpisać wynik dla kilku drużyn po kolei.
 3. **ZAKOŃCZ RUNDĘ** przechodzi do następnej rundy.
 
-### Aktorzy, Reżyserzy, Twórcy gier
+### Aktorzy, Reżyserzy, The Floor
+
+**The Floor:** po wybraniu The Floor ta sama drużyna (najmniej żetonów) wybiera 1 z 2 losowych kategorii: E-sportowcy, Gry, Aktorzy, Bajki, Miasta, Wiedźmin (na telefonie, kliknięciem albo cyfrą). Potem drużyny na zmianę wymieniają rzeczy z tej kategorii, a MG klika zwycięzcę. Listę kategorii zmienisz w `GameConfig` → **Floor Topics**.
+
 
 1. MG prowadzi rundę poza grą.
 2. MG klika drużynę, która dostaje 40 pkt (albo 1–4), albo **NIKT** (0).

@@ -59,7 +59,7 @@ namespace PartyGame
                     new Vector3(d * 1.1f, tileHeight * 0.5f, d * 1.1f), Mats.Lit(new Color(0.18f, 0.16f, 0.14f)), $"Base_{t.id:000}");
 
                 if (t.crownSpot) BuildCrownPedestal(tilesRoot, p, d, t.id);
-                if (kind == TileKind.Mystery) BuildQuestionMark(tile, p, d);
+                BuildIcon(tile, p, d, kind == TileKind.Mystery ? TileIcons.QuestionMarkId : t.type);
             }
 
             // Path links
@@ -88,22 +88,16 @@ namespace PartyGame
 
         Vector3 TilePos(TileDef t) => transform.position + new Vector3(t.x * Data.tileSpacing, 0f, t.z * Data.tileSpacing);
 
-        void BuildQuestionMark(Transform tile, Vector3 p, float d)
+        void BuildIcon(Transform tile, Vector3 p, float d, string categoryId)
         {
-            var go = new GameObject("QuestionMark");
-            go.transform.SetParent(tile.parent, false);
-            go.transform.position = p + Vector3.up * (tileHeight * 0.5f + 0.02f);
-            go.transform.rotation = Quaternion.Euler(90f, 0f, 0f);
-            var text = go.AddComponent<TextMesh>();
-            text.text = "?";
-            text.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-            text.GetComponent<MeshRenderer>().sharedMaterial = text.font.material;
-            text.fontSize = 96;
-            text.characterSize = d * 0.09f;
-            text.anchor = TextAnchor.MiddleCenter;
-            text.alignment = TextAlignment.Center;
-            text.fontStyle = FontStyle.Bold;
-            text.color = Color.white;
+            var tex = TileIcons.Get(categoryId);
+            if (tex == null) return;
+            var icon = Mats.Prim(PrimitiveType.Quad, tile.parent, p + Vector3.up * (tileHeight * 0.5f + 0.015f),
+                Vector3.one * d * 0.68f, Mats.Decal(tex), "Icon");
+            icon.rotation = Quaternion.Euler(90f, 0f, 0f);
+            var r = icon.GetComponent<Renderer>();
+            r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            r.receiveShadows = false;
         }
 
         void BuildCrownPedestal(Transform parent, Vector3 p, float d, int id)
