@@ -10,10 +10,6 @@ namespace PartyGame
         [SerializeField] PhoneServer phones;
         MenuView menu;
 
-        /// <summary>Debug mode (~): type how many tiles to move, Enter to go.</summary>
-        public bool DebugMode { get; private set; }
-        public string DebugSteps { get; private set; } = "";
-
         static readonly Key[] DigitKeys = { Key.Digit0, Key.Digit1, Key.Digit2, Key.Digit3, Key.Digit4, Key.Digit5, Key.Digit6, Key.Digit7, Key.Digit8, Key.Digit9 };
         static readonly Key[] NumpadKeys = { Key.Numpad0, Key.Numpad1, Key.Numpad2, Key.Numpad3, Key.Numpad4, Key.Numpad5, Key.Numpad6, Key.Numpad7, Key.Numpad8, Key.Numpad9 };
 
@@ -27,6 +23,7 @@ namespace PartyGame
         {
             var kb = Keyboard.current;
             if (kb == null || turns == null) return;
+            if (DebugConsole.Blocked) return;
 
             if (cameraRig != null && turns.Phase != TurnPhase.Setup)
             {
@@ -49,16 +46,7 @@ namespace PartyGame
                 if (menu == null) menu = FindAnyObjectByType<MenuView>();
                 if (menu == null) return;
                 if (kb.escapeKey.wasPressedThisFrame) menu.Back();
-                if (menu.Screen != MenuScreen.Teams) return;
-                for (int n = 2; n <= turns.MaxTeams; n++)
-                    if (kb[DigitKeys[n]].wasPressedThisFrame || kb[NumpadKeys[n]].wasPressedThisFrame) { turns.StartGame(n); break; }
                 return;
-            }
-
-            if (kb.backquoteKey.wasPressedThisFrame)
-            {
-                DebugMode = !DebugMode;
-                DebugSteps = "";
             }
 
             // Text entry phases use the keyboard for typing
@@ -76,18 +64,15 @@ namespace PartyGame
             if (kb.numpadMinusKey.wasPressedThisFrame || kb.minusKey.wasPressedThisFrame)
                 turns.AdjustChips(turns.ActiveTeam, -turns.Config.gameMasterAdjustStep);
 
+            if (kb.xKey.wasPressedThisFrame && turns.UsableSwapItem >= 0)
+            {
+                turns.UseItem(turns.UsableSwapItem, turns.ActiveTeam);
+                return;
+            }
+
             switch (turns.Phase)
             {
                 case TurnPhase.WaitingForRoll:
-                    if (DebugMode)
-                    {
-                        for (int d = 0; d < DigitKeys.Length; d++)
-                            if ((kb[DigitKeys[d]].wasPressedThisFrame || kb[NumpadKeys[d]].wasPressedThisFrame) && DebugSteps.Length < 3)
-                                DebugSteps += d;
-                        if (kb.backspaceKey.wasPressedThisFrame && DebugSteps.Length > 0) DebugSteps = DebugSteps.Substring(0, DebugSteps.Length - 1);
-                        if (Pressed(kb, Key.Enter, Key.NumpadEnter) && int.TryParse(DebugSteps, out int steps) && turns.DebugMove(steps))
-                            DebugSteps = "";
-                    }
                     if (kb.spaceKey.wasPressedThisFrame) turns.RequestRoll();
                     break;
 

@@ -92,18 +92,6 @@
    "kind": "common"
   },
   {
-   "id": "aktorzy",
-   "name": "Aktorzy",
-   "color": "#C2185B",
-   "kind": "common"
-  },
-  {
-   "id": "rezyserzy",
-   "name": "Reżyserzy",
-   "color": "#00897B",
-   "kind": "common"
-  },
-  {
    "id": "theFloor",
    "name": "The Floor",
    "color": "#E65100",

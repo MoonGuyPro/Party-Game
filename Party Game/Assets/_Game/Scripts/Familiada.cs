@@ -20,22 +20,41 @@ namespace PartyGame
         public FamiliadaResult Last { get; private set; }
         public string LastText { get; private set; } = "";
 
-        readonly bool[] shown;
+        /// <summary>Rows on the board. With more answers than rows any of them counts and fills the next free row.</summary>
+        public int Rows => rowTexts.Length;
+        /// <summary>More accepted answers than rows, so a row does not belong to a particular answer.</summary>
+        public bool IsOpen => shown.Length > Rows;
+
+        readonly bool[] shown; // per answer
+        readonly string[] rowTexts; // null = still hidden
+        string rejected; // last wrong answer, the host may still accept it in an open question
         readonly List<int> order;
         readonly HashSet<int> outOfGame = new();
         readonly int firstTeamErrors, nextTeamErrors;
         bool passed;
 
-        public FamiliadaGame(FamiliadaQuestion question, IEnumerable<int> teamOrder, int firstTeamErrors, int nextTeamErrors)
+        public FamiliadaGame(FamiliadaQuestion question, IEnumerable<int> teamOrder, int firstTeamErrors, int nextTeamErrors, int maxRows)
         {
             Question = question;
             order = new List<int>(teamOrder);
             shown = new bool[question.answers.Length];
+            rowTexts = new string[Mathf.Min(shown.Length, Mathf.Max(1, maxRows))];
             this.firstTeamErrors = Mathf.Max(1, firstTeamErrors);
             this.nextTeamErrors = Mathf.Max(1, nextTeamErrors);
         }
 
-        public bool IsShown(int answer) => shown[answer];
+        public bool IsShown(int row) => rowTexts[row] != null;
+
+        /// <summary>Text of a row; for one nobody guessed, the answer to show at the end.</summary>
+        public string RowText(int row)
+        {
+            if (rowTexts[row] != null) return rowTexts[row];
+            if (!IsOpen) return Question.answers[row].text;
+            int skip = 0;
+            for (int r = 0; r < row; r++) if (rowTexts[r] == null) skip++;
+            for (int i = 0; i < shown.Length; i++) if (!shown[i] && skip-- == 0) return Question.answers[i].text;
+            return "";
+        }
         public bool IsOut(int team) => outOfGame.Contains(team);
 
         public bool Start()
@@ -62,20 +81,37 @@ namespace PartyGame
             LastText = text;
             if (i >= 0) { Last = FamiliadaResult.AlreadyShown; return true; }
             Last = FamiliadaResult.Wrong;
+            rejected = text;
             Errors++;
             if (Errors >= ErrorLimit) PassOn();
             return true;
         }
 
-        /// <summary>Shows an answer as guessed; also used by the host when the game did not recognise it.</summary>
-        public bool Reveal(int answer)
+        bool Reveal(int answer)
         {
-            if (Stage != FamiliadaStage.Playing || answer < 0 || answer >= shown.Length || shown[answer]) return false;
             shown[answer] = true;
+            return ShowRow(IsOpen ? Array.IndexOf(rowTexts, null) : answer, Question.answers[answer].text);
+        }
+
+        /// <summary>The host accepts an answer the game did not recognise by clicking a hidden row.
+        /// In an open question it is the last rejected text.</summary>
+        public bool AcceptRow(int row)
+        {
+            if (Stage != FamiliadaStage.Playing || row < 0 || row >= Rows || IsShown(row)) return false;
+            if (!IsOpen) return Reveal(row);
+            if (rejected == null) return false;
+            string text = rejected;
+            rejected = null;
+            return ShowRow(Array.IndexOf(rowTexts, null), text);
+        }
+
+        bool ShowRow(int row, string text)
+        {
+            rowTexts[row] = text;
             Found++;
             Last = FamiliadaResult.Correct;
-            LastText = Question.answers[answer].text;
-            if (Found == shown.Length) Stage = FamiliadaStage.Done;
+            LastText = text;
+            if (Found == Rows) Stage = FamiliadaStage.Done;
             return true;
         }
 
@@ -125,12 +161,14 @@ namespace PartyGame
         /// <summary>Index of the best matching answer or -1. Hidden answers win ties with the ones already shown.</summary>
         public static int Find(FamiliadaAnswer[] answers, string typed, bool[] shown = null)
         {
+            var words = Words(typed);
+            string plain = Plain(typed);
             int best = -1;
             float bestScore = Needed;
             for (int i = 0; i < answers.Length; i++)
             {
-                float score = Score(answers[i].text, typed);
-                if (answers[i].also != null) foreach (var a in answers[i].also) score = Mathf.Max(score, Score(a, typed));
+                float score = Mathf.Max(Score(Expected(answers[i].text), words), OneLetterOff(answers[i].text, plain));
+                if (answers[i].also != null) foreach (var a in answers[i].also) score = Mathf.Max(score, Mathf.Max(Score(Expected(a), words), OneLetterOff(a, plain)));
                 if (shown != null && shown[i]) score -= 0.001f;
                 if (score <= bestScore) continue;
                 bestScore = score;
@@ -139,11 +177,42 @@ namespace PartyGame
             return best;
         }
 
-        /// <summary>0–1: how well the typed text says the same as the expected one.</summary>
-        public static float Score(string expected, string typed)
+        // The whole answer with one letter missing, extra, changed or swapped, wherever it is; numbers have to be right
+        static float OneLetterOff(string expected, string typed)
         {
-            var e = Words(expected);
-            var t = Words(typed);
+            if (!expectedPlain.TryGetValue(expected, out var e)) expectedPlain[expected] = e = Plain(expected);
+            if (typed.Length < 3 || Mathf.Abs(e.Length - typed.Length) > 1 || Digits(e) != Digits(typed)) return 0f;
+            return Distance(e, typed) <= 1 ? 0.97f : 0f;
+        }
+
+        static readonly Dictionary<string, string> expectedPlain = new();
+
+        static string Digits(string text) => string.Concat(System.Linq.Enumerable.Where(text, char.IsDigit));
+
+        // Lower case letters and digits without accents, nothing else
+        public static string Plain(string text)
+        {
+            var sb = new StringBuilder(text.Length);
+            foreach (char ch in text.ToLowerInvariant())
+            {
+                int i = "ąćęłńóśźż".IndexOf(ch);
+                if (i >= 0) sb.Append("acelnoszz"[i]);
+                else if (char.IsLetterOrDigit(ch)) sb.Append(ch);
+            }
+            return sb.ToString();
+        }
+
+        static List<string> Expected(string answer)
+        {
+            if (!expectedWords.TryGetValue(answer, out var words)) expectedWords[answer] = words = Words(answer);
+            return words;
+        }
+
+        static readonly Dictionary<string, List<string>> expectedWords = new(); // answers from GameConfig, split once
+
+        /// <summary>0–1: how well the typed words (t) say the same as the expected ones (e).</summary>
+        static float Score(List<string> e, List<string> t)
+        {
             if (e.Count == 0 || t.Count == 0) return 0f;
             string ej = string.Concat(e), tj = string.Concat(t);
             if (ej == tj) return 1f;
@@ -155,21 +224,25 @@ namespace PartyGame
             foreach (var w in t) typedLength += w.Length;
             var left = new List<string>(t);
             float typedMatched = 0;
+            int typos = 0;
             foreach (var w in e)
             {
                 expectedLength += w.Length;
                 int k = left.FindIndex(x => x == w);
-                if (k < 0) k = left.FindIndex(x => SameWord(w, x));
                 int group = k < 0 ? FamiliadaSynonyms.GroupOf(w) : -1;
                 if (group >= 0) k = left.FindIndex(x => FamiliadaSynonyms.GroupOf(x) == group);
+                // A typo counts a little less, so a correctly written answer always wins (pić / bić)
+                bool typo = k < 0;
+                if (typo) k = left.FindIndex(x => SameWord(w, x));
                 if (k < 0) continue;
                 matched += w.Length;
                 typedMatched += left[k].Length;
                 left.RemoveAt(k);
+                if (typo) typos++;
             }
             float covered = matched / expectedLength, relevant = typedMatched / typedLength;
             // Most of the answer has to be there; extra words are forgiven more easily
-            float score = covered < Needed || relevant < 0.4f ? 0f : 0.99f * (0.8f * covered + 0.2f * relevant);
+            float score = covered < Needed || relevant < 0.4f ? 0f : 0.99f * (0.8f * covered + 0.2f * relevant) - 0.01f * Mathf.Min(typos, 3);
             return Mathf.Max(whole, score);
         }
 
@@ -207,24 +280,14 @@ namespace PartyGame
         {
             if (a == b) return true;
             int max = Mathf.Max(a.Length, b.Length), min = Mathf.Min(a.Length, b.Length);
-            if (min < 3 || char.IsDigit(a[0]) || char.IsDigit(b[0])) return false;
+            if (min < 2 || max < 3 || char.IsDigit(a[0]) || char.IsDigit(b[0])) return false;
             int prefix = 0;
             while (prefix < min && a[prefix] == b[prefix]) prefix++;
             if (prefix >= 4 && prefix >= max * 0.62f) return true;
-            if (min < 4) return false;
-            // In short words a changed letter usually makes another word (krew / krem), a missing or swapped one is a typo
-            if (max <= 4) return a.Length == b.Length && IsSwap(a, b);
+            // One missing, extra, different or swapped letter is always forgiven, more only in longer words
             int allowed = max <= 6 ? 1 : max <= 9 ? 2 : 3;
             int distance = Distance(a, b);
             return distance <= allowed && (distance <= 1 || a[0] == b[0]); // różowa / brązowa are not typos
-        }
-
-        static bool IsSwap(string a, string b)
-        {
-            for (int i = 0; i + 1 < a.Length; i++)
-                if (a[i] != b[i])
-                    return a[i] == b[i + 1] && a[i + 1] == b[i] && string.CompareOrdinal(a, i + 2, b, i + 2, a.Length) == 0;
-            return false;
         }
 
         // Edits needed to turn a into b; swapping two neighbouring letters counts as one

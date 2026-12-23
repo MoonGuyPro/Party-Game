@@ -22,6 +22,7 @@ namespace PartyGame
             if (g == null) { shownGame = null; return; }
             if (g != shownGame) { shownGame = g; typed = ""; }
             if (g.Stage != FamiliadaStage.Playing) typingSince = Time.frameCount;
+            if (DebugConsole.TakesEvent) return;
             GUI.depth = -5; // over the HUD, under the QR code panel
             BeginLayout();
 
@@ -50,14 +51,14 @@ namespace PartyGame
             var area = new Rect(60, 785, w - 120, 280);
             if (g.Stage == FamiliadaStage.PickTeam)
             {
-                Label(new Rect(area.x, area.y, area.width, 50), "Która drużyna zaczyna? (kliknij albo 1–4)", 32, TextAnchor.MiddleCenter, true);
+                Label(new Rect(area.x, area.y, area.width, 50), "Która drużyna zaczyna? (kliknij albo 1–2)", 32, TextAnchor.MiddleCenter, true);
                 int t = TeamButtons(area, false);
                 if (t >= 0) g.PickTeam(t);
             }
             else if (g.Stage == FamiliadaStage.Playing) DrawAnswerBox(g, area);
             else if (!turns.AwardDone)
             {
-                Label(new Rect(area.x, area.y, area.width, 50), $"Koniec pytania! Kto dostaje {turns.Config.familiadaPoints} pkt? (kliknij albo 1–4, 0 = nikt)", 32, TextAnchor.MiddleCenter, true);
+                Label(new Rect(area.x, area.y, area.width, 50), $"Koniec pytania! Kto dostaje {turns.Config.familiadaPoints} pkt? (kliknij albo 1–2, 0 = nikt)", 32, TextAnchor.MiddleCenter, true);
                 int t = TeamButtons(area, true);
                 if (t > -2) turns.AwardFamiliada(t);
             }
@@ -73,7 +74,7 @@ namespace PartyGame
 
         void DrawBoard(FamiliadaGame g, Rect r)
         {
-            int n = g.Question.answers.Length;
+            int n = g.Rows;
             float h = Mathf.Min(104f, r.height / n);
             for (int i = 0; i < n; i++)
             {
@@ -84,11 +85,11 @@ namespace PartyGame
                 float font = Mathf.Min(44f, h * 0.5f);
                 Label(new Rect(row.x + 20, row.y, 70, row.height), $"<color=#FFD24A>{i + 1}.</color>", font, TextAnchor.MiddleLeft, true);
                 var textRect = new Rect(row.x + 100, row.y, row.width - 125, row.height);
-                string text = g.Question.answers[i].text;
+                string text = g.RowText(i);
                 if (!reveal) Label(textRect, "<color=#5A6699>. . . . . . . . . . . . . . . . . . . .</color>", font, TextAnchor.MiddleLeft, true);
                 else FitLabel(textRect, shown ? text : $"<color=#8F98BF>{text}</color>", font, TextAnchor.MiddleLeft);
                 // The host may accept an answer the game did not recognise
-                if (!shown && g.Stage == FamiliadaStage.Playing && GUI.Button(Px(row), GUIContent.none, GUIStyle.none)) g.Reveal(i);
+                if (!shown && g.Stage == FamiliadaStage.Playing && GUI.Button(Px(row), GUIContent.none, GUIStyle.none)) g.AcceptRow(i);
             }
         }
 
@@ -136,7 +137,9 @@ namespace PartyGame
 
             if (Button(new Rect(r.x, r.y + 172, 300, 60), "Cofnij błąd", Grey, 24)) g.UndoError();
             if (Button(new Rect(r.x + 320, r.y + 172, 300, 60), "Zakończ pytanie", Grey, 24)) g.Finish();
-            Label(new Rect(r.x + 650, r.y + 172, r.width - 650, 60), "<color=#99A0C0>MG: kliknij zakrytą odpowiedź, żeby ją uznać</color>", 22, TextAnchor.MiddleLeft);
+            Label(new Rect(r.x + 650, r.y + 172, r.width - 650, 60), g.IsOpen
+                ? "<color=#99A0C0>MG: kliknij zakryte pole, żeby uznać ostatnią odrzuconą odpowiedź</color>"
+                : "<color=#99A0C0>MG: kliknij zakrytą odpowiedź, żeby ją uznać</color>", 22, TextAnchor.MiddleLeft);
         }
 
         /// <summary>Clicked team, -1 for "nobody", -2 when nothing was clicked.</summary>

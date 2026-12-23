@@ -49,12 +49,21 @@ namespace PartyGame
         public int pointsPerItem = 10;
     }
 
+    [Serializable]
+    public class FilmEntry
+    {
+        public string title;
+        [Tooltip("Streaming services that have it. Both films of a turn are drawn from the same one.")]
+        public string[] platforms = { };
+    }
+
     public enum ItemEffect
     {
         SlowDown,     // target moves `amount` fewer tiles than rolled
         SpeedUp,      // target moves `amount` more tiles than rolled
         ForceCategory,// target's next landing plays forcedCategoryId
         OnlyOneStep,  // target moves exactly 1 tile
+        SwapCategory, // used after landing: plays another random category instead
     }
 
     [Serializable]
@@ -107,6 +116,43 @@ namespace PartyGame
             new() { categoryId = "znaneOsoby", pointsPerAnswer = 4, maxAnswers = 8, timeSeconds = 60 },
             new() { categoryId = "pubQuiz",    pointsPerAnswer = 5, maxAnswers = 5, timeSeconds = 0, cardSource = "", topics = new[] { "Historia", "Geografia", "Sport" } },
             new() { categoryId = "film",       pointsPerAnswer = 15, maxAnswers = 2, timeSeconds = 0, cardSource = "" },
+        };
+
+        [Header("Film")]
+        public string filmCategoryId = "film";
+        [Tooltip("Films and cartoons the opposing team plays. Availability in Poland checked on 23.12.2026.")]
+        public FilmEntry[] films =
+        {
+            new() { title = "Shrek (2001)", platforms = new[] { "Netflix", "Prime Video" } },
+            new() { title = "Jak wytresować smoka (2010)", platforms = new[] { "Netflix", "Prime Video" } },
+            new() { title = "Kung Fu Panda (2008)", platforms = new[] { "Netflix", "Prime Video" } },
+            new() { title = "Epoka lodowcowa (2002)", platforms = new[] { "Netflix", "Disney+" } },
+            new() { title = "Minionki (2015)", platforms = new[] { "Prime Video", "Disney+" } },
+            new() { title = "Madagaskar (2005)", platforms = new[] { "Prime Video" } },
+            new() { title = "Król Lew (1994)", platforms = new[] { "Disney+" } },
+            new() { title = "Kraina lodu (2013)", platforms = new[] { "Disney+" } },
+            new() { title = "Toy Story (1995)", platforms = new[] { "Disney+" } },
+            new() { title = "Gdzie jest Nemo? (2003)", platforms = new[] { "Disney+" } },
+            new() { title = "Auta (2006)", platforms = new[] { "Disney+" } },
+            new() { title = "Potwory i spółka (2001)", platforms = new[] { "Disney+" } },
+            new() { title = "Aladyn (1992)", platforms = new[] { "Disney+" } },
+            new() { title = "Ratatuj (2007)", platforms = new[] { "Disney+" } },
+            new() { title = "W głowie się nie mieści (2015)", platforms = new[] { "Disney+" } },
+            new() { title = "Podziemny krąg (1999)", platforms = new[] { "Netflix", "HBO Max" } },
+            new() { title = "Władca Pierścieni: Drużyna Pierścienia (2001)", platforms = new[] { "Prime Video", "Disney+", "HBO Max" } },
+            new() { title = "Matrix (1999)", platforms = new[] { "Prime Video" } },
+            new() { title = "Gladiator (2000)", platforms = new[] { "Prime Video" } },
+            new() { title = "Park Jurajski (1993)", platforms = new[] { "Prime Video" } },
+            new() { title = "Incepcja (2010)", platforms = new[] { "HBO Max" } },
+            new() { title = "Mroczny Rycerz (2008)", platforms = new[] { "HBO Max" } },
+            new() { title = "Titanic (1997)", platforms = new[] { "Disney+" } },
+            new() { title = "Gwiezdne wojny: Nowa nadzieja (1977)", platforms = new[] { "Disney+" } },
+            new() { title = "Avatar (2009)", platforms = new[] { "Disney+" } },
+            new() { title = "Interstellar (2014)", platforms = new[] { "Prime Video", "HBO Max" } },
+            new() { title = "Harry Potter i Kamień Filozoficzny (2001)", platforms = new[] { "Prime Video", "HBO Max" } },
+            new() { title = "Joker (2019)", platforms = new[] { "Netflix" } },
+            new() { title = "Wilk z Wall Street (2013)", platforms = new[] { "Prime Video" } },
+            new() { title = "Piraci z Karaibów: Klątwa Czarnej Perły (2003)", platforms = new[] { "Disney+" } },
         };
 
         [Header("Drawn words (Znane osoby)")]
@@ -206,6 +252,7 @@ namespace PartyGame
             new() { id = "dzik", name = "Dzik", description = "Przez 3 tury ruszacie się o 1 pole więcej, niż wyrzucicie.", price = 20, effect = ItemEffect.SpeedUp, turns = 3, amount = 1, targetsOpponent = false },
             new() { id = "brzezin", name = "Brzezin", description = "Przeciwnik w swojej najbliższej turze na pewno trafi na pokazywanie (Kalambury).", price = 30, effect = ItemEffect.ForceCategory, turns = 1, targetsOpponent = true },
             new() { id = "kac", name = "Kac Morderca", description = "Przeciwnik przez 2 tury może ruszyć się tylko o 1 pole.", price = 100, effect = ItemEffect.OnlyOneStep, turns = 2, targetsOpponent = true },
+            new() { id = "wymiana", name = "Wymiana", description = "Po wylądowaniu na polu, zanim zaczniecie grać, zamieniacie wylosowaną kategorię na inną, losową.", price = 10, effect = ItemEffect.SwapCategory, targetsOpponent = false },
         };
         [Tooltip("Category played by a team hit with a ForceCategory item.")]
         public string forcedCategoryId = "kalambury";
@@ -220,7 +267,7 @@ namespace PartyGame
 
         [Header("Common round")]
         [Tooltip("Category ids from board.json played by all teams after each round.")]
-        public string[] commonCategoryIds = { "ktoWiecej", "familiada", "piosenki", "gambling", "poker", "aktorzy", "rezyserzy", "theFloor", "ruletka" };
+        public string[] commonCategoryIds = { "ktoWiecej", "familiada", "piosenki", "gambling", "poker", "theFloor", "ruletka" };
         [Tooltip("At most one of these is offered in the same common choice.")]
         public string[] commonExclusiveIds = { "gambling", "poker" };
         public int commonChoiceCount = 2;
@@ -270,8 +317,6 @@ namespace PartyGame
         public CommonAwardRule[] commonAwardRules =
         {
             new() { categoryId = "familiada", pointsPerAnswer = 10, maxAnswers = 5 },
-            new() { categoryId = "aktorzy",    pointsPerAnswer = 40, maxAnswers = 1 },
-            new() { categoryId = "rezyserzy",  pointsPerAnswer = 40, maxAnswers = 1 },
             new() { categoryId = "theFloor",   pointsPerAnswer = 40, maxAnswers = 1 },
         };
 
@@ -286,6 +331,8 @@ namespace PartyGame
         public int familiadaErrors = 3;
         [Tooltip("Wrong answers that eliminate each next team. 1 = one attempt, like on TV.")]
         public int familiadaNextTeamErrors = 3;
+        [Tooltip("Rows on the board. A question with more answers accepts all of them until the rows are full.")]
+        public int familiadaRows = 5;
         public FamiliadaQuestion[] familiadaQuestions = FamiliadaQuestions.Default();
 
         [Header("The Floor (common)")]

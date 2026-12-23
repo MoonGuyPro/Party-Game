@@ -45,10 +45,13 @@ Zakres lat, liczbę piosenek i punkty zmienisz w `GameConfig` → **Hitster**.
 
 ### Film
 
-1. Pionek staje na polu Film. Drużyna podaje minutę i sekundę filmu.
-2. MG pokazuje klatkę z tego momentu, poza grą, a drużyna zgaduje tytuł.
-3. Gra się 2 filmy. Za każdy poprawny tytuł jest 15 pkt, max 30 pkt.
-4. MG klika wynik: 0, 15 albo 30 pkt (z klawiatury cyfra 0–2, czyli liczba odgadniętych filmów).
+1. Pionek staje na polu Film. Gra losuje 2 filmy albo bajki z tej samej platformy (Netflix, Prime Video, Disney+ albo HBO Max).
+2. Tytuły i platforma pokazują się tylko na telefonie **drużyny przeciwnej**. To ona włącza filmy.
+3. Drużyna zgadująca mówi, na której minucie i sekundzie zatrzymać film. Przeciwnicy zatrzymują go w tym miejscu, a drużyna zgaduje tytuł.
+4. Tak samo z drugim filmem. MG klika, ile filmów drużyna zgadła (0–2): 15 pkt za film, max 30 pkt.
+5. Po przyznaniu punktów tytuły pokazują się na ekranie.
+
+Filmy nie powtarzają się, dopóki da się wylosować nową parę. Gdy filmu nie ma już na platformie, przeciwnicy klikają na telefonie **Losuj inne**. Listę filmów i platform zmienisz w `GameConfig` → **Films** (dostępność w Polsce sprawdzona 23.12.2026).
 
 ### Wyzwanie
 
@@ -74,7 +77,7 @@ Na głównej pętli stoją 4 sklepy (pola 13, 27, 45 i 63), podpisane na ziemi �
 
 1. Gdy pionek przechodzi przez pole sklepu albo na nim staje, sklepikarz rzuca tekstem, a drużyna decyduje: **wchodzimy** albo **idziemy dalej** (T / N albo telefon).
 2. Po wejściu pionek zostaje przy sklepie, reszta oczek przepada, kategorii pola się nie gra. Sklepikarz wita drużynę.
-3. W sklepie drużyna kupuje przedmioty za żetony (przyciski **KUP** na ekranie, klawisze 1–4 albo telefon). W jednej wizycie można kupić kilka.
+3. W sklepie drużyna kupuje przedmioty za żetony (przyciski **KUP** na ekranie, klawisze 1–5 albo telefon). W jednej wizycie można kupić kilka.
 4. **Wyjdź ze sklepu** (Spacja albo telefon): sklepikarz żegna drużynę i tura przechodzi dalej.
 
 ### Przedmioty
@@ -85,9 +88,11 @@ Na głównej pętli stoją 4 sklepy (pola 13, 27, 45 i 63), podpisane na ziemi �
 | Dzik | 20 | wy | przez 3 tury ruszacie się o 1 pole więcej, niż wyrzucicie |
 | Brzezin | 30 | przeciwnik | przy najbliższym wylądowaniu na polu gra Kalambury (pokazywanie), niezależnie od pola |
 | Kac Morderca | 100 | przeciwnik | przez 2 tury rusza się tylko o 1 pole (ważniejsze niż Gówno i Dzik) |
+| Wymiana | 10 | wy | po wylądowaniu na polu zamienia kategorię na inną, losową |
 
 - Kupione przedmioty trafiają do **Skrzynki** drużyny (przycisk ze skrzynką obok mapy na telefonie, z licznikiem).
 - Przedmiotu używa się w swojej turze, **przed rzutem kostką**. Na przeciwnika wybiera się drużynę na telefonie.
+- **Wymiany** używa się po wylądowaniu, zanim drużyna zacznie grać (przed startem czasu, przed pierwszą piosenką w Hitsterze, przed wynikiem w Filmie, wtedy filmy przepadają). Przycisk jest na telefonie i na ekranie (klawisz X). Losuje się spośród kategorii, które są na planszy, oprócz obecnej. Działa też na kategorię z pola „?” i na Kalambury po Brzezinie, ale nie w kasynie, sklepie ani w rundzie wspólnej. Mając kilka sztuk, można wymieniać kilka razy.
 - „Tura” efektu to jeden rzut drużyny, na którą działa. Ten sam przedmiot użyty drugi raz dodaje tury. Gówno i Dzik naraz się znoszą.
 - Na ekranie przy drużynach widać liczbę przedmiotów i co na nie działa. Po rzucie pojawia się np. „Wyrzucone 4 → 3 pola (Gówno −1)”.
 - Ceny zmienisz w menu → **USTAWIENIA** → Punktacja → „Sklep — ceny przedmiotów”. Nazwy, opisy, długość działania i kategorię Brzezina (`forcedCategoryId`) w `GameConfig` → **Shop Items**.
@@ -115,13 +120,13 @@ Po czasie MG w obu przypadkach wpisuje liczbę odgadniętych haseł. Listę hase
 
 ## Kategorie wspólne (między rundami)
 
-Po ruchu wszystkich drużyn losują się 2 z kategorii: Kto więcej, Familiada, Piosenki, Black Jack, Poker, Aktorzy, Reżyserzy, The Floor, Ruletka. Black Jack i Poker nigdy nie wypadają razem w jednym wyborze (lista takich kategorii: `GameConfig` → `commonExclusiveIds`). Wybiera drużyna z najmniejszą liczbą żetonów. Przy remisie wybiera ta, której pionek jest najbliżej startu, a przy dalszym remisie losowo. Kategoria z poprzedniej rundy nie wypada w losowaniu.
+Po ruchu wszystkich drużyn losują się 2 z kategorii: Kto więcej, Familiada, Piosenki, Black Jack, Poker, The Floor, Ruletka. Black Jack i Poker nigdy nie wypadają razem w jednym wyborze (lista takich kategorii: `GameConfig` → `commonExclusiveIds`). Wybiera drużyna z najmniejszą liczbą żetonów. Przy remisie wybiera ta, której pionek jest najbliżej startu, a przy dalszym remisie losowo. Kategoria z poprzedniej rundy nie wypada w losowaniu.
 
 ### Kto więcej
 
 1. Gra losuje kategorię, np. Marki aut (bez powtórki z poprzedniego razu).
 2. Drużyny licytują się przy stole, która wymieni więcej rzeczy z tej kategorii w 30 sekund.
-3. MG wybiera drużynę, która wygrała licytację i wymienia (kliknięcie albo 1–4), a potem klika **START** (Spacja).
+3. MG wybiera drużynę, która wygrała licytację i wymienia (kliknięcie albo 1–2), a potem klika **START** (Spacja).
 4. Po 30 sekundach (albo wcześniej, Enter) MG klika **WYKONALI** (T): +30 żetonów, albo **NIE** (N): −30 żetonów dla tej drużyny.
 5. Spacja przechodzi do następnej rundy.
 
@@ -130,8 +135,8 @@ Kategorie, czas i punkty zmienisz w `GameConfig` → **Kto więcej (common)**.
 ### Familiada
 
 1. Gra losuje pytanie (bez powtórek, dopóki nie wyjdą wszystkie). Po kliknięciu **START** (Spacja) pytanie i zakryta tablica pokazują się na ekranie.
-2. MG wybiera drużynę, która zaczyna (kliknięcie albo 1–4).
-3. MG wpisuje odpowiedź drużyny i zatwierdza Enterem. Gra sama sprawdza, czy jest na tablicy. Nie przeszkadzają literówki, brak polskich znaków, błędy ortograficzne i inne końcówki. Zaliczane są też synonimy i podobne sformułowania, np. „dać sobie w mordę” za „Dać sobie po ryju”.
+2. MG wybiera drużynę, która zaczyna (kliknięcie albo 1–2).
+3. MG wpisuje odpowiedź drużyny i zatwierdza Enterem. Gra sama sprawdza, czy jest na tablicy. Nie przeszkadza jedna brakująca albo inna litera (w dłuższych słowach nawet 2–3), brak polskich znaków, błędy ortograficzne i inne końcówki. Zaliczane są też synonimy i podobne sformułowania, np. „dać sobie w mordę” za „Dać sobie po ryju”.
 4. Dobra odpowiedź odsłania się na tablicy, zła daje błąd **X**. Powtórzenie odsłoniętej odpowiedzi nie jest błędem.
 5. Trzy błędy eliminują drużynę i pytanie przechodzi na następną w kolejności, która też ma 3 błędy.
 6. Pytanie kończy się, gdy odsłonięte są wszystkie odpowiedzi, odpadną wszystkie drużyny albo MG kliknie **Zakończ pytanie**. Nieodgadnięte odpowiedzi pokazują się na szaro.
@@ -139,13 +144,15 @@ Kategorie, czas i punkty zmienisz w `GameConfig` → **Kto więcej (common)**.
 
 Gdy gra źle oceni odpowiedź, MG klika **Cofnij błąd**, a potem zakrytą odpowiedź na tablicy, żeby ją uznać.
 
+Tablica ma najwyżej 5 pól. Gdy pytanie ma więcej odpowiedzi („Cecha prawdziwego mężczyzny” ma 9), liczy się każda z nich i zajmuje kolejne wolne pole. Kliknięcie zakrytego pola uznaje wtedy ostatnią odrzuconą odpowiedź.
+
 Pytania zmienisz w `GameConfig` → **Familiada Questions**. W polu **Also** są inne sformułowania, które też gra zalicza. Ogólne grupy synonimów (ryj = morda = twarz) są w `FamiliadaSynonyms.cs`. Liczbę błędów następnych drużyn (1 = jedna szansa, jak w telewizji) zmienisz w **Familiada Next Team Errors**, a punkty w menu → **USTAWIENIA** → Punktacja.
 
 ### Piosenki
 
-1. MG puszcza piosenkę poza grą. Drużyny zgłaszają się, żeby podać tytuł i wykonawcę.
-2. MG klika drużynę, która zgadła (albo 1–4), albo **NIKT** (0). Ta drużyna dostaje 10 pkt.
-3. Gra się 4 piosenki. Punkty może zdobyć każda drużyna, max 40 pkt dla jednej.
+1. MG skanuje kartę z Hitstera i puszcza piosenkę. Wygrywa drużyna, która pierwsza zgadnie tytuł (wykonawca nie jest potrzebny).
+2. MG klika drużynę, która zgadła (albo 1–2), albo **NIKT** (0). Ta drużyna dostaje 10 pkt.
+3. Gra się 4 karty. Punkty może zdobyć każda drużyna, max 40 pkt dla jednej.
 4. Po 4 piosenkach Spacja przechodzi do następnej rundy.
 
 Liczbę piosenek i punkty zmienisz w `GameConfig` → **Common Items Rules**.
@@ -180,13 +187,12 @@ Wygrany zakład oddaje też stawkę. Przy zerze przegrywają wszystkie zakłady,
 
 Liczbę losowań w jednej grze (domyślnie 1) zmienisz w menu → **USTAWIENIA** → Punktacja → Ruletka, a czas kręcenia w `GameConfig` → **Roulette Spin Seconds**.
 
-### Aktorzy, Reżyserzy, The Floor
+### The Floor
 
-**The Floor:** po wybraniu The Floor ta sama drużyna (najmniej żetonów) wybiera 1 z 2 losowych kategorii: E-sportowcy, Gry, Aktorzy, Bajki, Miasta, Wiedźmin (na telefonie, kliknięciem albo cyfrą). Potem drużyny na zmianę wymieniają rzeczy z tej kategorii, a MG klika zwycięzcę. Listę kategorii zmienisz w `GameConfig` → **Floor Topics**.
-
+Po wybraniu The Floor ta sama drużyna (najmniej żetonów) wybiera 1 z 2 losowych kategorii: E-sportowcy, Gry, Aktorzy, Bajki, Miasta, Wiedźmin (na telefonie, kliknięciem albo cyfrą). Potem drużyny na zmianę wymieniają rzeczy z tej kategorii, a MG klika zwycięzcę. Listę kategorii zmienisz w `GameConfig` → **Floor Topics**.
 
 1. MG prowadzi rundę poza grą.
-2. MG klika drużynę, która dostaje 40 pkt (albo 1–4), albo **NIKT** (0).
+2. MG klika drużynę, która dostaje 40 pkt (albo 1–2), albo **NIKT** (0).
 3. Spacja przechodzi do następnej rundy.
 
 Punkty zmienisz w `GameConfig` → **Common Award Rules**.

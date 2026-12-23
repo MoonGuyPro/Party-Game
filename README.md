@@ -4,7 +4,7 @@ Projekt Unity: `Party Game/` (Unity 6000.3.6f1, URP). Specyfikacja: „Gra impre
 
 ## Uruchomienie
 Otwórz scenę `Assets/_Game/Scenes/Board.unity` i wciśnij Play.
-Na starcie jest menu: **START** (potem wybór liczby drużyn: 2, 3 lub 4), **USTAWIENIA** i **WYJŚCIE**. Esc wraca do menu głównego.
+Na starcie jest menu: **START** (od razu zaczyna grę na 2 drużyny), **USTAWIENIA** i **WYJŚCIE**. Esc wraca do menu głównego.
 
 **Ustawienia** mają dwie zakładki:
 - **Punktacja**: punkty, liczba pytań i czas dla każdej kategorii (także wspólnych). Przy nazwie kategorii widać maksimum punktów.
@@ -26,13 +26,14 @@ Menu nie zmienia pliku `GameConfig.asset`.
 | **F** | powrót kamery do pionka |
 | **Scroll myszy** | przybliżanie / oddalanie |
 | **Tab** | widok całej planszy / kamera za pionkiem, przywraca bazowy zoom |
+| **X** | użyj przedmiotu Wymiana po wylądowaniu na polu |
 | **Q** | pokaż / schowaj panel z kodami QR dla telefonów |
-| **~** | tryb debug: przed rzutem wpisz cyframi, o ile pól się ruszyć (Backspace kasuje), Enter rusza pionek; ~ wyłącza |
+| **~** | konsola debug: nazwa kategorii odpala ją od razu (`familiada`, `familiada 5` = pytanie nr 5, `kalambury`, `kasyno`…), liczba rusza pionek o tyle pól; Enter wykonuje, ~ lub Esc zamyka |
 
 Zasady kategorii i punktacji: [docs/Zasady.md](docs/Zasady.md).
 
 ## Telefony
-- Po wyborze liczby drużyn na środku ekranu jest panel z kodem QR dla każdej drużyny. Drużyna skanuje swój kod i w przeglądarce
+- Po starcie gry na środku ekranu jest panel z kodem QR dla każdej drużyny. Drużyna skanuje swój kod i w przeglądarce
   telefonu otwiera się kontroler (bez instalowania aplikacji). Pod kodem widać, czy telefon jest połączony. **Q** chowa panel.
 - Z telefonu drużyna w swojej turze: rzuca kostką (**RZUĆ**), wybiera drogę na rozwidleniu (strzałka i kolor pola jak na ekranie)
   i decyduje o kupnie korony oraz wejściu do kasyna i sklepu. W sklepie kupuje przedmioty, a w **Skrzynce** (przycisk obok mapy)
@@ -72,6 +73,7 @@ Zasady kategorii i punktacji: [docs/Zasady.md](docs/Zasady.md).
 | `KeyboardController.cs` | Sterowanie z klawiatury (mistrz gry). |
 | `Roulette.cs`, `RouletteView.cs` | Ruletka: zakłady i wypłaty, koło i stół na głównym ekranie. |
 | `Familiada.cs`, `FamiliadaView.cs`, `FamiliadaQuestions.cs` | Familiada: przebieg i sprawdzanie odpowiedzi, tablica na ekranie, pytania. |
+| `DebugConsole.cs` | Konsola debug (~); komendy obsługuje `TurnManager.DebugCommand`. |
 | `TileIcons.cs` | Rysunki kategorii na polach (rysowane w kodzie, też na mapie w telefonie). |
 | `PhoneServer.cs`, `QrCode.cs` | Serwer kontrolerów na telefony (HTTP + WebSocket w sieci Wi-Fi) i kody QR. |
 | `HudView.cs` | HUD: tura, kostka, żetony i korony drużyn, propozycja kupna, wynik pola. |

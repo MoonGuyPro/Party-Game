@@ -113,7 +113,7 @@ namespace PartyGame
                 A("Srać", "sranie", "wysrać się", "robić kupę", "zesrać się", "robić gówno", "iść do kibla", "załatwiać się", "sranie na wizji")),
 
             Q("W co można wpaść?",
-                A("W gówno", "gówno", "w kupę", "w psie gówno", "w kał", "w łajno", "w szambo"),
+                A("W gówno", "gówno", "w kupę", "w psie gówno", "w łajno", "w szambo"),
                 A("W kłopoty", "kłopoty", "problemy", "tarapaty", "w bagno", "w problemy", "w opały", "w kabałę", "w złe towarzystwo"),
                 A("W ciążę", "ciąża", "zajść w ciążę", "w ciążę z kimś", "brzuch"),
                 A("Kto pod kim dołki kopie, ten sam w nie wpada", "kto pod kim dołki kopie", "dołek", "w dołek", "dół", "dziura", "w dziurę", "własne sidła", "w rów", "w pułapkę", "w sidła", "w studnię", "w przepaść", "w dołki"),

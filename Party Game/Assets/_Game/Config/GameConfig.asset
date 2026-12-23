@@ -205,6 +205,14 @@ MonoBehaviour:
     turns: 2
     amount: 1
     targetsOpponent: 1
+  - id: wymiana
+    name: Wymiana
+    description: "Po wyl\u0105dowaniu na polu, zanim zaczniecie gra\u0107, zamieniacie wylosowan\u0105 kategori\u0119 na inn\u0105, losow\u0105."
+    price: 10
+    effect: 4
+    turns: 1
+    amount: 1
+    targetsOpponent: 0
   forcedCategoryId: kalambury
   crownPrice: 100
   buyCrownWhenPassing: 1
@@ -215,8 +223,6 @@ MonoBehaviour:
   - piosenki
   - gambling
   - poker
-  - aktorzy
-  - rezyserzy
   - theFloor
   - ruletka
   commonExclusiveIds:
@@ -263,12 +269,6 @@ MonoBehaviour:
   - categoryId: familiada
     pointsPerAnswer: 10
     maxAnswers: 5
-  - categoryId: aktorzy
-    pointsPerAnswer: 40
-    maxAnswers: 1
-  - categoryId: rezyserzy
-    pointsPerAnswer: 40
-    maxAnswers: 1
   - categoryId: theFloor
     pointsPerAnswer: 40
     maxAnswers: 1
@@ -919,7 +919,6 @@ MonoBehaviour:
       - "g\xF3wno"
       - "w kup\u0119"
       - "w psie g\xF3wno"
-      - "w ka\u0142"
       - "w \u0142ajno"
       - w szambo
     - text: "W k\u0142opoty"

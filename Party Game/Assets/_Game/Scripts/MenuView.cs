@@ -3,9 +3,9 @@ using UnityEngine;
 
 namespace PartyGame
 {
-    public enum MenuScreen { Main, Teams, Settings }
+    public enum MenuScreen { Main, Settings }
 
-    /// <summary>Start menu: Start (team count), Settings (scoring and board tiles), Exit.</summary>
+    /// <summary>Start menu: Start, Settings (scoring and board tiles), Exit.</summary>
     public class MenuView : MonoBehaviour
     {
         [SerializeField] TurnManager turns;
@@ -45,7 +45,7 @@ namespace PartyGame
 
         void OnGUI()
         {
-            if (turns == null || turns.Phase != TurnPhase.Setup || turns.Board == null || turns.Board.Data == null) return;
+            if (turns == null || DebugConsole.TakesEvent || turns.Phase != TurnPhase.Setup || turns.Board == null || turns.Board.Data == null) return;
             GUI.depth = -5;
             EnsureStyles();
             Swatch(new Rect(0, 0, UnityEngine.Screen.width, UnityEngine.Screen.height), new Color(0, 0, 0, 0.45f));
@@ -53,7 +53,6 @@ namespace PartyGame
             switch (Screen)
             {
                 case MenuScreen.Main: DrawMain(); break;
-                case MenuScreen.Teams: DrawTeams(); break;
                 case MenuScreen.Settings: DrawSettings(); break;
             }
 
@@ -71,7 +70,7 @@ namespace PartyGame
             float y = UnityEngine.Screen.height / 2f - 230 * s;
             GUI.Label(new Rect(0, y - 190 * s, UnityEngine.Screen.width, 160 * s), "<color=#FFD24A>PARTY GAME</color>", huge);
 
-            if (BigButton(new Rect(x, y, w, h), "START", new Color(0.2f, 0.62f, 0.3f), 48)) Screen = MenuScreen.Teams;
+            if (BigButton(new Rect(x, y, w, h), "START", new Color(0.2f, 0.62f, 0.3f), 48)) turns.StartGame();
             y += h + gap;
             if (BigButton(new Rect(x, y, w, h), "USTAWIENIA", new Color(0.25f, 0.33f, 0.6f), 48)) OpenSettings();
             y += h + gap;
@@ -85,30 +84,6 @@ namespace PartyGame
 #else
             Application.Quit();
 #endif
-        }
-
-        // Team count
-
-        void DrawTeams()
-        {
-            float s = scale;
-            var cfg = turns.Config;
-            int max = turns.MaxTeams;
-            float bw = 220 * s, gap = 30 * s;
-            float w = (max - 1) * bw + max * gap;
-            var r = new Rect((UnityEngine.Screen.width - w) / 2f, (UnityEngine.Screen.height - 440 * s) / 2f, w, 440 * s);
-            Swatch(r, new Color(0, 0, 0, 0.75f));
-            GUI.Label(new Rect(r.x, r.y + 24 * s, r.width, 50 * s), "Ile drużyn gra?", title);
-            for (int n = 2; n <= max; n++)
-            {
-                var b = new Rect(r.x + gap + (n - 2) * (bw + gap), r.y + 100 * s, bw, 180 * s);
-                if (BigButton(b, n.ToString(), new Color(0.25f, 0.25f, 0.32f), 90)) turns.StartGame(n);
-                string names = "";
-                for (int i = 0; i < n; i++) names += $"<color=#{ColorUtility.ToHtmlStringRGB(cfg.teams[i].color)}>■</color>";
-                GUI.Label(new Rect(b.x, b.yMax + 6 * s, b.width, 34 * s), names, center);
-            }
-            GUI.Label(new Rect(r.x, r.y + 330 * s, r.width, 30 * s), "Kliknij albo wciśnij 2, 3 lub 4", new GUIStyle(small) { alignment = TextAnchor.MiddleCenter });
-            if (BigButton(new Rect(r.center.x - 110 * s, r.yMax - 64 * s, 220 * s, 50 * s), "← Wstecz", new Color(0.3f, 0.3f, 0.36f), 24)) Screen = MenuScreen.Main;
         }
 
         // Settings

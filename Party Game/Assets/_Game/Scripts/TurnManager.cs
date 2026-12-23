@@ -100,6 +100,7 @@ namespace PartyGame
             if (FindAnyObjectByType<PhoneServer>() == null) gameObject.AddComponent<PhoneServer>();
             if (FindAnyObjectByType<RouletteView>() == null) gameObject.AddComponent<RouletteView>();
             if (FindAnyObjectByType<FamiliadaView>() == null) gameObject.AddComponent<FamiliadaView>();
+            if (FindAnyObjectByType<DebugConsole>() == null) gameObject.AddComponent<DebugConsole>();
             if (FindAnyObjectByType<MenuView>() == null) gameObject.AddComponent<MenuView>();
             if (cameraRig == null && Camera.main != null)
             {
@@ -161,13 +162,14 @@ namespace PartyGame
             board.Build(data);
         }
 
-        public int MaxTeams => Mathf.Min(4, config.teams.Length);
+        /// <summary>Always this many teams play: the first ones from GameConfig.</summary>
+        public const int TeamCount = 2;
 
-        /// <summary>Starts the game with the chosen number of teams (2–4).</summary>
-        public bool StartGame(int teamCount)
+        /// <summary>Starts the game.</summary>
+        public bool StartGame()
         {
-            if (Phase != TurnPhase.Setup || teamCount < 2 || teamCount > MaxTeams) return false;
-            for (int i = 0; i < teamCount; i++)
+            if (Phase != TurnPhase.Setup || config.teams.Length < TeamCount) return false;
+            for (int i = 0; i < TeamCount; i++)
             {
                 var go = new GameObject($"Pawn_{config.teams[i].name}");
                 var pawn = go.AddComponent<Pawn>();
@@ -196,7 +198,7 @@ namespace PartyGame
             }
 
             Phase = TurnPhase.WaitingForRoll;
-            Debug.Log($"[TurnManager] Start gry: {teamCount} drużyny, {board.TileCount} pól, korona na polu {spot}. Kolejność: " +
+            Debug.Log($"[TurnManager] Start gry: {TeamCount} drużyny, {board.TileCount} pól, korona na polu {spot}. Kolejność: " +
                       string.Join(", ", turnOrder.ConvertAll(t => config.teams[t].name)));
             Notify();
             return true;
@@ -230,6 +232,118 @@ namespace PartyGame
             if (Phase != TurnPhase.WaitingForRoll || steps <= 0) return false;
             StartCoroutine(RollAndMove(steps));
             return true;
+        }
+
+        // Debug console: starts any category at once; afterwards the active team still has its turn
+
+        bool debugCategory;
+
+        public List<string> DebugCommonNames()
+        {
+            var names = new List<string>();
+            foreach (var id in config.commonCategoryIds) if (board.Data.GetCategory(id) is { } c) names.Add(c.name.ToLowerInvariant());
+            return names;
+        }
+
+        public List<string> DebugTeamNames()
+        {
+            var names = new List<string>();
+            foreach (var c in board.Data.categories)
+                if (c.Kind is not (TileKind.Start or TileKind.Mystery) && Array.IndexOf(config.commonCategoryIds, c.id) < 0) names.Add(c.name.ToLowerInvariant());
+            names.Add("?");
+            names.Add("kasyno");
+            return names;
+        }
+
+        /// <summary>Category for a typed name: its id or name, without accents and spaces, or an unambiguous beginning.</summary>
+        CategoryDef FindDebugCategory(string typed)
+        {
+            string t = AnswerMatcher.Plain(typed);
+            var starting = new List<CategoryDef>();
+            foreach (var c in new List<CategoryDef>(board.Data.categories) { CasinoCategory })
+            {
+                if (c.Kind == TileKind.Start) continue;
+                if (typed == c.name) return c; // "?"
+                if (t.Length == 0) continue;
+                string id = AnswerMatcher.Plain(c.id), name = AnswerMatcher.Plain(c.name);
+                if (id == t || name == t) return c;
+                if (id.StartsWith(t, StringComparison.Ordinal) || name.StartsWith(t, StringComparison.Ordinal)) starting.Add(c);
+            }
+            return starting.Count == 1 ? starting[0] : null;
+        }
+
+        /// <summary>Runs a console command. Returns what went wrong, or null when it worked.</summary>
+        public string DebugCommand(string command)
+        {
+            command = command.Trim();
+            if (int.TryParse(command, out int steps))
+                return DebugMove(steps) ? null : "Ruch działa tylko przed rzutem kostką (liczba większa od 0)";
+
+            int number = 0;
+            int space = command.LastIndexOf(' ');
+            if (space > 0 && int.TryParse(command.Substring(space + 1), out number)) command = command.Substring(0, space).Trim();
+            var category = FindDebugCategory(command);
+            if (category == null) return $"Nie znam kategorii: {command.Replace("<", "").Replace(">", "")}";
+            if (number != 0)
+            {
+                if (category.id != config.familiadaCategoryId) return "Numer pytania działa tylko w familiadzie";
+                if (number < 1 || number > config.familiadaQuestions.Length) return $"Familiada ma pytania 1–{config.familiadaQuestions.Length}";
+            }
+            if (Phase is TurnPhase.Rolling or TurnPhase.Moving) return "Poczekaj, aż pionek skończy ruch";
+            if (Phase == TurnPhase.Setup && !StartGame()) return "Nie udało się zacząć gry";
+
+            bool common = Array.IndexOf(config.commonCategoryIds, category.id) >= 0;
+            // Replacing the real round between turns: the game then goes on to the next round as usual
+            bool replacesCommon = common && !debugCategory && Phase is (TurnPhase.CommonChoice or TurnPhase.CommonRound);
+            AbortCurrentStage();
+            debugCategory = !replacesCommon;
+            if (common)
+            {
+                CommonChooser = PickCommonChooser();
+                StartCommonCategory(category, number);
+            }
+            else if (category == CasinoCategory)
+            {
+                InCasino = true;
+                StartCasino();
+            }
+            else
+            {
+                LandedViaMystery = category.Kind == TileKind.Mystery;
+                LandedCategory = LandedViaMystery ? DrawMysteryCategory() ?? category : category;
+                StartLandedCategory();
+            }
+            ShowNotice($"DEBUG: {category.name}", 1.5f);
+            return null;
+        }
+
+        void AbortCurrentStage()
+        {
+            StopAllCoroutines(); // a move waiting for a decision (path, shop, casino, crown)
+            board.SetHighlighted(null);
+            PathOptions = null;
+            StepsLeft = 0;
+            LayoutPawns(snap: true);
+            InCasino = false;
+            InShop = false;
+            LandedCategory = null;
+            LandedViaMystery = false;
+            LandedViaItem = false;
+            ActiveRule = null;
+            ChosenTopic = null;
+            topics = null;
+            ResetWords(false);
+            ClearFilms();
+            Roulette = null;
+            Familiada = null;
+            FloorTopic = null;
+            floorOptions.Clear();
+            KwStage = KtoWiecejStage.PickTeam;
+            CommonCategory = null;
+            commonOptions.Clear();
+            CommonChooser = -1;
+            foreach (var t in teams) t.lastGain = 0;
+            cameraRig?.SetFollow(pawns[ActiveTeam].transform);
         }
 
         public bool ChoosePath(int option, int team = HostTeam)
@@ -288,15 +402,70 @@ namespace PartyGame
             return true;
         }
 
-        /// <summary>Uses an owned item before rolling. Target is ignored for items used on yourself.</summary>
+        /// <summary>The active team owns the item and this is the moment to use it.</summary>
+        public bool CanUseItem(int index)
+        {
+            if (index < 0 || index >= config.shopItems.Length || teams[ActiveTeam].items[index] <= 0) return false;
+            return config.shopItems[index].effect == ItemEffect.SwapCategory ? CanSwapCategory : Phase == TurnPhase.WaitingForRoll;
+        }
+
+        /// <summary>The active team landed on a category and has not started playing it yet.</summary>
+        public bool CanSwapCategory
+        {
+            get
+            {
+                if (LandedCategory == null || LandedCategory.Kind == TileKind.Start || InCasino || InShop) return false;
+                return Phase switch
+                {
+                    TurnPhase.Landed or TurnPhase.Challenge => true,
+                    TurnPhase.PointsEntry => true,
+                    TurnPhase.Hitster => HitsterSongsPlayed == 0,
+                    // Categories without a timer wait for the score right after landing
+                    TurnPhase.Scoring => ActiveRule != null && ActiveRule.timeSeconds <= 0 && drawnWords.Count == 0,
+                    _ => false,
+                };
+            }
+        }
+
+        /// <summary>Index of an owned category swap item that can be used right now, or -1.</summary>
+        public int UsableSwapItem => teams.Count == 0 ? -1
+            : Array.FindIndex(config.shopItems, i => i.effect == ItemEffect.SwapCategory && CanUseItem(Array.IndexOf(config.shopItems, i)));
+
+        bool SwapCategory(int index)
+        {
+            // Every category that can be met on the board, except the current one
+            var pool = new List<CategoryDef>();
+            void AddToPool(string id)
+            {
+                var c = board.Data.GetCategory(id);
+                if (c != null && c.Kind is not (TileKind.Start or TileKind.Mystery) && c.id != LandedCategory.id && !pool.Contains(c)) pool.Add(c);
+            }
+            foreach (var tile in board.Data.tiles)
+            {
+                if (tile.casino || tile.shop) continue;
+                if (board.Data.GetCategory(tile.type)?.Kind == TileKind.Mystery) foreach (var id in config.mysteryCategoryIds) AddToPool(id);
+                else AddToPool(tile.type);
+            }
+            if (pool.Count == 0) return false;
+
+            string from = LandedCategory.name;
+            teams[ActiveTeam].items[index]--;
+            LandedCategory = pool[UnityEngine.Random.Range(0, pool.Count)];
+            LandedViaMystery = false;
+            LandedViaItem = true;
+            ShowNotice($"{config.shopItems[index].name}: {from} → {LandedCategory.name}", 3.5f);
+            StartLandedCategory();
+            return true;
+        }
+
+        /// <summary>Uses an owned item: before rolling, or after landing for a category swap. Target is ignored for items used on yourself.</summary>
         public bool UseItem(int index, int target, int team = HostTeam)
         {
-            if (Phase != TurnPhase.WaitingForRoll || !IsAllowed(team)) return false;
-            if (index < 0 || index >= config.shopItems.Length) return false;
+            if (!IsAllowed(team) || !CanUseItem(index)) return false;
             int user = ActiveTeam;
             var st = teams[user];
-            if (st.items[index] <= 0) return false;
             var item = config.shopItems[index];
+            if (item.effect == ItemEffect.SwapCategory) return SwapCategory(index);
             if (!item.targetsOpponent) target = user;
             else if (target < 0 || target >= teams.Count || target == user) return false;
 
@@ -572,6 +741,66 @@ namespace PartyGame
             return true;
         }
 
+        // Film: the opposing team gets two titles from one streaming service on its phone and plays them
+
+        readonly List<string> drawnFilms = new();
+        readonly HashSet<string> usedFilms = new();
+        /// <summary>Titles of this turn; secret for the guessing team until the points are given.</summary>
+        public IReadOnlyList<string> DrawnFilms => drawnFilms;
+        public string FilmPlatform { get; private set; } = "";
+        /// <summary>Team that plays the films for the active team.</summary>
+        public int FilmHost => turnOrder[(turnPos + 1) % turnOrder.Count];
+        /// <summary>The titles are drawn and the team is still guessing.</summary>
+        public bool FilmsRunning => drawnFilms.Count > 0 && Phase is (TurnPhase.Landed or TurnPhase.Timing or TurnPhase.Scoring);
+
+        /// <summary>Other titles, e.g. when a film is no longer available. Only the team that plays them may ask.</summary>
+        public bool RedrawFilms(int team = HostTeam)
+        {
+            if (!FilmsRunning || (team != HostTeam && team != FilmHost)) return false;
+            DrawFilms(ActiveRule.maxAnswers);
+            Notify();
+            return true;
+        }
+
+        void ClearFilms()
+        {
+            drawnFilms.Clear();
+            FilmPlatform = "";
+        }
+
+        // All titles from one platform; no repeats until that is no longer possible
+        void DrawFilms(int count)
+        {
+            ClearFilms();
+            if (TryDrawFilms(count)) return;
+            usedFilms.Clear();
+            TryDrawFilms(count);
+        }
+
+        bool TryDrawFilms(int count)
+        {
+            var free = new List<FilmEntry>();
+            foreach (var f in config.films)
+                if (!string.IsNullOrWhiteSpace(f.title) && f.platforms != null && !usedFilms.Contains(f.title)) free.Add(f);
+            Shuffle(free);
+            foreach (var first in free)
+            {
+                var platforms = new List<string>(first.platforms);
+                Shuffle(platforms);
+                foreach (var platform in platforms)
+                {
+                    var same = free.FindAll(f => f != first && Array.IndexOf(f.platforms, platform) >= 0);
+                    if (same.Count < count - 1) continue;
+                    FilmPlatform = platform;
+                    drawnFilms.Add(first.title);
+                    for (int i = 0; i < count - 1; i++) drawnFilms.Add(same[i].title);
+                    foreach (var title in drawnFilms) usedFilms.Add(title);
+                    return true;
+                }
+            }
+            return false;
+        }
+
         // Drawn words (Znane osoby): the team picks the source, then taps "ready" to see the words and start the timer
 
         public WordSource Words { get; private set; }
@@ -689,7 +918,10 @@ namespace PartyGame
             ChosenTopic = null;
             topics = null;
             ResetWords(false);
+            ClearFilms();
             teams[ActiveTeam].lastGain = 0;
+            if (debugCategory) turnPos--; // the same team still has its turn
+            debugCategory = false;
             if (turnPos + 1 >= turnOrder.Count)
             {
                 StartCommonChoice();
@@ -707,12 +939,18 @@ namespace PartyGame
             if (Phase != TurnPhase.CommonChoice) return false;
             if (team != HostTeam && team != CommonChooser) return false;
             if (option < 0 || option >= commonOptions.Count) return false;
-            CommonCategory = commonOptions[option];
-            lastCommonId = CommonCategory.id;
+            lastCommonId = commonOptions[option].id;
+            StartCommonCategory(commonOptions[option]);
+            return true;
+        }
+
+        void StartCommonCategory(CategoryDef category, int familiadaNumber = 0)
+        {
+            CommonCategory = category;
             Phase = TurnPhase.CommonRound;
             if (IsKtoWiecej) StartKtoWiecej();
             if (IsFloor) StartFloor();
-            if (CommonCategory.id == config.familiadaCategoryId) StartFamiliada();
+            if (CommonCategory.id == config.familiadaCategoryId) StartFamiliada(familiadaNumber);
             if (CommonCategory.id == config.rouletteCategoryId) Roulette = new RouletteGame(turnOrder, config.rouletteSpins);
             AwardTeam = -1;
             AwardDone = false;
@@ -720,7 +958,6 @@ namespace PartyGame
             CommonPointsTeam = -1;
             Debug.Log($"[TurnManager] Runda {Round}: {config.teams[CommonChooser].name} wybiera kategorię wspólną → {CommonCategory.name}");
             Notify();
-            return true;
         }
 
         // TODO: replace with the common category module result
@@ -738,8 +975,12 @@ namespace PartyGame
             CommonCategory = null;
             commonOptions.Clear();
             CommonChooser = -1;
-            turnPos = 0;
-            Round++;
+            if (!debugCategory)
+            {
+                turnPos = 0;
+                Round++;
+            }
+            debugCategory = false;
             Phase = TurnPhase.WaitingForRoll;
             cameraRig?.SetFollow(pawns[ActiveTeam].transform);
             Notify();
@@ -836,7 +1077,8 @@ namespace PartyGame
         public FamiliadaGame Familiada { get; private set; }
         readonly HashSet<string> usedFamiliada = new();
 
-        void StartFamiliada()
+        // number: position in GameConfig from 1 (debug), 0 = random
+        void StartFamiliada(int number)
         {
             var pool = new List<FamiliadaQuestion>();
             foreach (var q in config.familiadaQuestions)
@@ -845,9 +1087,9 @@ namespace PartyGame
             if (pool.Count == 0) return;
             if (pool.TrueForAll(q => usedFamiliada.Contains(q.question))) usedFamiliada.Clear();
             pool.RemoveAll(q => usedFamiliada.Contains(q.question));
-            var picked = pool[UnityEngine.Random.Range(0, pool.Count)];
+            var picked = number > 0 ? config.familiadaQuestions[number - 1] : pool[UnityEngine.Random.Range(0, pool.Count)];
             usedFamiliada.Add(picked.question);
-            Familiada = new FamiliadaGame(picked, turnOrder, config.familiadaErrors, config.familiadaNextTeamErrors);
+            Familiada = new FamiliadaGame(picked, turnOrder, config.familiadaErrors, config.familiadaNextTeamErrors, config.familiadaRows);
         }
 
         public bool AwardFamiliada(int teamIndex)
@@ -1055,21 +1297,7 @@ namespace PartyGame
             }
             if (InCasino)
             {
-                LandedCategory = CasinoCategory;
-                LandedViaMystery = false;
-                ActiveRule = null;
-                ChosenTopic = null;
-                topics = null;
-                casinoGames.Clear();
-                foreach (var id in config.casinoGameIds)
-                {
-                    var g = board.Data.GetCategory(id);
-                    if (g != null) casinoGames.Add(g);
-                }
-                Phase = casinoGames.Count > 0 ? TurnPhase.CasinoGame : TurnPhase.PointsEntry;
-                Debug.Log($"[TurnManager] Runda {Round}: {config.teams[ActiveTeam].name} wchodzi do kasyna na polu {pawn.TileId}");
-                Landed?.Invoke(ActiveTeam, pawn.TileId, LandedCategory);
-                Notify();
+                StartCasino();
                 yield break;
             }
             LandedCategory = board.GetCategoryOf(pawn.TileId);
@@ -1087,9 +1315,38 @@ namespace PartyGame
                 }
                 teams[ActiveTeam].forcedCategory = false;
             }
+            StartLandedCategory();
+        }
+
+        void StartCasino()
+        {
+            LandedCategory = CasinoCategory;
+            LandedViaMystery = false;
+            ActiveRule = null;
+            ChosenTopic = null;
+            topics = null;
+            casinoGames.Clear();
+            foreach (var id in config.casinoGameIds)
+            {
+                var g = board.Data.GetCategory(id);
+                if (g != null) casinoGames.Add(g);
+            }
+            Phase = casinoGames.Count > 0 ? TurnPhase.CasinoGame : TurnPhase.PointsEntry;
+            int tile = pawns[ActiveTeam].TileId;
+            Debug.Log($"[TurnManager] Runda {Round}: {config.teams[ActiveTeam].name} wchodzi do kasyna na polu {tile}");
+            Landed?.Invoke(ActiveTeam, tile, LandedCategory);
+            Notify();
+        }
+
+        // Starts LandedCategory for the active team
+        void StartLandedCategory()
+        {
+            int tile = pawns[ActiveTeam].TileId;
             ActiveRule = config.GetRule(LandedCategory?.id);
             ChosenTopic = null;
             topics = ActiveRule?.topics;
+            ClearFilms();
+            if (ActiveRule != null && LandedCategory.id == config.filmCategoryId) DrawFilms(ActiveRule.maxAnswers);
             ResetWords(ActiveRule != null && LandedCategory.id == config.drawnWordsCategoryId && config.drawnWords.Length > 0);
             Phase = ActiveRule != null && !NeedsTopic && Words == WordSource.None && ActiveRule.timeSeconds <= 0 ? TurnPhase.Scoring : TurnPhase.Landed;
             if (LandedCategory != null && LandedCategory.id == config.hitsterCategoryId)
@@ -1105,8 +1362,8 @@ namespace PartyGame
                 ChallengeSwaps = 0;
                 Phase = TurnPhase.Challenge;
             }
-            Debug.Log($"[TurnManager] Runda {Round}: {config.teams[ActiveTeam].name} stoi na polu {pawn.TileId} → {LandedCategory?.name}");
-            Landed?.Invoke(ActiveTeam, pawn.TileId, LandedCategory);
+            Debug.Log($"[TurnManager] Runda {Round}: {config.teams[ActiveTeam].name} stoi na polu {tile} → {LandedCategory?.name}");
+            Landed?.Invoke(ActiveTeam, tile, LandedCategory);
             Notify();
         }
 

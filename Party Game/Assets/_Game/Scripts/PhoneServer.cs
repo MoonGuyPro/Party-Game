@@ -147,6 +147,9 @@ namespace PartyGame
                 case "wordSource":
                     if (parts.Length > 1) turns.ChooseWordSource(parts[1] == "1", team);
                     break;
+                case "filmRedraw":
+                    turns.RedrawFilms(team);
+                    break;
                 case "wordsReady":
                     if (parts.Length > 1) turns.WordsReady(parts[1], team);
                     break;
@@ -263,6 +266,21 @@ namespace PartyGame
             }
             sb.Append("],");
             Prop(sb, "canUse", mine && turns.Phase == TurnPhase.WaitingForRoll); sb.Append(',');
+            Prop(sb, "guess", turns.FilmsRunning && mine); sb.Append(',');
+            if (turns.FilmsRunning && turns.FilmHost == team)
+            {
+                Prop(sb, "platform", turns.FilmPlatform); sb.Append(',');
+                sb.Append("\"films\":[");
+                for (int i = 0; i < turns.DrawnFilms.Count; i++)
+                {
+                    if (i > 0) sb.Append(',');
+                    sb.Append('{');
+                    Prop(sb, "t", turns.DrawnFilms[i]);
+                    sb.Append('}');
+                }
+                sb.Append("],");
+            }
+            Prop(sb, "swap", mine ? turns.UsableSwapItem : -1); sb.Append(',');
             sb.Append("\"items\":[");
             for (int i = 0; i < cfg.shopItems.Length; i++)
             {
@@ -273,6 +291,8 @@ namespace PartyGame
                 Prop(sb, "desc", it.description); sb.Append(',');
                 Prop(sb, "price", it.price); sb.Append(',');
                 Prop(sb, "count", ts.items.Length > i ? ts.items[i] : 0); sb.Append(',');
+                Prop(sb, "use", mine && !common && turns.CanUseItem(i)); sb.Append(',');
+                Prop(sb, "later", it.effect == ItemEffect.SwapCategory); sb.Append(',');
                 Prop(sb, "opp", it.targetsOpponent);
                 sb.Append('}');
             }

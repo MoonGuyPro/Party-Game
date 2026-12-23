@@ -19,8 +19,6 @@ CATEGORIES = [
     ("gambling",   "Black Jack",   "#1F1F1F", "common"),
     ("poker",      "Poker",        "#0B6E3A", "common"),
     ("familiada",  "Familiada",    "#5C6BC0", "common"),
-    ("aktorzy",    "Aktorzy",      "#C2185B", "common"),
-    ("rezyserzy",  "Reżyserzy",    "#00897B", "common"),
     ("theFloor",   "The Floor",    "#E65100", "common"),
     ("ruletka",    "Ruletka",      "#B71C1C", "common"),
 ]

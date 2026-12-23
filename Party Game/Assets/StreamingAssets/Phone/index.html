@@ -170,7 +170,7 @@
     body.innerHTML = '';
     var me = s.teams[s.team];
     if (me && me.fx) body.appendChild(el('div', 'fx', 'Działa na was: ' + me.fx));
-    body.appendChild(el('div', 'note', s.canUse ? 'Możecie użyć przedmiotu teraz, przed rzutem kostką.' : 'Przedmiotów używa się w swojej turze, przed rzutem kostką.'));
+    body.appendChild(el('div', 'note', s.canUse ? 'Możecie użyć przedmiotu teraz, przed rzutem kostką.' : s.swap >= 0 ? 'Możecie teraz zamienić kategorię.' : 'Przedmiotów używa się w swojej turze, przed rzutem kostką.'));
     if (owned === 0) { body.appendChild(el('div', 'note', 'Skrzynka jest pusta. Przedmioty kupicie w sklepie.')); return; }
 
     s.items.forEach(function (it, i) {
@@ -180,11 +180,11 @@
       card.appendChild(t);
       card.appendChild(el('div', 'd', it.desc));
       if (!it.opp) {
-        var b = el('button', null, 'Użyj na siebie'); b.disabled = !s.canUse;
+        var b = el('button', null, it.later ? (it.use ? 'Użyj teraz' : 'Użyjecie po wylądowaniu na polu') : 'Użyj na siebie'); b.disabled = !it.use;
         b.onclick = function () { send('use:' + i + ':' + s.team); };
         card.appendChild(b);
       } else if (chestPick !== i) {
-        var b2 = el('button', null, 'Użyj na przeciwnika…'); b2.disabled = !s.canUse;
+        var b2 = el('button', null, 'Użyj na przeciwnika…'); b2.disabled = !it.use;
         b2.onclick = function () { chestPick = i; drawChest(); };
         card.appendChild(b2);
       } else {
@@ -192,7 +192,7 @@
         var row = el('div', 'targets');
         s.teams.forEach(function (tm, k) {
           if (k === s.team) return;
-          var tb = el('button', null, tm.name); tb.style.background = tm.color; tb.disabled = !s.canUse;
+          var tb = el('button', null, tm.name); tb.style.background = tm.color; tb.disabled = !it.use;
           tb.onclick = function () { chestPick = -1; send('use:' + i + ':' + k); };
           row.appendChild(tb);
         });
@@ -529,11 +529,12 @@
     document.getElementById('stats').innerHTML = s.chips + ' żet.<br>♛ ' + s.crowns;
     document.title = s.name;
 
-    if (s.mine && !wasMine && navigator.vibrate) navigator.vibrate([120, 60, 120]);
-    wasMine = s.mine;
+    var active = s.mine || !!s.films;
+    if (active && !wasMine && navigator.vibrate) navigator.vibrate([120, 60, 120]);
+    wasMine = active;
 
     // Rebuild the screen only when what it shows changes
-    var key = [s.mine, s.phase, s.dice, s.steps, s.info, s.activeName, JSON.stringify(s.options), s.chips >= s.crownPrice, s.speech, s.phase === 'shop' ? s.chips + JSON.stringify(s.items) : '', s.roulette ? s.chips + JSON.stringify(s.roulette) : '', s.words ? s.wordsDevice + JSON.stringify(s.words) : ''].join('|');
+    var key = [s.mine, s.phase, s.dice, s.steps, s.info, s.activeName, JSON.stringify(s.options), s.chips >= s.crownPrice, s.speech, s.phase === 'shop' ? s.chips + JSON.stringify(s.items) : '', s.roulette ? s.chips + JSON.stringify(s.roulette) : '', s.words ? s.wordsDevice + JSON.stringify(s.words) : '', s.swap, s.guess, s.films ? s.platform + JSON.stringify(s.films) : ''].join('|');
     updateClock(s);
     if (key === lastKey) return;
     lastKey = key;
@@ -543,6 +544,25 @@
     main.className = tableOpen ? 'table' : '';
     main.innerHTML = '';
     main.style.justifyContent = s.mine && (s.phase === 'shop' || s.phase === 'roulette') ? 'flex-start' : '';
+
+    if (s.films) {
+      main.appendChild(el('div', 'headline', '🎬 Puszczacie film'));
+      main.appendChild(el('div', 'label', 'Nie pokazujcie tego drużynie ' + s.activeName + '!'));
+      var pl = el('div', 'headline', s.platform); pl.style.color = '#FFD24A';
+      main.appendChild(pl);
+      var fl = el('div', 'words');
+      s.films.forEach(function (o, i) {
+        var frow = el('div'); frow.appendChild(el('span', null, i + 1)); frow.appendChild(document.createTextNode(o.t));
+        fl.appendChild(frow);
+      });
+      main.appendChild(fl);
+      main.appendChild(el('div', 'label', 'Włączcie film na minucie i sekundzie, którą podadzą, i zatrzymajcie. Oni zgadują tytuł.'));
+      var again = el('button', 'no', 'Film nie działa? Losuj inne');
+      again.style.cssText = 'min-height:64px;padding:0 24px;border-radius:18px;font-size:18px;font-weight:800';
+      again.onclick = function () { again.disabled = true; send('filmRedraw'); };
+      main.appendChild(again);
+      return;
+    }
 
     if (!s.mine) {
       var w = el('div', 'waiting');
@@ -717,8 +737,14 @@
 
       default:
         main.appendChild(el('div', 'headline', s.info || 'Wasza tura'));
-        main.appendChild(el('div', 'label', 'Patrzcie na ekran'));
+        main.appendChild(el('div', 'label', s.guess ? 'Powiedzcie, na której minucie i sekundzie zatrzymać film, i zgadnijcie tytuł.' : 'Patrzcie na ekran'));
         break;
+    }
+    if (s.swap >= 0) {
+      var sw = el('button', null, '🔄 ' + s.items[s.swap].name + ': inna losowa kategoria');
+      sw.style.cssText = 'min-height:84px;width:100%;max-width:480px;padding:0 18px;border-radius:20px;font-size:22px;font-weight:800;background:#2e73bf';
+      sw.onclick = function () { sw.disabled = true; send('use:' + s.swap + ':' + s.team); };
+      main.appendChild(sw);
     }
     if (s.speech) main.appendChild(el('div', 'speech', '💬 ' + s.speech));
   }

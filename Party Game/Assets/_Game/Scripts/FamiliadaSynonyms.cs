@@ -91,6 +91,7 @@ namespace PartyGame
         }
 
         const int WeakGroup = 1000;
+        static readonly Dictionary<string, int> known = new();
 
         static void Add(string words, int group)
         {
@@ -108,9 +109,11 @@ namespace PartyGame
         /// <summary>Group of a word already folded with AnswerMatcher.Fold, or -1.</summary>
         public static int GroupOf(string folded)
         {
+            if (known.TryGetValue(folded, out int found)) return found;
+            found = -1;
             foreach (var (stem, exact, group) in Stems)
-                if (exact ? folded == stem : folded.StartsWith(stem, System.StringComparison.Ordinal)) return group;
-            return -1;
+                if (exact ? folded == stem : folded.StartsWith(stem, System.StringComparison.Ordinal)) { found = group; break; }
+            return known[folded] = found;
         }
     }
 }
