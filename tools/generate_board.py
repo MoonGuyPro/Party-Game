@@ -22,6 +22,7 @@ CATEGORIES = [
     ("aktorzy",    "Aktorzy",      "#C2185B", "common"),
     ("rezyserzy",  "Reżyserzy",    "#00897B", "common"),
     ("theFloor",   "The Floor",    "#E65100", "common"),
+    ("ruletka",    "Ruletka",      "#B71C1C", "common"),
 ]
 CAT_IDS = [c[0] for c in CATEGORIES if c[3] in ("category", "mystery")]
 

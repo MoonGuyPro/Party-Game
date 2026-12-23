@@ -70,6 +70,8 @@ Zasady kategorii i punktacji: [docs/Zasady.md](docs/Zasady.md).
 | `CameraRig.cs` | Kamera za aktywnym pionkiem, podgląd nowej korony, widok całości. |
 | `Pawn.cs`, `Mats.cs` | Pionki i materiały. |
 | `KeyboardController.cs` | Sterowanie z klawiatury (mistrz gry). |
+| `Roulette.cs`, `RouletteView.cs` | Ruletka: zakłady i wypłaty, koło i stół na głównym ekranie. |
+| `Familiada.cs`, `FamiliadaView.cs`, `FamiliadaQuestions.cs` | Familiada: przebieg i sprawdzanie odpowiedzi, tablica na ekranie, pytania. |
 | `TileIcons.cs` | Rysunki kategorii na polach (rysowane w kodzie, też na mapie w telefonie). |
 | `PhoneServer.cs`, `QrCode.cs` | Serwer kontrolerów na telefony (HTTP + WebSocket w sieci Wi-Fi) i kody QR. |
 | `HudView.cs` | HUD: tura, kostka, żetony i korony drużyn, propozycja kupna, wynik pola. |

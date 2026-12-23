@@ -5,7 +5,10 @@ using UnityEngine;
 
 namespace PartyGame
 {
-    public enum TurnPhase { WaitingForRoll, Rolling, Moving, ChoosingPath, CrownOffer, Landed, Timing, Scoring, Hitster, PointsEntry, Challenge, Settled, CommonChoice, CommonRound, Setup, CasinoOffer, ShopOffer, Shop }
+    public enum TurnPhase { WaitingForRoll, Rolling, Moving, ChoosingPath, CrownOffer, Landed, Timing, Scoring, Hitster, PointsEntry, Challenge, Settled, CommonChoice, CommonRound, Setup, CasinoOffer, ShopOffer, Shop, CasinoGame, Roulette }
+
+    /// <summary>Where the words to guess come from: not a choice here, to be chosen, physical card, drawn by the game.</summary>
+    public enum WordSource { None, Choosing, Card, Drawn }
 
     public enum KtoWiecejStage { PickTeam, Ready, Timing, Result, Done }
 
@@ -95,6 +98,8 @@ namespace PartyGame
             config = Instantiate(defaultConfig);
             if (board == null) board = FindAnyObjectByType<Board>();
             if (FindAnyObjectByType<PhoneServer>() == null) gameObject.AddComponent<PhoneServer>();
+            if (FindAnyObjectByType<RouletteView>() == null) gameObject.AddComponent<RouletteView>();
+            if (FindAnyObjectByType<FamiliadaView>() == null) gameObject.AddComponent<FamiliadaView>();
             if (FindAnyObjectByType<MenuView>() == null) gameObject.AddComponent<MenuView>();
             if (cameraRig == null && Camera.main != null)
             {
@@ -202,6 +207,12 @@ namespace PartyGame
             if (Notice != null && Time.time > noticeUntil) { Notice = null; Notify(); }
             if (Phase == TurnPhase.Timing && Time.time >= timerEnd) StopTimer();
             if (KwStage == KtoWiecejStage.Timing && Time.time >= kwTimerEnd) StopKtoWiecejTimer();
+            if (Roulette != null && Roulette.Stage == RouletteStage.Spinning && Time.time >= Roulette.SpinStart + config.rouletteSpinSeconds)
+            {
+                Roulette.Settle(teams);
+                Debug.Log($"[TurnManager] Ruletka: {Roulette.Result} ({RouletteTable.ColorName(Roulette.Result)})");
+                Notify();
+            }
         }
 
         // Commands (keyboard and phones)
@@ -366,6 +377,90 @@ namespace PartyGame
 
         static readonly CategoryDef CasinoCategory = new() { id = "casino", name = "Kasyno", color = "#D4A017", kind = "casino" };
 
+        readonly List<CategoryDef> casinoGames = new();
+        /// <summary>Games the active team can pick after entering a casino.</summary>
+        public IReadOnlyList<CategoryDef> CasinoGames => casinoGames;
+
+        public bool ChooseCasinoGame(int option, int team = HostTeam)
+        {
+            if (Phase != TurnPhase.CasinoGame || !IsAllowed(team)) return false;
+            if (option < 0 || option >= casinoGames.Count) return false;
+            LandedCategory = casinoGames[option];
+            if (LandedCategory.id == config.rouletteCategoryId)
+            {
+                Roulette = new RouletteGame(new[] { ActiveTeam }, config.rouletteSpins);
+                Phase = TurnPhase.Roulette;
+            }
+            else Phase = TurnPhase.PointsEntry; // played at the table
+            Debug.Log($"[TurnManager] Kasyno: {config.teams[ActiveTeam].name} gra w {LandedCategory.name}");
+            Notify();
+            return true;
+        }
+
+        // Roulette: everyone in the common round, only the active team in a casino
+
+        /// <summary>The running roulette game, or null.</summary>
+        public RouletteGame Roulette { get; private set; }
+
+        public bool RouletteBet(string id, int amount, int team)
+        {
+            if (Roulette == null || team < 0 || team >= teams.Count || !Roulette.Place(team, id, amount, teams[team].chips)) return false;
+            Notify();
+            return true;
+        }
+
+        public bool RouletteUndo(int team)
+        {
+            if (Roulette == null || !Roulette.Undo(team)) return false;
+            Notify();
+            return true;
+        }
+
+        public bool RouletteClear(int team)
+        {
+            if (Roulette == null || !Roulette.Clear(team)) return false;
+            Notify();
+            return true;
+        }
+
+        /// <summary>A team confirms its bets; the ball starts when every team that has chips is ready.</summary>
+        public bool RouletteReady(bool ready, int team)
+        {
+            if (Roulette == null || !Roulette.SetReady(team, ready)) return false;
+            bool all = true;
+            foreach (int t in Roulette.Players) if (teams[t].chips > 0 && !Roulette.IsReady(t)) all = false;
+            if (ready && all) StartRouletteSpin();
+            Notify();
+            return true;
+        }
+
+        /// <summary>Host: spins without waiting for the remaining teams, or moves on after the result.</summary>
+        public bool AdvanceRoulette(int team = HostTeam)
+        {
+            if (Roulette == null || team != HostTeam || Roulette.Stage == RouletteStage.Spinning) return false;
+            if (Roulette.Stage == RouletteStage.Betting) StartRouletteSpin();
+            else if (!Roulette.LastSpin)
+            {
+                Roulette.NextSpin();
+                foreach (var t in teams) t.lastGain = 0;
+            }
+            else
+            {
+                Roulette = null;
+                if (Phase == TurnPhase.CommonRound) return FinishCommonRound();
+                Phase = TurnPhase.Settled;
+                return EndTurn();
+            }
+            Notify();
+            return true;
+        }
+
+        void StartRouletteSpin()
+        {
+            foreach (var t in teams) t.lastGain = 0;
+            Roulette.StartSpin(teams, UnityEngine.Random.Range(0, RouletteTable.Numbers), Time.time);
+        }
+
         public bool BuyCrown(bool buy, int team = HostTeam)
         {
             if (Phase != TurnPhase.CrownOffer || !IsAllowed(team)) return false;
@@ -477,8 +572,74 @@ namespace PartyGame
             return true;
         }
 
+        // Drawn words (Znane osoby): the team picks the source, then taps "ready" to see the words and start the timer
+
+        public WordSource Words { get; private set; }
+        /// <summary>Words of this turn, empty until the team is ready.</summary>
+        public IReadOnlyList<string> DrawnWords => drawnWords;
+        /// <summary>Id of the phone that shows the words, so teammates' phones do not give them away.</summary>
+        public string WordsDevice { get; private set; } = "";
+        readonly List<string> drawnWords = new();
+        readonly HashSet<string> usedWords = new();
+
+        void ResetWords(bool offerChoice)
+        {
+            drawnWords.Clear();
+            WordsDevice = "";
+            Words = offerChoice ? WordSource.Choosing : WordSource.None;
+        }
+
+        /// <summary>Can be changed until the words are drawn, e.g. when the phone stops working.</summary>
+        public bool ChooseWordSource(bool drawn, int team = HostTeam)
+        {
+            if (Phase != TurnPhase.Landed || Words == WordSource.None || !IsAllowed(team)) return false;
+            Words = drawn ? WordSource.Drawn : WordSource.Card;
+            if (Words == WordSource.Card && ActiveRule.timeSeconds <= 0) Phase = TurnPhase.Scoring;
+            Notify();
+            return true;
+        }
+
+        /// <summary>From the phone of the player who explains: draws the words, shows them there and starts the timer.</summary>
+        public bool WordsReady(string device, int team)
+        {
+            if (Words != WordSource.Drawn || team != ActiveTeam || string.IsNullOrEmpty(device)) return false;
+            if (drawnWords.Count > 0)
+            {
+                WordsDevice = device; // same words, moved to another phone
+                Notify();
+                return true;
+            }
+            if (Phase != TurnPhase.Landed) return false;
+            DrawWords(ActiveRule.maxAnswers);
+            WordsDevice = device;
+            if (ActiveRule.timeSeconds > 0)
+            {
+                timerEnd = Time.time + ActiveRule.timeSeconds;
+                Phase = TurnPhase.Timing;
+            }
+            else Phase = TurnPhase.Scoring;
+            Notify();
+            return true;
+        }
+
+        // No repeats until the whole list has been used
+        void DrawWords(int count)
+        {
+            var all = new List<string>();
+            foreach (var w in config.drawnWords)
+                if (!string.IsNullOrWhiteSpace(w) && !all.Contains(w.Trim())) all.Add(w.Trim());
+            count = Mathf.Min(count, all.Count);
+            Shuffle(all);
+            foreach (var w in all) if (drawnWords.Count < count && usedWords.Add(w)) drawnWords.Add(w);
+            if (drawnWords.Count == count) return;
+            usedWords.Clear();
+            foreach (var w in drawnWords) usedWords.Add(w);
+            foreach (var w in all) if (drawnWords.Count < count && usedWords.Add(w)) drawnWords.Add(w);
+        }
+
         public bool StartTimer(int team = HostTeam)
         {
+            if (Words is WordSource.Choosing or WordSource.Drawn) return false;
             if (Phase != TurnPhase.Landed || ActiveRule == null || ActiveRule.timeSeconds <= 0 || NeedsTopic || team != HostTeam) return false;
             timerEnd = Time.time + ActiveRule.timeSeconds;
             Phase = TurnPhase.Timing;
@@ -527,6 +688,7 @@ namespace PartyGame
             LandedViaMystery = false;
             ChosenTopic = null;
             topics = null;
+            ResetWords(false);
             teams[ActiveTeam].lastGain = 0;
             if (turnPos + 1 >= turnOrder.Count)
             {
@@ -550,6 +712,8 @@ namespace PartyGame
             Phase = TurnPhase.CommonRound;
             if (IsKtoWiecej) StartKtoWiecej();
             if (IsFloor) StartFloor();
+            if (CommonCategory.id == config.familiadaCategoryId) StartFamiliada();
+            if (CommonCategory.id == config.rouletteCategoryId) Roulette = new RouletteGame(turnOrder, config.rouletteSpins);
             AwardTeam = -1;
             AwardDone = false;
             ItemIndex = 0;
@@ -563,10 +727,12 @@ namespace PartyGame
         public bool FinishCommonRound(int team = HostTeam)
         {
             if (Phase != TurnPhase.CommonRound || team != HostTeam) return false;
+            if (Roulette != null) return false;
             if (IsKtoWiecej && KwStage != KtoWiecejStage.Done) return false;
             if (CommonAward != null && !AwardDone) return false;
             if (CommonItems != null && !ItemsDone) return false;
             foreach (var t in teams) t.lastGain = 0;
+            Familiada = null;
             FloorTopic = null;
             floorOptions.Clear();
             CommonCategory = null;
@@ -660,6 +826,39 @@ namespace PartyGame
             if (team != HostTeam && team != CommonChooser) return false;
             FloorTopic = lastFloorTopic = floorOptions[option];
             Debug.Log($"[TurnManager] The Floor: {config.teams[CommonChooser].name} wybiera kategorię {FloorTopic}");
+            Notify();
+            return true;
+        }
+
+        // Familiada: the game checks typed answers; at the end the host gives the fixed prize to one team
+
+        /// <summary>The running Familiada question, or null (also when there are no questions in GameConfig).</summary>
+        public FamiliadaGame Familiada { get; private set; }
+        readonly HashSet<string> usedFamiliada = new();
+
+        void StartFamiliada()
+        {
+            var pool = new List<FamiliadaQuestion>();
+            foreach (var q in config.familiadaQuestions)
+                if (!string.IsNullOrWhiteSpace(q.question) && q.answers != null && q.answers.Length > 0) pool.Add(q);
+            Familiada = null;
+            if (pool.Count == 0) return;
+            if (pool.TrueForAll(q => usedFamiliada.Contains(q.question))) usedFamiliada.Clear();
+            pool.RemoveAll(q => usedFamiliada.Contains(q.question));
+            var picked = pool[UnityEngine.Random.Range(0, pool.Count)];
+            usedFamiliada.Add(picked.question);
+            Familiada = new FamiliadaGame(picked, turnOrder, config.familiadaErrors, config.familiadaNextTeamErrors);
+        }
+
+        public bool AwardFamiliada(int teamIndex)
+        {
+            if (Familiada == null || Familiada.Stage != FamiliadaStage.Done || AwardDone || teamIndex >= teams.Count) return false;
+            if (teamIndex < 0) return SkipAward();
+            AwardTeam = teamIndex;
+            AddChips(teamIndex, config.familiadaPoints);
+            teams[teamIndex].lastGain = config.familiadaPoints;
+            AwardDone = true;
+            Debug.Log($"[TurnManager] Familiada: {config.teams[teamIndex].name} +{config.familiadaPoints}");
             Notify();
             return true;
         }
@@ -765,6 +964,7 @@ namespace PartyGame
         {
             InCasino = false;
             InShop = false;
+            LandedViaItem = false;
             Phase = TurnPhase.Rolling;
             DiceValue = UnityEngine.Random.Range(config.diceMin, config.diceMax + 1);
             Notify();
@@ -860,7 +1060,13 @@ namespace PartyGame
                 ActiveRule = null;
                 ChosenTopic = null;
                 topics = null;
-                Phase = TurnPhase.PointsEntry;
+                casinoGames.Clear();
+                foreach (var id in config.casinoGameIds)
+                {
+                    var g = board.Data.GetCategory(id);
+                    if (g != null) casinoGames.Add(g);
+                }
+                Phase = casinoGames.Count > 0 ? TurnPhase.CasinoGame : TurnPhase.PointsEntry;
                 Debug.Log($"[TurnManager] Runda {Round}: {config.teams[ActiveTeam].name} wchodzi do kasyna na polu {pawn.TileId}");
                 Landed?.Invoke(ActiveTeam, pawn.TileId, LandedCategory);
                 Notify();
@@ -884,7 +1090,8 @@ namespace PartyGame
             ActiveRule = config.GetRule(LandedCategory?.id);
             ChosenTopic = null;
             topics = ActiveRule?.topics;
-            Phase = ActiveRule != null && !NeedsTopic && ActiveRule.timeSeconds <= 0 ? TurnPhase.Scoring : TurnPhase.Landed;
+            ResetWords(ActiveRule != null && LandedCategory.id == config.drawnWordsCategoryId && config.drawnWords.Length > 0);
+            Phase = ActiveRule != null && !NeedsTopic && Words == WordSource.None && ActiveRule.timeSeconds <= 0 ? TurnPhase.Scoring : TurnPhase.Landed;
             if (LandedCategory != null && LandedCategory.id == config.hitsterCategoryId)
             {
                 StartHitster();
@@ -1005,6 +1212,7 @@ namespace PartyGame
             }
             if (config.avoidRepeatCommonCategory && pool.Count > config.commonChoiceCount)
                 pool.RemoveAll(c => c.id == lastCommonId);
+            if (teams.TrueForAll(t => t.chips <= 0)) pool.RemoveAll(c => c.id == config.rouletteCategoryId); // nothing to bet
             Shuffle(pool);
             bool exclusiveTaken = false;
             foreach (var c in pool)

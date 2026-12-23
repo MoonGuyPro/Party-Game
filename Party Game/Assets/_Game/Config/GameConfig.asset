@@ -12,7 +12,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2570334cea120ea449720a50a31f6211, type: 3}
   m_Name: GameConfig
   m_EditorClassIdentifier: Assembly-CSharp::PartyGame.GameConfig
-  teamCount: 4
   teams:
   - name: Czerwoni
     color: {r: 0.9, g: 0.2, b: 0.2, a: 1}
@@ -65,14 +64,148 @@ MonoBehaviour:
     timeSeconds: 0
     cardSource: 
     topics: []
+  drawnWordsCategoryId: znaneOsoby
+  drawnWords:
+  - Lewy
+  - "Szcz\u0119sny"
+  - Rafonix
+  - Owsiak
+  - "\u0141atwogang"
+  - Stuu
+  - Fagata
+  - Oliwka Brazil
+  - Bambi
+  - Leosia
+  - Bedoes
+  - White 2115
+  - Chivas
+  - JJJoker
+  - Blowek
+  - Rezi
+  - Tiger Bonzo
+  - "Adam Ma\u0142ysz"
+  - "Mak\xF3wka Music"
+  - Sentino
+  - Naruciak
+  - Jeleniewska
+  - "Ward\u0119ga"
+  - Leksiu
+  - Friz
+  - Wersow
+  - Maja Friza
+  - Natsu
+  - Kruszwil
+  - Kamerzysta
+  - Seksmasterka
+  - Konfitura
+  - Samochodoza
+  - Abstrachuje
+  - Isamu
+  - Izak
+  - Gimper
+  - Wojanek
+  - Mandzio
+  - DeejayPalaside
+  - Karolek
+  - "Jasiu D\u0105browski"
+  - "Tr\u0105ba"
+  - Mini Majk
+  - Boxdel
+  - Fitlovers
+  - Wujas
+  - Doda
+  - Maryla Rodowicz
+  - "S\u0142awomir"
+  - Zenek Martyniuk
+  - Pasut
+  - Budda
+  - Bagi
+  - Wieniawa
+  - Kizo
+  - Owca
+  - Robur
+  - "P\u0105czek"
+  - Saker
+  - Lexy
+  - "Ksi\u0105\u017Culo"
   mysteryCategoryIds:
   - wyzwanie
+  challengeCategoryId: wyzwanie
+  challengePoints: 20
+  challenges:
+  - "Wygraj w si\u0142owaniu na r\u0119k\u0119 z wybran\u0105 dru\u017Cyn\u0105"
+  - "Zr\xF3b 20 pompek"
+  - "Za\u015Bpiewaj refren wybranej piosenki z pami\u0119ci"
+  pointsEntryCategoryIds:
+  - gambling
+  - poker
   hitsterCategoryId: hitster
   hitsterStartYears: 5
   hitsterYearMin: 1950
   hitsterYearMax: 2025
   hitsterSongs: 5
   hitsterPointsPerSong: 4
+  phonesEnabled: 1
+  phonePort: 8080
+  phoneHostOverride: 
+  shopkeeperName: Pan Wiesiu
+  shopSignText: Sklep Pana Wiesia
+  shopkeeperLineSeconds: 4
+  shopLinesPassing:
+  - "Kto zachodzi od ty\u0142u jak peda\u0142, ten peda\u0142."
+  - "Kto piwo bezalkoholowe wypije, ten si\u0119 zmieni w bab\u0119 i mu fiutek obgnije."
+  - Piwo na suma? Piwo to jest dobre dla dzieci.
+  shopLinesEnter:
+  - "Mhmhmhmhmhmmm, byle jak odkurzaczem, jak u obcego, bo i tak si\u0119 zara nabrudzi."
+  - "U siebie r\xF3b jak u siebie, a u obcego na odpierdol. Ja nawet u siebie zrobi\u0142em
+    na odpierdol."
+  shopLinesBuy:
+  - "Nawet pan Jezus wod\u0119 w alkohol zmienia\u0142."
+  - "Po to pan Jezus da\u0142 nam oczy, \u017Ceby robi\u0107 na oko, nie?"
+  - "W chuj jest doskona\u0142y, kto wprowadza w b\u0142\u0105d pa\u0142y."
+  shopLinesExit:
+  - "Kto naparza\u0107 si\u0119 cyka, ten po jednym piwie si\u0119 zgrzy-ka."
+  - "Kto nie czeka na ziomka z otwieraniem flaszek, ten b\u0119dzie grubszy ni\u017C
+    Walaszek."
+  - "Kt\xF3rym ci\u0105gle baba dup\u0119 truje, tych po miesi\u0105cu strzelaj\u0105
+    chuje."
+  shopItems:
+  - id: gowno
+    name: "G\xF3wno"
+    description: "Przeciwnik przez 3 tury rusza si\u0119 o 1 pole mniej, ni\u017C
+      wyrzuci."
+    price: 10
+    effect: 0
+    turns: 3
+    amount: 1
+    targetsOpponent: 1
+  - id: dzik
+    name: Dzik
+    description: "Przez 3 tury ruszacie si\u0119 o 1 pole wi\u0119cej, ni\u017C wyrzucicie."
+    price: 20
+    effect: 1
+    turns: 3
+    amount: 1
+    targetsOpponent: 0
+  - id: brzezin
+    name: Brzezin
+    description: "Przeciwnik w swojej najbli\u017Cszej turze na pewno trafi na pokazywanie
+      (Kalambury)."
+    price: 30
+    effect: 2
+    turns: 1
+    amount: 1
+    targetsOpponent: 1
+  - id: kac
+    name: Kac Morderca
+    description: "Przeciwnik przez 2 tury mo\u017Ce ruszy\u0107 si\u0119 tylko o
+      1 pole."
+    price: 100
+    effect: 3
+    turns: 2
+    amount: 1
+    targetsOpponent: 1
+  forcedCategoryId: kalambury
   crownPrice: 100
   buyCrownWhenPassing: 1
   crownMinRespawnDistance: 8
@@ -85,6 +218,883 @@ MonoBehaviour:
   - aktorzy
   - rezyserzy
   - theFloor
+  - ruletka
+  commonExclusiveIds:
+  - gambling
+  - poker
   commonChoiceCount: 2
   avoidRepeatCommonCategory: 1
+  ktoWiecejCategoryId: ktoWiecej
+  ktoWiecejSeconds: 30
+  ktoWiecejPoints: 30
+  ktoWiecejTopics:
+  - Marki aut
+  - Polskie firmy
+  - "Marki kosmetyk\xF3w"
+  - Brainroty
+  - "Stolice afryka\u0144skie"
+  - Stolice azjatyckie
+  - "Wytw\xF3rnie raper\xF3w"
+  - Piosenki Sentino
+  - Piosenki White 2115
+  - Piosenki Locomode
+  - Piosenki Fagata
+  - "Pi\u0142karze"
+  - Influencerzy po ksywce
+  - Osoby z wk
+  - Raperki
+  - Stare polskie piosenki (hity rock i pop)
+  - Piosenki disco polo
+  - "\u015Amieszne filmiki"
+  - Cringowe teksty
+  - Gwiazdy disco polo
+  - "Stare polskie zespo\u0142y (rock i pop)"
+  - Marki coli
+  - Smaki coli (Lime, Vanilla, Cherry)
+  - Politycy
+  - Filmy Tarantino
+  - Filmy z DiCaprio
+  - Czarni aktorzy
+  - "Re\u017Cyserzy"
+  - "Szczyty g\xF3rskie w Polsce"
+  - Smaki Dzika
+  - Smaki Lays
+  commonAwardRules:
+  - categoryId: familiada
+    pointsPerAnswer: 10
+    maxAnswers: 5
+  - categoryId: aktorzy
+    pointsPerAnswer: 40
+    maxAnswers: 1
+  - categoryId: rezyserzy
+    pointsPerAnswer: 40
+    maxAnswers: 1
+  - categoryId: theFloor
+    pointsPerAnswer: 40
+    maxAnswers: 1
+  familiadaCategoryId: familiada
+  familiadaPoints: 50
+  familiadaErrors: 3
+  familiadaNextTeamErrors: 3
+  familiadaQuestions:
+  - question: "Co zawodnik najcz\u0119\u015Bciej robi po wygranej walce?"
+    answers:
+    - text: Wali konia
+      also:
+      - walenie konia
+      - trzepie konia
+      - bije konia
+      - "masturbuje si\u0119"
+      - masturbacja
+      - "onanizuje si\u0119"
+      - robi sobie dobrze
+      - "zaspokaja si\u0119"
+      - konia wali
+    - text: "Drze jap\u0119 do kamery"
+      also:
+      - "drze jap\u0119"
+      - drze ryja
+      - "drze si\u0119 do kamery"
+      - krzyczy do kamery
+      - krzyczy
+      - wrzeszczy
+      - "wydziera si\u0119"
+      - ryczy do kamery
+      - pajacuje do kamery
+      - gada do kamery
+    - text: "Dzi\u0119kuje rodzinie, trenerowi, wujkowi i s\u0105siadowi za spe\u0142nienie
+        marze\u0144"
+      also:
+      - "dzi\u0119kuje"
+      - "podzi\u0119kowania"
+      - "dzi\u0119kuje rodzinie"
+      - "dzi\u0119kuje trenerowi"
+      - "dzi\u0119kuje wszystkim"
+      - "dzi\u0119kuje rodzicom"
+      - "dzi\u0119kuje sponsorom"
+      - "dzi\u0119kuje kibicom"
+      - "podzi\u0119kowania dla rodziny"
+      - "dedykuje wygran\u0105 rodzinie"
+    - text: Sra do wiadra
+      also:
+      - sra
+      - sranie
+      - "idzie si\u0119 wysra\u0107"
+      - "robi kup\u0119"
+      - wiadro
+      - idzie do kibla
+      - "idzie si\u0119 za\u0142atwi\u0107"
+      - "za\u0142atwia si\u0119"
+      - "robi kup\u0119 do wiadra"
+    - text: "Cieszy si\u0119 z wygranej"
+      also:
+      - "cieszy si\u0119"
+      - "raduje si\u0119"
+      - "\u015Bwi\u0119tuje"
+      - "skacze z rado\u015Bci"
+      - "jest szcz\u0119\u015Bliwy"
+      - skacze
+      - "podnosi r\u0119ce"
+      - robi salto
+      - "wyg\u0142upia si\u0119"
+  - question: "Najlepszy spos\xF3b na rozwi\u0105zanie konfliktu"
+    answers:
+    - text: "Da\u0107 sobie po ryju"
+      also:
+      - "da\u0107 po ryju"
+      - "pobi\u0107 si\u0119"
+      - "b\xF3jka"
+      - "bi\u0107 si\u0119"
+      - walka
+      - "napierdala\u0107 si\u0119"
+      - "da\u0107 sobie po mordzie"
+      - "sol\xF3wka"
+      - wpierdol
+      - "da\u0107 sobie w mord\u0119"
+      - "nakurwia\u0107 si\u0119"
+      - "naparza\u0107 si\u0119"
+      - ustawka
+      - "obi\u0107 sobie ryje"
+      - pojedynek
+      - przemoc
+      - "da\u0107 w pizd\u0119"
+      - "waln\u0105\u0107 si\u0119"
+    - text: "Najeba\u0107 si\u0119 razem"
+      also:
+      - "najeba\u0107 si\u0119"
+      - "napi\u0107 si\u0119"
+      - "napi\u0107 si\u0119 razem"
+      - "upi\u0107 si\u0119"
+      - "wypi\u0107 razem"
+      - "w\xF3dka"
+      - piwo
+      - alkohol
+      - chlanie
+      - "i\u015B\u0107 na piwo"
+      - "i\u015B\u0107 na w\xF3dk\u0119"
+      - "p\xF3j\u015B\u0107 si\u0119 napi\u0107"
+      - "wypi\u0107 flaszk\u0119"
+      - flaszka
+      - impreza
+    - text: "Ojeba\u0107 sobie ga\u0142\u0119 nawzajem"
+      also:
+      - "ojeba\u0107 ga\u0142\u0119"
+      - "zrobi\u0107 ga\u0142\u0119"
+      - "zrobi\u0107 sobie loda"
+      - "obci\u0105gn\u0105\u0107 sobie"
+      - lodzik
+      - "ga\u0142a"
+      - seks oralny
+      - "zrobi\u0107 sobie lask\u0119"
+      - "possa\u0107 sobie"
+      - "wyrucha\u0107 si\u0119"
+      - seks
+    - text: "P\xF3j\u015B\u0107 na trening"
+      also:
+      - trening
+      - "i\u015B\u0107 na si\u0142owni\u0119"
+      - "si\u0142ownia"
+      - "potrenowa\u0107"
+      - "i\u015B\u0107 na si\u0142k\u0119"
+      - "\u0107wiczy\u0107 razem"
+      - "i\u015B\u0107 po\u0107wiczy\u0107"
+      - sparing
+      - boks
+    - text: "Pogodzi\u0107 si\u0119"
+      also:
+      - zgoda
+      - "przeprosi\u0107 si\u0119"
+      - przeprosiny
+      - "poda\u0107 sobie r\u0119k\u0119"
+      - "porozumie\u0107 si\u0119"
+      - "dogada\u0107 si\u0119"
+      - "poda\u0107 r\u0119k\u0119"
+      - "przytuli\u0107 si\u0119"
+      - rozejm
+  - question: "Co mo\u017Cesz w\u0142o\u017Cy\u0107 do ucha i mie\u0107 z tego korzy\u015B\u0107?"
+    answers:
+    - text: "S\u0142uchawki"
+      also:
+      - "s\u0142uchawka"
+      - airpodsy
+      - "pche\u0142ki"
+      - "s\u0142uchawki bezprzewodowe"
+      - "s\u0142uchaweczki"
+    - text: Patyczek do czyszczenia
+      also:
+      - patyczek
+      - patyczki higieniczne
+      - patyczek do uszu
+      - wacik
+      - patyk do uszu
+      - "pa\u0142eczka do uszu"
+      - waciki
+    - text: Zatyczki
+      also:
+      - stopery
+      - korki do uszu
+      - zatyczki do uszu
+      - korki
+      - "co\u015B do spania"
+      - "zatyczki przeciw ha\u0142asowi"
+    - text: "Aparat s\u0142uchowy"
+      also:
+      - aparat
+      - "aparat dla g\u0142uchych"
+      - "urz\u0105dzenie dla g\u0142uchych"
+      - "aparat dla nies\u0142ysz\u0105cych"
+      - "implant s\u0142uchowy"
+    - text: Palec
+      also:
+      - palca
+      - paluch
+      - "ma\u0142y palec"
+      - "palec wskazuj\u0105cy"
+  - question: "Co mo\u017Cna pobra\u0107?"
+    answers:
+    - text: Krew
+      also:
+      - krwi
+      - "pr\xF3bka krwi"
+      - "pr\xF3bk\u0119"
+      - wymaz
+      - mocz do badania
+      - osocze
+    - text: "Op\u0142at\u0119"
+      also:
+      - "op\u0142ata"
+      - "pieni\u0105dze"
+      - kasa
+      - hajs
+      - podatek
+      - haracz
+      - "nale\u017Cno\u015B\u0107"
+      - kaucja
+      - "sk\u0142adka"
+      - "wyp\u0142ata"
+      - "zap\u0142ata"
+    - text: "Program/aplikacj\u0119"
+      also:
+      - program
+      - aplikacja
+      - apka
+      - gra
+      - plik
+      - "gr\u0119"
+      - pliki
+      - "aplikacj\u0119 na telefon"
+      - sterowniki
+      - torrent
+    - text: Bilet
+      also:
+      - bilety
+      - bilet na autobus
+      - numerek
+    - text: "Muzyk\u0119"
+      also:
+      - muzyka
+      - piosenka
+      - mp3
+      - "utw\xF3r"
+      - "mp tr\xF3jk\u0119"
+      - album
+      - film
+  - question: "Cecha prawdziwego m\u0119\u017Cczyzny"
+    answers:
+    - text: "Ma\u0142y kutas"
+      also:
+      - "ma\u0142y chuj"
+      - "ma\u0142y penis"
+      - "ma\u0142y fiut"
+      - "kr\xF3tki kutas"
+      - "ma\u0142a pa\u0142a"
+      - "niedu\u017Cy kutas"
+      - mikropenis
+      - "ma\u0142y siurek"
+    - text: "Du\u017Cy kutas"
+      also:
+      - "du\u017Cy chuj"
+      - "du\u017Cy penis"
+      - "du\u017Cy fiut"
+      - wielki kutas
+      - wielki chuj
+      - "d\u0142ugi kutas"
+      - "du\u017Ca pa\u0142a"
+      - konkretny kutas
+      - "dwadzie\u015Bcia centymetr\xF3w"
+      - "du\u017Cy sprz\u0119t"
+      - "du\u017Cy siurek"
+    - text: "Paradoksalnie to\u2026"
+      also:
+      - paradoksalnie
+      - paradoks
+    - text: Inteligencja
+      also:
+      - inteligentny
+      - "m\u0105dro\u015B\u0107"
+      - "m\u0105dry"
+      - spryt
+      - iq
+      - "ma m\xF3zg"
+    - text: "+40 cm w \u0142apie"
+      also:
+      - "40 w \u0142apie"
+      - 40 cm w bicku
+      - "du\u017Ca \u0142apa"
+      - "du\u017Cy biceps"
+      - "wielka \u0142apa"
+      - biceps
+      - bicek
+      - "czterdzie\u015Bci w \u0142apie"
+      - "czterdziestka w \u0142apie"
+      - "du\u017Ce bicepsy"
+      - "du\u017Ce mi\u0119\u015Bnie"
+      - "mi\u0119\u015Bnie"
+      - "umi\u0119\u015Bniony"
+      - "si\u0142a"
+    - text: "100 na klat\u0119"
+      also:
+      - "sto na klat\u0119"
+      - "setka na klat\u0119"
+      - "100 kg na klat\u0119"
+      - klata
+      - "sto kilo na klat\u0119"
+      - "st\xF3wa na klat\u0119"
+      - "wyciska setk\u0119"
+      - wyciskanie
+      - "du\u017Ca klata"
+    - text: "Odpowiedzialno\u015B\u0107"
+      also:
+      - odpowiedzialny
+      - "dojrza\u0142o\u015B\u0107"
+      - "mo\u017Cna na nim polega\u0107"
+      - "zaradno\u015B\u0107"
+    - text: Zakola
+      also:
+      - "\u0142ysina"
+      - "\u0142ysy"
+      - zakole
+      - "brak w\u0142os\xF3w"
+      - "\u0142ysienie"
+    - text: "Chlanie piwska przy ka\u017Cdej mo\u017Cliwej okazji"
+      also:
+      - chlanie piwska
+      - chlanie
+      - picie piwa
+      - piwo
+      - pije piwo
+      - alkoholizm
+      - "chlanie przy ka\u017Cdej okazji"
+      - piwko
+      - pije alkohol
+      - lubi piwo
+      - "picie przy ka\u017Cdej okazji"
+      - chleje
+      - "mi\u0119sie\u0144 piwny"
+  - question: "Gdyby\u015B m\xF3g\u0142 otrzyma\u0107 za darmo czapk\u0119, to w
+      jakim kolorze chcia\u0142by\u015B, \u017Ceby by\u0142a?"
+    answers:
+    - text: "Za darmo to by\u015B w ryj nie dosta\u0142"
+      also:
+      - za darmo to w ryj
+      - "w ryj by\u015B nie dosta\u0142"
+      - "za darmo to mo\u017Cna w ryj dosta\u0107"
+      - nic nie ma za darmo
+      - chuja nie za darmo
+      - "za darmo to w mord\u0119"
+      - "za darmo umar\u0142o"
+      - nie ma nic za darmo
+    - text: Spermy
+      also:
+      - sperma
+      - kolor spermy
+      - "bia\u0142a"
+      - "bia\u0142y"
+      - kremowa
+      - mleczna
+      - "\u015Bnie\u017Cnobia\u0142a"
+    - text: Czarna
+      also:
+      - czarny
+      - "czer\u0144"
+      - w kolorze czarnym
+      - czarniutka
+      - ciemna
+    - text: "G\xF3wna"
+      also:
+      - "g\xF3wno"
+      - "kolor g\xF3wna"
+      - "br\u0105zowa"
+      - "br\u0105zowy"
+      - "g\xF3wniana"
+      - sraczkowaty
+      - kupy
+      - kasztanowa
+      - srakowata
+  - question: "Twardy jak\u2026?"
+    answers:
+    - text: "Saker przed kontuzj\u0105"
+      also:
+      - saker
+      - "saker przed z\u0142amaniem"
+      - "saker zanim si\u0119 po\u0142ama\u0142"
+    - text: Chuj
+      also:
+      - kutas
+      - penis
+      - "pa\u0142a"
+      - fiut
+      - wacek
+      - "pa\u0142a po viagrze"
+      - "m\xF3j chuj"
+    - text: Skurwysyn
+      also:
+      - skurwiel
+      - skurwol
+      - sukinsyn
+      - skurczybyk
+    - text: "Tw\xF3j stary"
+      also:
+      - stary
+      - "tw\xF3j ojciec"
+      - ojciec
+      - tata
+      - "ojciec tw\xF3j"
+    - text: "G\xF3wno"
+      also:
+      - kupa
+      - klocek
+      - stolec
+      - "g\xF3wno po zatwardzeniu"
+      - zatwardzenie
+  - question: "Sport, w kt\xF3rym Polacy radz\u0105 sobie \u015Bwietnie"
+    answers:
+    - text: Chlanie
+      also:
+      - picie
+      - "picie w\xF3dki"
+      - alkohol
+      - picie alkoholu
+      - "chlanie w\xF3dy"
+      - "picie na um\xF3r"
+      - picie na czas
+      - picie piwa
+      - "najebanie si\u0119"
+      - "walenie w\xF3dy"
+    - text: "Siatk\xF3wka"
+      also:
+      - siatka
+      - siata
+      - volleyball
+      - "gra w siatk\xF3wk\u0119"
+    - text: Narzekanie na innych
+      also:
+      - narzekanie
+      - marudzenie
+      - obgadywanie
+      - obgadywanie innych
+      - plotkowanie
+      - krytykowanie innych
+      - "wkurwianie si\u0119 na innych"
+      - hejtowanie
+    - text: "Zawody d\u0142ugo\u015Bci kija w dupie"
+      also:
+      - kij w dupie
+      - "d\u0142ugo\u015B\u0107 kija w dupie"
+      - "kto ma d\u0142u\u017Cszy kij w dupie"
+      - kije w dupie
+      - sztywniactwo
+    - text: Bieg po Lidlu
+      also:
+      - bieganie po lidlu
+      - lidl
+      - bieg po promocje
+      - biedronka
+      - "wy\u015Bcig po lidlu"
+      - "wy\u015Bcigi w lidlu"
+      - promocja w lidlu
+      - walka o promocje
+      - zakupy w lidlu
+  - question: Typowy tekst wujka na weselu
+    answers:
+    - text: "Ze mn\u0105 si\u0119 nie napijesz?"
+      also:
+      - "nie napijesz si\u0119"
+      - "napij si\u0119"
+      - "z wujkiem si\u0119 nie napijesz"
+      - "ze mn\u0105 nie wypijesz"
+      - "co ze mn\u0105 nie wypijesz"
+      - "z wujem si\u0119 nie napijesz"
+      - pij pij
+      - polej
+      - wypijmy
+    - text: "Ale bym j\u0105\u2026"
+      also:
+      - "ale bym j\u0105 rucha\u0142"
+      - "ale bym j\u0105 wyrucha\u0142"
+      - "rucha\u0142bym"
+      - "wyrucha\u0142bym"
+      - "bym j\u0105"
+      - ale dupa
+      - "ale bym j\u0105 bra\u0142"
+      - "ale bym j\u0105 przelecia\u0142"
+      - "ale bym j\u0105 zapi\u0105\u0142"
+      - "niez\u0142a dupa"
+    - text: "Kiedy\u015B to by\u0142o"
+      also:
+      - "za moich czas\xF3w"
+      - "kiedy\u015B by\u0142o lepiej"
+      - "dawniej to by\u0142o"
+      - "dawniej by\u0142o lepiej"
+      - "za komuny by\u0142o lepiej"
+      - "kiedy\u015B to by\u0142y czasy"
+      - za komuny
+    - text: "Z wujem nie zata\u0144czysz?"
+      also:
+      - "z wujkiem nie zata\u0144czysz"
+      - "zata\u0144cz z wujkiem"
+      - "zata\u0144czysz"
+      - "chod\u017A zata\u0144czy\u0107"
+      - "chod\u017A na parkiet"
+      - "zata\u0144czymy"
+      - "zata\u0144cz ze mn\u0105"
+      - "chod\u017A ta\u0144czy\u0107"
+    - text: "Chlu\u015Bniem, bo u\u015Bniem"
+      also:
+      - "chlu\u015Bniem"
+      - no to chlup
+      - no to po jednym
+      - "chlup w ten g\u0142upi dzi\xF3b"
+      - no to siup
+      - "na drug\u0105 n\xF3\u017Ck\u0119"
+      - no to po maluchu
+      - "zdr\xF3wko"
+      - na zdrowie
+  - question: "Co m\xF3wimy, gdy przegramy?"
+    answers:
+    - text: Kurwa
+      also:
+      - "kurwa ma\u0107"
+      - o kurwa
+      - kurwa jebana
+      - no kurwa
+      - kurde
+    - text: "Gratuluj\u0119, ale chuj ci w dup\u0119"
+      also:
+      - "chuj ci w dup\u0119"
+      - "gratuluj\u0119"
+      - gratulacje
+      - "brawo ale chuj ci w dup\u0119"
+      - "pierdol si\u0119 ale gratulacje"
+      - gg
+      - gratki
+      - dobra gra
+    - text: "Ja pierdol\u0119"
+      also:
+      - "pierdol\u0119"
+      - "o ja pierdol\u0119"
+      - ja pierdziele
+      - ja jebie
+      - o ja jebie
+      - "pierdol\u0119 to"
+      - "jeba\u0107 to"
+    - text: Ale fart, kurwa
+      also:
+      - ale fart
+      - fart
+      - fuks
+      - "mia\u0142 szcz\u0119\u015Bcie"
+      - farciarz
+      - "farta mia\u0142e\u015B"
+      - "ale mia\u0142e\u015B szcz\u0119\u015Bcie"
+      - ale masz farta
+      - przypadek
+    - text: Spierdalaj
+      also:
+      - wypierdalaj
+      - spadaj
+      - "wypierdalaj st\u0105d"
+      - spieprzaj
+      - "odpierdol si\u0119"
+      - "go\u0144 si\u0119"
+  - question: "Co mo\u017Cna stworzy\u0107?"
+    answers:
+    - text: "Zasady gry, kt\xF3rych nie zrozumie Owca"
+      also:
+      - zasady gry
+      - zasady
+      - "gr\u0119"
+      - "regu\u0142y gry"
+      - instrukcja do gry
+      - instrukcja gry
+      - skomplikowane zasady
+      - gra planszowa
+    - text: Stworzenie
+      also:
+      - "stw\xF3r"
+      - "potw\xF3r"
+      - potworka
+      - kreatura
+      - bestia
+      - istota
+      - mutant
+    - text: "Legend\u0119 WK"
+      also:
+      - legenda
+      - "legend\u0119"
+      - legenda wk
+      - wk
+      - warszawski koks
+      - mit
+    - text: "Rower z dildosem zamiast siode\u0142ka"
+      also:
+      - rower z dildo
+      - rower
+      - rower z dildosem
+      - "dildo zamiast siode\u0142ka"
+      - rower z wibratorem
+      - "rower z kutasem zamiast siode\u0142ka"
+      - rower z chujem
+    - text: "G\xF3wno"
+      also:
+      - kupa
+      - kloc
+      - klocek
+      - "ka\u0142"
+      - "g\xF3wno z dupy"
+  - question: "Czego nie powinno si\u0119 robi\u0107 na transmisji na \u017Cywo?
+      (po live \u0141atwogang)"
+    answers:
+    - text: "Tolerowa\u0107 kurestwa"
+      also:
+      - "tolerowa\u0107 kurestwo"
+      - tolerowanie kurestwa
+      - kurestwo
+      - "akceptowa\u0107 kurestwo"
+      - "akceptowa\u0107 kurewstwo"
+      - "pozwala\u0107 na kurestwo"
+    - text: "Wali\u0107 konia"
+      also:
+      - walenie konia
+      - "trzepa\u0107 konia"
+      - "masturbowa\u0107 si\u0119"
+      - masturbacja
+      - "bi\u0107 konia"
+      - "robi\u0107 sobie dobrze"
+      - "bawi\u0107 si\u0119 kutasem"
+    - text: "Deklarowa\u0107 \u015Bci\u0119cia w\u0142os\xF3w na 142 miliony"
+      also:
+      - "\u015Bci\u0105\u0107 w\u0142osy"
+      - "\u015Bci\u0119cie w\u0142os\xF3w"
+      - "ogoli\u0107 si\u0119 na \u0142yso"
+      - "goli\u0107 g\u0142ow\u0119"
+      - "obieca\u0107 \u015Bci\u0119cie w\u0142os\xF3w"
+      - "goli\u0107 si\u0119 na \u0142yso"
+      - "obieca\u0107 \u017Ce zetn\u0119 w\u0142osy"
+      - "zgoli\u0107 w\u0142osy"
+      - "\u015Bcina\u0107 si\u0119 na \u0142yso"
+      - "deklarowa\u0107 golenia g\u0142owy"
+    - text: "Zaprasza\u0107 dresscode"
+      also:
+      - dresscode
+      - dress code
+      - "zaprosi\u0107 dresscode"
+      - dresskod
+      - "zaprasza\u0107 dresskoda"
+      - "go\u015Bci\u0107 dresscode"
+    - text: "Sra\u0107"
+      also:
+      - sranie
+      - "wysra\u0107 si\u0119"
+      - "robi\u0107 kup\u0119"
+      - "zesra\u0107 si\u0119"
+      - "robi\u0107 g\xF3wno"
+      - "i\u015B\u0107 do kibla"
+      - "za\u0142atwia\u0107 si\u0119"
+      - sranie na wizji
+  - question: "W co mo\u017Cna wpa\u015B\u0107?"
+    answers:
+    - text: "W g\xF3wno"
+      also:
+      - "g\xF3wno"
+      - "w kup\u0119"
+      - "w psie g\xF3wno"
+      - "w ka\u0142"
+      - "w \u0142ajno"
+      - w szambo
+    - text: "W k\u0142opoty"
+      also:
+      - "k\u0142opoty"
+      - problemy
+      - tarapaty
+      - w bagno
+      - w problemy
+      - "w opa\u0142y"
+      - "w kaba\u0142\u0119"
+      - "w z\u0142e towarzystwo"
+    - text: "W ci\u0105\u017C\u0119"
+      also:
+      - "ci\u0105\u017Ca"
+      - "zaj\u015B\u0107 w ci\u0105\u017C\u0119"
+      - "w ci\u0105\u017C\u0119 z kim\u015B"
+      - brzuch
+    - text: "Kto pod kim do\u0142ki kopie, ten sam w nie wpada"
+      also:
+      - "kto pod kim do\u0142ki kopie"
+      - "do\u0142ek"
+      - "w do\u0142ek"
+      - "d\xF3\u0142"
+      - dziura
+      - "w dziur\u0119"
+      - "w\u0142asne sid\u0142a"
+      - "w r\xF3w"
+      - "w pu\u0142apk\u0119"
+      - "w sid\u0142a"
+      - "w studni\u0119"
+      - "w przepa\u015B\u0107"
+      - "w do\u0142ki"
+    - text: "W d\u0142ugi"
+      also:
+      - "d\u0142ugi"
+      - "d\u0142ug"
+      - "zad\u0142u\u017Cenie"
+      - "w po\u017Cyczki"
+      - w kredyt
+      - "w zad\u0142u\u017Cenie"
+      - "w spiral\u0119 d\u0142ug\xF3w"
+  - question: "O czym my\u015Blisz podczas wizyty u fryzjera?"
+    answers:
+    - text: Walenie konia
+      also:
+      - "wali\u0107 konia"
+      - trzepanie konia
+      - masturbacja
+      - waleniu konia
+      - o waleniu konia
+      - "\u017Ce bym zwali\u0142 konia"
+      - "o seksie z fryzjerk\u0105"
+      - ruchanie
+    - text: "Ciekawe, czy umy\u0142 r\u0119ce po sraniu"
+      also:
+      - "czy umy\u0142 r\u0119ce"
+      - "umy\u0142 r\u0119ce"
+      - "brudne r\u0119ce"
+      - "czy myje r\u0119ce"
+      - "czy my\u0142 r\u0119ce"
+      - "czy ma czyste r\u0119ce"
+      - "czy umy\u0142 \u0142apy"
+      - "umy\u0142 r\u0119ce po kiblu"
+      - higiena
+    - text: Ale jestem kurwa brzydki
+      also:
+      - jestem brzydki
+      - ale jestem brzydki
+      - brzydki
+      - jaki jestem brzydki
+      - ale mam brzydki ryj
+      - jaki ja jestem brzydki
+      - ale mam krzywy ryj
+      - ale jestem paskudny
+      - "\u017Ce jestem brzydki"
+      - "wygl\u0105dam jak g\xF3wno"
+    - text: "Ale mnie sw\u0119dzi ryj"
+      also:
+      - "sw\u0119dzi mnie ryj"
+      - "sw\u0119dzi"
+      - "sw\u0119dzi mnie nos"
+      - "sw\u0119dzi mnie twarz"
+      - "sw\u0119dzenie"
+      - "sw\u0119dzi mnie morda"
+      - "sw\u0119dz\u0105 mnie w\u0142osy"
+      - "chce si\u0119 podrapa\u0107"
+      - "podrapa\u0107 si\u0119"
+      - drapie mnie
+    - text: Ciekawe, czy jest gejem
+      also:
+      - czy jest gejem
+      - gej
+      - czy to gej
+      - "czy jest peda\u0142em"
+      - "czy lubi ch\u0142opc\xF3w"
+      - czy jest homo
+      - "czy woli facet\xF3w"
+      - "\u017Ce fryzjer to gej"
+  - question: "Z jakiej okazji sprz\u0105tasz sw\xF3j pok\xF3j?"
+    answers:
+    - text: "Paradoksalnie g\u0142\xF3wnie dieta"
+      also:
+      - dieta
+      - paradoksalnie dieta
+      - paradoksalnie
+      - odchudzanie
+      - bo dieta
+    - text: "Ma mnie odwiedzi\u0107 samica"
+      also:
+      - samica
+      - przychodzi dziewczyna
+      - dziewczyna
+      - laska przychodzi
+      - randka
+      - dupa przychodzi
+      - "przyje\u017Cd\u017Ca laska"
+      - przyjdzie dziewczyna
+      - "dziewczyna przyje\u017Cd\u017Ca"
+      - wizyta dziewczyny
+      - "b\u0119dzie ruchanie"
+      - ruchanie
+      - przychodzi kobieta
+      - odwiedza mnie laska
+    - text: "Kiedy zosta\u0142o ju\u017C tylko nasra\u0107 na \u015Brodku"
+      also:
+      - "nasra\u0107 na \u015Brodku"
+      - "mo\u017Cna tylko nasra\u0107 na \u015Brodku"
+      - "jak jest taki syf \u017Ce mo\u017Cna tylko nasra\u0107"
+      - "tylko nasra\u0107"
+      - "brakuje tylko g\xF3wna na \u015Brodku"
+    - text: "Mama mi kaza\u0142a"
+      also:
+      - "mama kaza\u0142a"
+      - mama
+      - "matka kaza\u0142a"
+      - starzy kazali
+      - "stara kaza\u0142a"
+      - "bo matka si\u0119 drze"
+      - "stary kaza\u0142"
+      - rodzice kazali
+      - rodzice
+      - "mama ka\u017Ce"
+    - text: "Ba\u0142aganu"
+      also:
+      - "ba\u0142agan"
+      - syf
+      - jest brudno
+      - burdel
+      - brud
+      - "jest ba\u0142agan"
+      - jest syf
+      - bo jest syf
+      - jak jest brudno
+      - kurz
+      - "\u015Bmierdzi"
+  floorCategoryId: theFloor
+  floorTopics:
+  - E-sportowcy
+  - Gry
+  - Aktorzy
+  - Bajki
+  - Miasta
+  - "Wied\u017Amin"
+  floorTopicChoices: 2
+  rouletteCategoryId: ruletka
+  rouletteSpins: 1
+  rouletteSpinSeconds: 9
+  casinoGameIds:
+  - ruletka
+  - gambling
+  - poker
+  commonItemsRules:
+  - categoryId: piosenki
+    itemName: Piosenka
+    items: 4
+    pointsPerItem: 10
   randomizeTurnOrder: 1

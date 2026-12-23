@@ -75,6 +75,35 @@
   .waiting { font-size: 26px; }
   .waiting b { display: block; font-size: 36px; margin-top: 8px; }
   .speech { max-width: 480px; background: #fffef5; color: #111; border-radius: 18px; padding: 14px 18px; font-size: 19px; line-height: 1.35; }
+  main.table { padding: 10px 10px 0; gap: 10px; justify-content: flex-start; }
+  .rt { --h: 38px; width: 100%; max-width: 480px; display: grid; grid-template-columns: 1fr 1fr 4.2fr; background: #0c4a2a; border: 2px solid #d4a843; border-radius: 10px; overflow: hidden; flex: none; }
+  .rt .col { display: flex; flex-direction: column; padding: var(--h) 0; }
+  .rt .col button { flex: 1; writing-mode: vertical-rl; transform: rotate(180deg); }
+  .rt button { position: relative; background: transparent; border: 1px solid rgba(255,255,255,.45); font-size: 15px; font-weight: 800; padding: 0; min-width: 0; }
+  .rt button:active { transform: none; } .rt .col button:active { transform: rotate(180deg); }
+  .rt .nums { position: relative; display: grid; grid-template-columns: repeat(3, 1fr); grid-auto-rows: var(--h); }
+  .rt .nums button { font-size: 18px; } .rt .zero { grid-column: 1 / 4; }
+  .rt .r { background: #b71c1c; } .rt .b { background: #15151a; } .rt .z { background: #0b7a35; }
+  .rt .hit { box-shadow: inset 0 0 0 4px #FFD24A; }
+  .rt .lines { position: absolute; inset: 0 0 0 -14px; z-index: 2; background: rgba(0,0,0,.25); }
+  .rt .dot { position: absolute; width: 10px; height: 10px; margin: -5px 0 0 -5px; border-radius: 50%; background: #FFD24A; pointer-events: none; }
+  .rt .chip { position: absolute; z-index: 3; min-width: 26px; height: 26px; padding: 0 4px; border-radius: 13px; border: 2px dashed #fff; background: var(--team); color: #fff; font-size: 12px; font-weight: 800; line-height: 22px; text-align: center; transform: translate(-50%, -50%); pointer-events: none; text-shadow: 0 1px 2px #000; }
+  .rt .col .chip { writing-mode: horizontal-tb; transform: translate(-50%, -50%) rotate(180deg); }
+  .modes, .chips, .acts { display: flex; gap: 8px; width: 100%; max-width: 480px; flex: none; }
+  .modes button { flex: 1; min-height: 42px; border-radius: 12px; background: #2b2b38; font-size: 15px; font-weight: 700; }
+  .chips button { flex: 1; min-width: 0; height: 46px; border-radius: 23px; background: #2b2b38; font-size: 15px; font-weight: 800; padding: 0; }
+  .modes button.on, .chips button.on { background: #FFD24A; color: #111; }
+  .acts button { flex: 1; min-height: 54px; border-radius: 14px; font-size: 17px; font-weight: 800; background: #444; }
+  .acts .go { flex: 2; background: #2e9e4f; } .rbottom button:disabled { opacity: .4; }
+  .rbottom { position: sticky; bottom: 0; z-index: 4; width: calc(100% + 20px); margin: 0 -10px; padding: 10px; background: #14141c; display: flex; flex-direction: column; align-items: center; gap: 8px; flex: none; box-shadow: 0 -6px 16px rgba(0,0,0,.5); }
+  .betList { width: 100%; max-width: 480px; display: flex; flex-direction: column; gap: 6px; font-size: 17px; flex: none; }
+  .betList div { display: flex; justify-content: space-between; gap: 10px; background: #23232e; border-radius: 10px; padding: 8px 12px; text-align: left; }
+  .betList .won { background: #1d5a31; }
+  .ball { width: 130px; height: 130px; border-radius: 24px; display: flex; align-items: center; justify-content: center; font-size: 76px; font-weight: 900; border: 5px solid #d4a843; flex: none; }
+  .words { width: 100%; max-width: 480px; display: flex; flex-direction: column; gap: 8px; }
+  .words div { background: #23232e; border-radius: 14px; padding: 11px 16px; font-size: 24px; font-weight: 800; text-align: left; }
+  .words div span { opacity: .5; font-size: 18px; margin-right: 12px; }
+  .clock { font-size: 40px; font-weight: 900; } .clock.low { color: #FF5A5A; }
   #conn { position: fixed; inset: 0; background: rgba(10,10,14,.92); display: none; align-items: center; justify-content: center;
     flex-direction: column; gap: 12px; font-size: 24px; text-align: center; padding: 30px; }
   #conn.show { display: flex; }
@@ -339,6 +368,158 @@
     });
   }
 
+  // Roulette. Grid position: x 0-3 across a row, y 0-1 zero, 1-13 the rows (same as RouletteTable.Position)
+  var RED = [1, 3, 5, 7, 9, 12, 14, 16, 18, 19, 21, 23, 25, 27, 30, 32, 34, 36];
+  var chipSize = 5, lineMode = false;
+  function numClass(n) { return n === 0 ? 'z' : RED.indexOf(n) >= 0 ? 'r' : 'b'; }
+  function betPos(n) {
+    if (n.length === 1 && n[0] === 0) return { x: 1.5, y: 0.5 };
+    var x = 0, y = 0, c = 0;
+    n.forEach(function (k) { if (k > 0) { x += (k - 1) % 3 + 0.5; y += Math.floor((k - 1) / 3) + 1.5; c++; } });
+    x /= c; y /= c;
+    if (n[0] === 0) return { x: n.length === 4 ? 0 : x, y: 1 };
+    if (n.length === 3 || n.length === 6) x = 0;
+    return { x: x, y: y };
+  }
+  var lineBets = (function () {
+    var l = [[0, 1], [0, 2], [0, 3], [0, 1, 2], [0, 2, 3], [0, 1, 2, 3]];
+    for (var n = 1; n <= 36; n++) {
+      var right = n % 3 !== 0, below = n <= 33;
+      if (right) l.push([n, n + 1]);
+      if (below) l.push([n, n + 3]);
+      if (right && below) l.push([n, n + 1, n + 3, n + 4]);
+      if (n % 3 === 1) { l.push([n, n + 1, n + 2]); if (below) l.push([n, n + 1, n + 2, n + 3, n + 4, n + 5]); }
+    }
+    return l.map(function (n) { return { id: 'n-' + n.join('-'), pos: betPos(n) }; });
+  })();
+
+  function drawRoulette(s) {
+    var g = s.roulette, free = s.chips - g.stake;
+    var open = g.stage === 'betting' && !g.ready && s.chips > 0;
+    var title = 'Ruletka' + (g.spins > 1 ? ' (' + g.spin + '/' + g.spins + ')' : '');
+
+    function betList() {
+      var box = el('div', 'betList');
+      g.bets.forEach(function (b) {
+        var row = el('div', b.won > 0 ? 'won' : null);
+        row.appendChild(el('span', null, b.name + ' (' + b.odds + ':1)'));
+        row.appendChild(el('b', null, b.won > 0 ? b.amount + ' → ' + b.won : b.amount));
+        box.appendChild(row);
+      });
+      return box;
+    }
+
+    if (!open) {
+      main.appendChild(el('div', 'headline', title));
+      if (g.stage === 'result') {
+        var ball = el('div', 'ball', g.result);
+        ball.style.background = g.result === 0 ? '#0b7a35' : numClass(g.result) === 'r' ? '#b71c1c' : '#15151a';
+        main.appendChild(ball);
+        var net = el('div', 'headline', g.stake === 0 ? 'Bez zakładu' : g.net > 0 ? 'Wygrywacie ' + g.net + ' żetonów!' : g.net < 0 ? 'Tracicie ' + (-g.net) + ' żetonów' : 'Wychodzicie na zero');
+        if (g.stake > 0 && g.net !== 0) net.style.color = g.net > 0 ? '#7CFF7C' : '#FF7C7C';
+        main.appendChild(net);
+      } else if (g.stage === 'spinning') main.appendChild(el('div', 'label', 'Kulka w grze! Patrzcie na ekran'));
+      else if (g.ready) main.appendChild(el('div', 'label', 'Zakłady przyjęte. Czekamy na pozostałych…'));
+      else main.appendChild(el('div', 'label', 'Nie macie żetonów do postawienia.'));
+      if (g.stake > 0) main.appendChild(el('div', 'label', 'Stawka: ' + g.stake));
+      main.appendChild(betList());
+      if (g.stage === 'betting' && g.ready) {
+        var acts0 = el('div', 'acts');
+        var edit = el('button', null, 'Zmień zakłady'); edit.onclick = function () { send('betReady:0'); };
+        acts0.appendChild(edit); main.appendChild(acts0);
+      }
+      return;
+    }
+
+    function bet(id) {
+      var a = chipSize === 'all' ? free : Math.min(chipSize, free);
+      if (a > 0) send('bet:' + id + ':' + a);
+    }
+
+    var modes = el('div', 'modes');
+    [[false, 'Pola'], [true, 'Linie (2–6 numerów)']].forEach(function (m) {
+      var b = el('button', lineMode === m[0] ? 'on' : null, m[1]);
+      b.onclick = function () { lineMode = m[0]; redraw(); };
+      modes.appendChild(b);
+    });
+    main.appendChild(modes);
+
+    var t = el('div', 'rt'), cells = {};
+    t.style.setProperty('--team', s.color);
+    function cell(parent, id, text, cls) {
+      var b = el('button', cls, text);
+      b.onclick = function () { bet(id); };
+      cells[id] = b; parent.appendChild(b);
+    }
+    var c1 = el('div', 'col'), c2 = el('div', 'col'), nums = el('div', 'nums');
+    cell(c1, 'low', '1–18'); cell(c1, 'even', 'Parzyste'); cell(c1, 'red', 'Czerwone', 'r');
+    cell(c1, 'black', 'Czarne', 'b'); cell(c1, 'odd', 'Nieparzyste'); cell(c1, 'high', '19–36');
+    cell(c2, 'd1', '1. tuzin'); cell(c2, 'd2', '2. tuzin'); cell(c2, 'd3', '3. tuzin');
+    cell(nums, 'n-0', '0', 'zero z');
+    for (var n = 1; n <= 36; n++) cell(nums, 'n-' + n, n, numClass(n));
+    for (var k = 1; k <= 3; k++) cell(nums, 'c' + k, '2:1');
+
+    function place(e, p) { e.style.left = (p.x / 3 * 100) + '%'; e.style.top = (p.y / 14 * 100) + '%'; nums.appendChild(e); }
+    if (lineMode) {
+      lineBets.forEach(function (l) { place(el('div', 'dot'), l.pos); });
+      var layer = el('div', 'lines');
+      layer.onclick = function (e) {
+        // The dots are small, so take the one nearest to the finger
+        var r = nums.getBoundingClientRect(), best = null, bestD = 1e9;
+        lineBets.forEach(function (l) {
+          var d = Math.hypot(r.left + l.pos.x / 3 * r.width - e.clientX, r.top + l.pos.y / 14 * r.height - e.clientY);
+          if (d < bestD) { bestD = d; best = l; }
+        });
+        if (best && bestD < 40) bet(best.id);
+      };
+      nums.appendChild(layer);
+    }
+    g.bets.forEach(function (b) {
+      var chip = el('div', 'chip', b.amount);
+      if (b.id.charAt(0) === 'n') place(chip, betPos(b.id.split('-').slice(1).map(Number)));
+      else { var col = b.id.charAt(0) === 'c'; chip.style.left = col ? '80%' : '50%'; chip.style.top = col ? '50%' : '16px'; cells[b.id].appendChild(chip); }
+    });
+    t.appendChild(c1); t.appendChild(c2); t.appendChild(nums);
+    main.appendChild(t);
+    main.appendChild(betList());
+
+    var bottom = el('div', 'rbottom');
+    bottom.appendChild(el('div', null, 'Stawka: ' + g.stake + '   ·   zostało: ' + free));
+    var chips = el('div', 'chips');
+    [1, 5, 10, 25, 50, 'all'].forEach(function (v) {
+      var b = el('button', chipSize === v ? 'on' : null, v === 'all' ? 'Reszta' : v);
+      b.onclick = function () { chipSize = v; redraw(); };
+      chips.appendChild(b);
+    });
+    bottom.appendChild(chips);
+    var acts = el('div', 'acts');
+    var undo = el('button', null, 'Cofnij'), clear = el('button', null, 'Wyczyść'), go = el('button', 'go', g.stake > 0 ? 'Gotowe' : 'Nie gramy');
+    undo.disabled = clear.disabled = g.stake === 0;
+    undo.onclick = function () { send('betUndo'); };
+    clear.onclick = function () { send('betClear'); };
+    go.onclick = function () { send('betReady:1'); };
+    acts.appendChild(undo); acts.appendChild(clear); acts.appendChild(go);
+    bottom.appendChild(acts);
+    main.appendChild(bottom);
+  }
+
+  // This phone's id: drawn words are shown only on the phone that asked for them
+  var device = null;
+  try { device = localStorage.getItem('device'); } catch (x) {}
+  if (!device) {
+    device = Math.random().toString(36).slice(2) + Date.now().toString(36);
+    try { localStorage.setItem('device', device); } catch (x) {}
+  }
+
+  function updateClock(s) {
+    var c = document.getElementById('clock');
+    if (!c) return;
+    c.textContent = s.timeLeft < 0 ? 'Koniec czasu!' : Math.floor(s.timeLeft / 60) + ':' + ('0' + s.timeLeft % 60).slice(-2);
+    c.className = 'clock' + (s.timeLeft <= 10 ? ' low' : '');
+  }
+
+  function redraw() { lastKey = ''; render(); }
+
   function render() {
     var s = state;
     drawMap();
@@ -352,12 +533,16 @@
     wasMine = s.mine;
 
     // Rebuild the screen only when what it shows changes
-    var key = [s.mine, s.phase, s.dice, s.steps, s.info, s.activeName, JSON.stringify(s.options), s.chips >= s.crownPrice, s.speech, s.phase === 'shop' ? s.chips + JSON.stringify(s.items) : ''].join('|');
+    var key = [s.mine, s.phase, s.dice, s.steps, s.info, s.activeName, JSON.stringify(s.options), s.chips >= s.crownPrice, s.speech, s.phase === 'shop' ? s.chips + JSON.stringify(s.items) : '', s.roulette ? s.chips + JSON.stringify(s.roulette) : '', s.words ? s.wordsDevice + JSON.stringify(s.words) : ''].join('|');
+    updateClock(s);
     if (key === lastKey) return;
     lastKey = key;
     if (spinTimer) { clearInterval(spinTimer); spinTimer = null; }
+    var tableOpen = s.mine && s.phase === 'roulette' && s.roulette.stage === 'betting' && !s.roulette.ready && s.chips > 0;
+    var scroll = tableOpen && main.classList.contains('table') ? main.scrollTop : 0; // keep the place on the table after each bet
+    main.className = tableOpen ? 'table' : '';
     main.innerHTML = '';
-    main.style.justifyContent = s.mine && s.phase === 'shop' ? 'flex-start' : '';
+    main.style.justifyContent = s.mine && (s.phase === 'shop' || s.phase === 'roulette') ? 'flex-start' : '';
 
     if (!s.mine) {
       var w = el('div', 'waiting');
@@ -373,6 +558,8 @@
       if (s.speech) main.appendChild(el('div', 'speech', '💬 ' + s.speech));
       return;
     }
+
+    if (s.phase === 'roulette') { drawRoulette(s); main.scrollTop = scroll; return; }
 
     switch (s.phase) {
       case 'roll':
@@ -423,15 +610,16 @@
 
       case 'commonChoice':
       case 'floorChoice':
-        var floor = s.phase === 'floorChoice';
-        main.appendChild(el('div', 'headline', floor ? 'The Floor' : 'Kategoria wspólna'));
-        main.appendChild(el('div', 'label', floor ? 'Wybierzcie kategorię dla wszystkich' : 'Wybierzcie, w co gracie wszyscy'));
+      case 'casinoGame':
+        var floor = s.phase === 'floorChoice', cas = s.phase === 'casinoGame';
+        main.appendChild(el('div', 'headline', cas ? '🎰 Kasyno' : floor ? 'The Floor' : 'Kategoria wspólna'));
+        main.appendChild(el('div', 'label', cas ? 'W co gracie?' : floor ? 'Wybierzcie kategorię dla wszystkich' : 'Wybierzcie, w co gracie wszyscy'));
         var cbox = el('div', 'options');
         s.options.forEach(function (o, i) {
           var btn = el('button', 'opt');
           btn.style.background = o.color;
           btn.appendChild(el('span', null, o.name));
-          btn.onclick = function () { send((floor ? 'floor:' : 'common:') + i); };
+          btn.onclick = function () { send((cas ? 'casinoGame:' : floor ? 'floor:' : 'common:') + i); };
           cbox.appendChild(btn);
         });
         main.appendChild(cbox);
@@ -477,6 +665,44 @@
         var cout = el('button', 'no', 'Idziemy dalej'); cout.onclick = function () { send('casino:0'); };
         crow.appendChild(cin); crow.appendChild(cout);
         main.appendChild(crow);
+        break;
+
+      case 'wordChoice':
+        main.appendChild(el('div', 'headline', s.info));
+        main.appendChild(el('div', 'label', 'Jakimi hasłami gracie?'));
+        var wbox = el('div', 'options');
+        var w1 = el('button', 'opt', 'Losowane hasła'); w1.style.background = '#7d3fb0'; w1.onclick = function () { send('wordSource:1'); };
+        var w2 = el('button', 'opt', 'Karta ' + s.cardSource); w2.style.background = '#384d73'; w2.onclick = function () { send('wordSource:0'); };
+        wbox.appendChild(w1); wbox.appendChild(w2);
+        main.appendChild(wbox);
+        break;
+
+      case 'wordReady':
+        main.appendChild(el('div', 'headline', 'Gotowi?'));
+        main.appendChild(el('div', 'label', 'Telefon bierze osoba, która tłumaczy. Po kliknięciu pokaże się ' + s.wordCount + ' haseł' + (s.wordTime > 0 ? ' i ruszy czas: ' + s.wordTime + ' s.' : '.')));
+        var rd = el('button', 'roll', 'GOTOWI'); rd.style.background = '#2e9e4f';
+        rd.onclick = function () { send('wordsReady:' + device); };
+        main.appendChild(rd);
+        break;
+
+      case 'words':
+        var clock = el('div', 'clock'); clock.id = 'clock';
+        main.appendChild(clock);
+        updateClock(s);
+        if (s.wordsDevice === device) {
+          var wl = el('div', 'words');
+          s.words.forEach(function (o, i) {
+            var row = el('div'); row.appendChild(el('span', null, i + 1)); row.appendChild(document.createTextNode(o.w));
+            wl.appendChild(row);
+          });
+          main.appendChild(wl);
+        } else {
+          main.appendChild(el('div', 'label', 'Hasła są na telefonie osoby, która tłumaczy.'));
+          var here = el('button', 'no', 'Tłumaczę ja, pokaż tutaj');
+          here.style.cssText = 'min-height:70px;padding:0 24px;border-radius:18px;font-size:20px;font-weight:800';
+          here.onclick = function () { send('wordsReady:' + device); };
+          main.appendChild(here);
+        }
         break;
 
       case 'crown':

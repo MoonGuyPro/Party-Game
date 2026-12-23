@@ -108,6 +108,12 @@
    "name": "The Floor",
    "color": "#E65100",
    "kind": "common"
+  },
+  {
+   "id": "ruletka",
+   "name": "Ruletka",
+   "color": "#B71C1C",
+   "kind": "common"
   }
  ],
  "tiles": [

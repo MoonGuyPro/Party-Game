@@ -55,8 +55,13 @@ namespace PartyGame
             list.Add(new SettingEntry { key = "ktoWiecej.points", group = kw, label = "Punkty (zysk albo strata)", value = cfg.ktoWiecejPoints, min = 0, max = 200 });
             list.Add(new SettingEntry { key = "ktoWiecej.time", group = kw, label = "Czas w sekundach", value = cfg.ktoWiecejSeconds, min = 5, max = 600, step = 5 });
 
+            list.Add(new SettingEntry { key = "roulette.spins", group = Name(cfg.rouletteCategoryId), label = "Liczba losowań w jednej grze", value = cfg.rouletteSpins, min = 1, max = 10 });
+
+            list.Add(new SettingEntry { key = "familiada.points", group = Name(cfg.familiadaCategoryId), label = "Punkty dla drużyny", value = cfg.familiadaPoints, min = 0, max = 500, step = 5 });
+
             foreach (var r in cfg.commonAwardRules)
             {
+                if (r.categoryId == cfg.familiadaCategoryId) continue; // fixed prize above
                 string g = Name(r.categoryId);
                 if (r.SingleShot)
                     list.Add(new SettingEntry { key = $"award.{r.categoryId}.points", group = g, label = "Punkty dla drużyny", value = r.pointsPerAnswer, min = 0, max = 500, step = 5 });
@@ -102,6 +107,12 @@ namespace PartyGame
                         break;
                     case "ktoWiecej":
                         if (k[1] == "points") cfg.ktoWiecejPoints = v; else cfg.ktoWiecejSeconds = v;
+                        break;
+                    case "familiada":
+                        cfg.familiadaPoints = v;
+                        break;
+                    case "roulette":
+                        cfg.rouletteSpins = v;
                         break;
                     case "award":
                         var award = cfg.GetCommonAward(k[1]);

@@ -62,7 +62,7 @@ namespace PartyGame
             }
 
             // Text entry phases use the keyboard for typing
-            bool typing = turns.Phase is TurnPhase.PointsEntry or TurnPhase.Hitster || turns.IsCommonPoints;
+            bool typing = turns.Phase is TurnPhase.PointsEntry or TurnPhase.Hitster || turns.IsCommonPoints || turns.Familiada?.Stage == FamiliadaStage.Playing;
             if (typing) return;
 
             if (kb.qKey.wasPressedThisFrame)
@@ -114,6 +114,16 @@ namespace PartyGame
                     if (Pressed(kb, Key.N, Key.Escape)) turns.EnterCasino(false);
                     break;
 
+                case TurnPhase.CasinoGame:
+                    for (int i = 0; i < turns.CasinoGames.Count && i + 1 < DigitKeys.Length; i++)
+                        if (kb[DigitKeys[i + 1]].wasPressedThisFrame || kb[NumpadKeys[i + 1]].wasPressedThisFrame) { turns.ChooseCasinoGame(i); break; }
+                    break;
+
+                case TurnPhase.Roulette:
+                case TurnPhase.CommonRound when turns.Roulette != null:
+                    if (Pressed(kb, Key.Space, Key.Enter, Key.NumpadEnter)) turns.AdvanceRoulette();
+                    break;
+
                 case TurnPhase.CrownOffer:
                     if (Pressed(kb, Key.T, Key.Y, Key.Enter, Key.NumpadEnter)) turns.BuyCrown(true);
                     if (Pressed(kb, Key.N, Key.Escape)) turns.BuyCrown(false);
@@ -125,6 +135,11 @@ namespace PartyGame
                         for (int i = 1; i < DigitKeys.Length && i <= turns.Topics.Count; i++)
                             if (kb[DigitKeys[i]].wasPressedThisFrame || kb[NumpadKeys[i]].wasPressedThisFrame)
                                 turns.ChooseTopic(i - 1);
+                    }
+                    else if (turns.Words is WordSource.Choosing or WordSource.Drawn)
+                    {
+                        if (Pressed(kb, Key.Digit1, Key.Numpad1)) turns.ChooseWordSource(true);
+                        if (Pressed(kb, Key.Digit2, Key.Numpad2)) turns.ChooseWordSource(false);
                     }
                     else if (turns.ActiveRule != null)
                     {
@@ -191,6 +206,20 @@ namespace PartyGame
                     for (int i = 0; i < turns.FloorOptions.Count && i + 1 < DigitKeys.Length; i++)
                         if (kb[DigitKeys[i + 1]].wasPressedThisFrame || kb[NumpadKeys[i + 1]].wasPressedThisFrame)
                             turns.ChooseFloorTopic(i);
+                    break;
+
+                case TurnPhase.CommonRound when turns.Familiada != null:
+                    bool next = Pressed(kb, Key.Space, Key.Enter, Key.NumpadEnter);
+                    if (turns.AwardDone) { if (next) turns.FinishCommonRound(); break; }
+                    if (turns.Familiada.Stage == FamiliadaStage.Ready) { if (next) turns.Familiada.Start(); break; }
+                    for (int i = 0; i < turns.TurnOrder.Count; i++)
+                        if (kb[DigitKeys[i + 1]].wasPressedThisFrame || kb[NumpadKeys[i + 1]].wasPressedThisFrame)
+                        {
+                            if (turns.Familiada.Stage == FamiliadaStage.PickTeam) turns.Familiada.PickTeam(turns.TurnOrder[i]);
+                            else turns.AwardFamiliada(turns.TurnOrder[i]);
+                            break;
+                        }
+                    if (turns.Familiada.Stage == FamiliadaStage.Done && Pressed(kb, Key.Digit0, Key.Numpad0)) turns.AwardFamiliada(-1);
                     break;
 
                 case TurnPhase.CommonRound when turns.CommonAward != null:

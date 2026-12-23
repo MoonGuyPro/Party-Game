@@ -144,6 +144,12 @@ namespace PartyGame
             string[] parts = msg.Split(':');
             switch (parts[0])
             {
+                case "wordSource":
+                    if (parts.Length > 1) turns.ChooseWordSource(parts[1] == "1", team);
+                    break;
+                case "wordsReady":
+                    if (parts.Length > 1) turns.WordsReady(parts[1], team);
+                    break;
                 case "roll":
                     turns.RequestRoll(team);
                     break;
@@ -152,6 +158,21 @@ namespace PartyGame
                     break;
                 case "floor":
                     if (parts.Length > 1 && int.TryParse(parts[1], out int floorIdx)) turns.ChooseFloorTopic(floorIdx, team);
+                    break;
+                case "casinoGame":
+                    if (parts.Length > 1 && int.TryParse(parts[1], out int game)) turns.ChooseCasinoGame(game, team);
+                    break;
+                case "bet":
+                    if (parts.Length > 2 && int.TryParse(parts[2], out int amount)) turns.RouletteBet(parts[1], amount, team);
+                    break;
+                case "betUndo":
+                    turns.RouletteUndo(team);
+                    break;
+                case "betClear":
+                    turns.RouletteClear(team);
+                    break;
+                case "betReady":
+                    if (parts.Length > 1) turns.RouletteReady(parts[1] == "1", team);
                     break;
                 case "common":
                     if (parts.Length > 1 && int.TryParse(parts[1], out int cat)) turns.ChooseCommonCategory(cat, team);
@@ -187,10 +208,17 @@ namespace PartyGame
             bool floorChoice = turns.NeedsFloorTopic;
             bool choosing = turns.Phase == TurnPhase.CommonChoice || floorChoice;
             bool mine = choosing ? turns.CommonChooser == team : !common && active == team;
+            var roulette = turns.Roulette;
+            if (roulette != null) mine = roulette.Plays(team);
             var ts = turns.Teams[team];
 
             string phase = turns.Phase switch
             {
+                _ when roulette != null => "roulette",
+                TurnPhase.CasinoGame => "casinoGame",
+                TurnPhase.Landed when turns.Words == WordSource.Choosing => "wordChoice",
+                TurnPhase.Landed when turns.Words == WordSource.Drawn => "wordReady",
+                _ when turns.Words == WordSource.Drawn && turns.DrawnWords.Count > 0 => "words",
                 TurnPhase.WaitingForRoll => "roll",
                 TurnPhase.Rolling => "rolling",
                 TurnPhase.Moving => "moving",
@@ -249,6 +277,28 @@ namespace PartyGame
                 sb.Append('}');
             }
             sb.Append("],");
+            if (roulette != null && roulette.Plays(team)) AppendRoulette(sb, roulette, team);
+
+            if (mine && phase is "wordChoice" or "wordReady" or "words")
+            {
+                Prop(sb, "wordCount", turns.ActiveRule.maxAnswers); sb.Append(',');
+                Prop(sb, "wordTime", turns.ActiveRule.timeSeconds); sb.Append(',');
+                Prop(sb, "cardSource", turns.ActiveRule.cardSource); sb.Append(',');
+            }
+            if (mine && phase == "words")
+            {
+                Prop(sb, "timeLeft", turns.Phase == TurnPhase.Timing ? Mathf.CeilToInt(turns.TimeLeft) : -1); sb.Append(',');
+                Prop(sb, "wordsDevice", turns.WordsDevice); sb.Append(',');
+                sb.Append("\"words\":[");
+                for (int i = 0; i < turns.DrawnWords.Count; i++)
+                {
+                    if (i > 0) sb.Append(',');
+                    sb.Append('{');
+                    Prop(sb, "w", turns.DrawnWords[i]);
+                    sb.Append('}');
+                }
+                sb.Append("],");
+            }
 
             sb.Append("\"options\":[");
             if (turns.Phase == TurnPhase.ChoosingPath && turns.PathOptions != null)
@@ -277,12 +327,13 @@ namespace PartyGame
                     sb.Append('}');
                 }
             }
-            else if (choosing)
+            else if (choosing || turns.Phase == TurnPhase.CasinoGame)
             {
-                for (int i = 0; i < turns.CommonOptions.Count; i++)
+                var list = choosing ? turns.CommonOptions : turns.CasinoGames;
+                for (int i = 0; i < list.Count; i++)
                 {
                     if (i > 0) sb.Append(',');
-                    var cat = turns.CommonOptions[i];
+                    var cat = list[i];
                     sb.Append('{');
                     Prop(sb, "arrow", (i + 1).ToString()); sb.Append(',');
                     Prop(sb, "name", cat.name); sb.Append(',');
@@ -294,6 +345,35 @@ namespace PartyGame
             return sb.ToString();
         }
 
+        void AppendRoulette(StringBuilder sb, RouletteGame g, int team)
+        {
+            bool done = g.Stage == RouletteStage.Result;
+            sb.Append("\"roulette\":{");
+            Prop(sb, "stage", g.Stage.ToString().ToLowerInvariant()); sb.Append(',');
+            Prop(sb, "spin", g.Spin); sb.Append(',');
+            Prop(sb, "spins", g.Spins); sb.Append(',');
+            Prop(sb, "ready", g.IsReady(team)); sb.Append(',');
+            Prop(sb, "stake", g.Stake(team)); sb.Append(',');
+            // The number stays secret until the ball has landed on the main screen
+            Prop(sb, "result", done ? g.Result : -1); sb.Append(',');
+            Prop(sb, "resultColor", done ? RouletteTable.ColorName(g.Result) : ""); sb.Append(',');
+            Prop(sb, "net", done ? g.Net(team) : 0); sb.Append(',');
+            sb.Append("\"bets\":[");
+            var bets = g.Bets(team);
+            for (int i = 0; i < bets.Count; i++)
+            {
+                if (i > 0) sb.Append(',');
+                sb.Append('{');
+                Prop(sb, "id", bets[i].id); sb.Append(',');
+                Prop(sb, "name", RouletteTable.Name(bets[i].id)); sb.Append(',');
+                Prop(sb, "odds", RouletteTable.Odds(bets[i].id)); sb.Append(',');
+                Prop(sb, "amount", bets[i].amount); sb.Append(',');
+                Prop(sb, "won", done ? RouletteGame.Payout(bets[i].id, bets[i].amount, g.Result) : 0);
+                sb.Append('}');
+            }
+            sb.Append("]},");
+        }
+
         string Info(bool common)
         {
             if (common)
@@ -302,6 +382,8 @@ namespace PartyGame
                     return turns.CommonChooser >= 0 ? $"Kategorię wspólną wybiera: {turns.Config.teams[turns.CommonChooser].name}" : "Wybór kategorii wspólnej";
                 if (turns.NeedsFloorTopic && turns.CommonChooser >= 0)
                     return $"The Floor — kategorię wybiera: {turns.Config.teams[turns.CommonChooser].name}";
+                if (turns.Familiada is { Stage: FamiliadaStage.Playing } fam)
+                    return $"Familiada — odpowiadają: {turns.Config.teams[fam.Team].name} (błędy {fam.Errors}/{fam.ErrorLimit})";
                 if (turns.IsFloor && turns.FloorTopic != null) return $"The Floor: {turns.FloorTopic}";
                 return turns.CommonCategory != null ? $"Kategoria wspólna: {turns.CommonCategory.name}" : "Kategoria wspólna";
             }

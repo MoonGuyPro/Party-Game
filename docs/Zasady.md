@@ -64,7 +64,7 @@ Na planszy stoją 3 kasyna, po jednym na każdej bocznej odnodze (pola 72, 85 i 
 
 1. Gdy pionek przechodzi przez pole kasyna albo na nim staje, drużyna decyduje: **wchodzimy** albo **idziemy dalej** (klawisze T / N albo przyciski na telefonie).
 2. Po wejściu pionek zostaje na polu kasyna, a reszta oczek przepada. Kategorii tego pola się nie gra.
-3. Drużyna gra w Black Jacka albo Pokera przy stole, obstawiając swoje żetony.
+3. Drużyna wybiera grę: **Ruletka**, **Black Jack** albo **Poker** (kliknięcie, cyfra albo telefon). W ruletkę gra na telefonie (zasady niżej, w kategoriach wspólnych), a w Black Jacka i Pokera przy stole, obstawiając swoje żetony. Listę gier zmienisz w `GameConfig` → **Casino Game Ids**.
 4. MG wpisuje, ile drużyna zyskała, albo z minusem, ile straciła (np. `30` albo `-20`), i zatwierdza (**ZATWIERDŹ** albo Enter). Żetony nie spadną poniżej 0.
 5. Drużyna bez żetonów nie może wejść, kasyno jest wtedy pomijane.
 
@@ -106,9 +106,16 @@ Pole ze znakiem zapytania losuje jedną z przypisanych kategorii, na razie tylko
 4. Po upływie czasu runda się kończy. Jeśli drużyna odgadnie wszystkie hasła wcześniej, MG może zakończyć czas klawiszem Enter.
 5. MG klika liczbę odgadniętych haseł (0–8) albo wciska cyfrę. Drużyna dostaje *liczba haseł × punkty za hasło*.
 
+**Znane osoby — skąd hasła:** drużyna najpierw wybiera (na telefonie, kliknięciem albo cyfrą 1 / 2):
+
+- **Losowane hasła:** na telefonie pojawia się przycisk **GOTOWI**. Klika go osoba, która tłumaczy. Na jej telefonie pokazuje się 8 wylosowanych haseł i od razu rusza czas. Na innych telefonach i na ekranie haseł nie widać. Hasła nie powtarzają się, dopóki nie wypadną wszystkie z listy.
+- **Karta Party Time:** jak wyżej, z kartą i przyciskiem START.
+
+Po czasie MG w obu przypadkach wpisuje liczbę odgadniętych haseł. Listę haseł zmienisz w `GameConfig` → **Drawn Words**.
+
 ## Kategorie wspólne (między rundami)
 
-Po ruchu wszystkich drużyn losują się 2 z kategorii: Kto więcej, Familiada, Piosenki, Black Jack, Poker, Aktorzy, Reżyserzy, The Floor. Black Jack i Poker nigdy nie wypadają razem w jednym wyborze (lista takich kategorii: `GameConfig` → `commonExclusiveIds`). Wybiera drużyna z najmniejszą liczbą żetonów. Przy remisie wybiera ta, której pionek jest najbliżej startu, a przy dalszym remisie losowo. Kategoria z poprzedniej rundy nie wypada w losowaniu.
+Po ruchu wszystkich drużyn losują się 2 z kategorii: Kto więcej, Familiada, Piosenki, Black Jack, Poker, Aktorzy, Reżyserzy, The Floor, Ruletka. Black Jack i Poker nigdy nie wypadają razem w jednym wyborze (lista takich kategorii: `GameConfig` → `commonExclusiveIds`). Wybiera drużyna z najmniejszą liczbą żetonów. Przy remisie wybiera ta, której pionek jest najbliżej startu, a przy dalszym remisie losowo. Kategoria z poprzedniej rundy nie wypada w losowaniu.
 
 ### Kto więcej
 
@@ -122,12 +129,17 @@ Kategorie, czas i punkty zmienisz w `GameConfig` → **Kto więcej (common)**.
 
 ### Familiada
 
-1. MG prowadzi Familiadę poza grą. Jest 5 odpowiedzi, każda warta 10 pkt.
-2. Drużyna, która wygra, bierze wszystkie punkty z rundy, niezależnie od tego, kto odpowiadał.
-3. MG wybiera w grze zwycięską drużynę (kliknięcie albo 1–4) i liczbę punktów: 0–50 (kliknięcie albo cyfra 0–5 = liczba odpowiedzi).
-4. Spacja przechodzi do następnej rundy.
+1. Gra losuje pytanie (bez powtórek, dopóki nie wyjdą wszystkie). Po kliknięciu **START** (Spacja) pytanie i zakryta tablica pokazują się na ekranie.
+2. MG wybiera drużynę, która zaczyna (kliknięcie albo 1–4).
+3. MG wpisuje odpowiedź drużyny i zatwierdza Enterem. Gra sama sprawdza, czy jest na tablicy. Nie przeszkadzają literówki, brak polskich znaków, błędy ortograficzne i inne końcówki. Zaliczane są też synonimy i podobne sformułowania, np. „dać sobie w mordę” za „Dać sobie po ryju”.
+4. Dobra odpowiedź odsłania się na tablicy, zła daje błąd **X**. Powtórzenie odsłoniętej odpowiedzi nie jest błędem.
+5. Trzy błędy eliminują drużynę i pytanie przechodzi na następną w kolejności, która też ma 3 błędy.
+6. Pytanie kończy się, gdy odsłonięte są wszystkie odpowiedzi, odpadną wszystkie drużyny albo MG kliknie **Zakończ pytanie**. Nieodgadnięte odpowiedzi pokazują się na szaro.
+7. MG wybiera jedną drużynę, która dostaje stałe 50 pkt (albo 0 = nikt), niezależnie od liczby odsłoniętych odpowiedzi.
 
-Punkty i liczbę odpowiedzi zmienisz w `GameConfig` → **Common Award Rules**.
+Gdy gra źle oceni odpowiedź, MG klika **Cofnij błąd**, a potem zakrytą odpowiedź na tablicy, żeby ją uznać.
+
+Pytania zmienisz w `GameConfig` → **Familiada Questions**. W polu **Also** są inne sformułowania, które też gra zalicza. Ogólne grupy synonimów (ryj = morda = twarz) są w `FamiliadaSynonyms.cs`. Liczbę błędów następnych drużyn (1 = jedna szansa, jak w telewizji) zmienisz w **Familiada Next Team Errors**, a punkty w menu → **USTAWIENIA** → Punktacja.
 
 ### Piosenki
 
@@ -143,6 +155,30 @@ Liczbę piosenek i punkty zmienisz w `GameConfig` → **Common Items Rules**.
 1. Drużyny grają w Black Jacka (1–3 rundy) albo w Pokera przy stole, obstawiając swoje punkty.
 2. MG klika drużynę, wpisuje zysk albo stratę (z minusem) i zatwierdza. Można wpisać wynik dla kilku drużyn po kolei.
 3. **ZAKOŃCZ RUNDĘ** przechodzi do następnej rundy.
+
+### Ruletka (między rundami i w kasynie)
+
+Ruletka europejska z numerami 0–36. Między rundami grają wszystkie drużyny, w kasynie tylko drużyna, która do niego weszła.
+
+1. Każda drużyna obstawia na swoim telefonie: wybiera wysokość żetonu (1, 5, 10, 25, 50 albo reszta) i dotyka pola na stole. Zakładów może być dowolnie dużo, do wysokości posiadanych żetonów.
+2. Zakłady na 2–6 numerów stawia się po przełączeniu na **Linie**, dotykając kropki między numerami.
+3. **Gotowe** zatwierdza zakłady, a bez zakładów **Nie gramy** pomija losowanie. Do startu kulki można jeszcze kliknąć **Zmień zakłady**.
+4. Kulka rusza, gdy wszystkie drużyny z żetonami są gotowe. MG może ją puścić wcześniej (Spacja albo **ZAKRĘĆ**).
+5. Gra zabiera stawki i wypłaca wygrane. Spacja przechodzi dalej.
+
+| Zakład | Wypłata |
+|---|---|
+| 1 numer | 35:1 |
+| 2 numery | 17:1 |
+| 3 numery | 11:1 |
+| 4 numery | 8:1 |
+| 6 numerów | 5:1 |
+| tuzin, kolumna | 2:1 |
+| czerwone / czarne, parzyste / nieparzyste, 1–18 / 19–36 | 1:1 |
+
+Wygrany zakład oddaje też stawkę. Przy zerze przegrywają wszystkie zakłady, które go nie obejmują (kolory, tuziny itd.). Gdy żadna drużyna nie ma żetonów, ruletka nie wypada w losowaniu.
+
+Liczbę losowań w jednej grze (domyślnie 1) zmienisz w menu → **USTAWIENIA** → Punktacja → Ruletka, a czas kręcenia w `GameConfig` → **Roulette Spin Seconds**.
 
 ### Aktorzy, Reżyserzy, The Floor
 

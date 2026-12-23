@@ -109,6 +109,22 @@ namespace PartyGame
             new() { categoryId = "film",       pointsPerAnswer = 15, maxAnswers = 2, timeSeconds = 0, cardSource = "" },
         };
 
+        [Header("Drawn words (Znane osoby)")]
+        [Tooltip("In this category the team chooses between words drawn by the game and a physical card.")]
+        public string drawnWordsCategoryId = "znaneOsoby";
+        [Tooltip("The game draws as many as the category has answers (8) and shows them on the team's phone.")]
+        public string[] drawnWords =
+        {
+            "Lewy", "Szczęsny", "Rafonix", "Owsiak", "Łatwogang", "Stuu", "Fagata", "Oliwka Brazil",
+            "Bambi", "Leosia", "Bedoes", "White 2115", "Chivas", "JJJoker", "Blowek", "Rezi",
+            "Tiger Bonzo", "Adam Małysz", "Makówka Music", "Sentino", "Naruciak", "Jeleniewska", "Wardęga", "Leksiu",
+            "Friz", "Wersow", "Maja Friza", "Natsu", "Kruszwil", "Kamerzysta", "Seksmasterka", "Konfitura",
+            "Samochodoza", "Abstrachuje", "Isamu", "Izak", "Gimper", "Wojanek", "Mandzio", "DeejayPalaside",
+            "Karolek", "Jasiu Dąbrowski", "Trąba", "Mini Majk", "Boxdel", "Fitlovers", "Wujas", "Doda",
+            "Maryla Rodowicz", "Sławomir", "Zenek Martyniuk", "Pasut", "Budda", "Bagi", "Wieniawa", "Kizo",
+            "Owca", "Robur", "Pączek", "Saker", "Lexy", "Książulo",
+        };
+
         public CategoryRule GetRule(string categoryId) =>
             categoryId == null ? null : Array.Find(categoryRules, r => r.categoryId == categoryId);
 
@@ -204,7 +220,7 @@ namespace PartyGame
 
         [Header("Common round")]
         [Tooltip("Category ids from board.json played by all teams after each round.")]
-        public string[] commonCategoryIds = { "ktoWiecej", "familiada", "piosenki", "gambling", "poker", "aktorzy", "rezyserzy", "theFloor" };
+        public string[] commonCategoryIds = { "ktoWiecej", "familiada", "piosenki", "gambling", "poker", "aktorzy", "rezyserzy", "theFloor", "ruletka" };
         [Tooltip("At most one of these is offered in the same common choice.")]
         public string[] commonExclusiveIds = { "gambling", "poker" };
         public int commonChoiceCount = 2;
@@ -215,7 +231,40 @@ namespace PartyGame
         public int ktoWiecejSeconds = 30;
         [Tooltip("Chips added on success or subtracted on failure for the answering team.")]
         public int ktoWiecejPoints = 30;
-        public string[] ktoWiecejTopics = { "Marki aut", "Polskie firmy", "Marki kosmetyków" };
+        public string[] ktoWiecejTopics =
+        {
+            "Marki aut",
+            "Polskie firmy",
+            "Marki kosmetyków",
+            "Brainroty",
+            "Stolice afrykańskie",
+            "Stolice azjatyckie",
+            "Wytwórnie raperów",
+            "Piosenki Sentino",
+            "Piosenki White 2115",
+            "Piosenki Locomode",
+            "Piosenki Fagata",
+            "Piłkarze",
+            "Influencerzy po ksywce",
+            "Osoby z wk",
+            "Raperki",
+            "Stare polskie piosenki (hity rock i pop)",
+            "Piosenki disco polo",
+            "Śmieszne filmiki",
+            "Cringowe teksty",
+            "Gwiazdy disco polo",
+            "Stare polskie zespoły (rock i pop)",
+            "Marki coli",
+            "Smaki coli (Lime, Vanilla, Cherry)",
+            "Politycy",
+            "Filmy Tarantino",
+            "Filmy z DiCaprio",
+            "Czarni aktorzy",
+            "Reżyserzy",
+            "Szczyty górskie w Polsce",
+            "Smaki Dzika",
+            "Smaki Lays",
+        };
 
         [Header("Common award rounds")]
         public CommonAwardRule[] commonAwardRules =
@@ -229,11 +278,29 @@ namespace PartyGame
         public CommonAwardRule GetCommonAward(string categoryId) =>
             categoryId == null ? null : Array.Find(commonAwardRules, r => r.categoryId == categoryId);
 
+        [Header("Familiada (common)")]
+        public string familiadaCategoryId = "familiada";
+        [Tooltip("Fixed prize for the team picked by the host, no matter how many answers were guessed.")]
+        public int familiadaPoints = 50;
+        [Tooltip("Wrong answers that eliminate the team that starts.")]
+        public int familiadaErrors = 3;
+        [Tooltip("Wrong answers that eliminate each next team. 1 = one attempt, like on TV.")]
+        public int familiadaNextTeamErrors = 3;
+        public FamiliadaQuestion[] familiadaQuestions = FamiliadaQuestions.Default();
+
         [Header("The Floor (common)")]
         public string floorCategoryId = "theFloor";
         [Tooltip("Topics for The Floor; the choosing team picks one of floorTopicChoices random ones.")]
         public string[] floorTopics = { "E-sportowcy", "Gry", "Aktorzy", "Bajki", "Miasta", "Wiedźmin" };
         public int floorTopicChoices = 2;
+
+        [Header("Roulette (common and casino)")]
+        public string rouletteCategoryId = "ruletka";
+        [Tooltip("How many times the ball is spun in one game; teams bet again before each spin.")]
+        public int rouletteSpins = 1;
+        public float rouletteSpinSeconds = 9f;
+        [Tooltip("Games to choose from after entering a casino (category ids).")]
+        public string[] casinoGameIds = { "ruletka", "gambling", "poker" };
 
         [Header("Common item rounds")]
         public CommonItemsRule[] commonItemsRules =
