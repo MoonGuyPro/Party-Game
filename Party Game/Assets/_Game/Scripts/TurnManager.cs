@@ -5,7 +5,7 @@ using UnityEngine;
 
 namespace PartyGame
 {
-    public enum TurnPhase { WaitingForRoll, Rolling, Moving, ChoosingPath, CrownOffer, Landed, Timing, Scoring, Hitster, PointsEntry, Challenge, Settled, CommonChoice, CommonRound, Setup, CasinoOffer, ShopOffer, Shop, CasinoGame, Roulette }
+    public enum TurnPhase { WaitingForRoll, Rolling, Moving, ChoosingPath, CrownOffer, Landed, Timing, Scoring, Hitster, PointsEntry, Challenge, Settled, CommonChoice, CommonRound, Setup, CasinoOffer, ShopOffer, Shop, CasinoGame, Roulette, Quiz }
 
     /// <summary>Where the words to guess come from: not a choice here, to be chosen, physical card, drawn by the game.</summary>
     public enum WordSource { None, Choosing, Card, Drawn }
@@ -92,7 +92,11 @@ namespace PartyGame
 
         void Awake()
         {
-            if (config == null) config = GameConfig.CreateDefault();
+            if (config == null)
+            {
+                Debug.LogError("[TurnManager] Brak GameConfig w scenie, gra używa wartości z kodu");
+                config = GameConfig.CreateDefault();
+            }
             Application.runInBackground = true; // phones have to work also when the window is not focused
             // Work on a copy so menu settings never overwrite the asset
             defaultConfig = config;
@@ -102,6 +106,7 @@ namespace PartyGame
             if (FindAnyObjectByType<RouletteView>() == null) gameObject.AddComponent<RouletteView>();
             if (FindAnyObjectByType<FamiliadaView>() == null) gameObject.AddComponent<FamiliadaView>();
             if (FindAnyObjectByType<FloorView>() == null) gameObject.AddComponent<FloorView>();
+            if (FindAnyObjectByType<QuizView>() == null) gameObject.AddComponent<QuizView>();
             if (FindAnyObjectByType<DebugConsole>() == null) gameObject.AddComponent<DebugConsole>();
             if (FindAnyObjectByType<MenuView>() == null) gameObject.AddComponent<MenuView>();
             if (cameraRig == null && Camera.main != null)
@@ -288,7 +293,8 @@ namespace PartyGame
 
             int number = 0;
             int space = command.LastIndexOf(' ');
-            if (space > 0 && int.TryParse(command.Substring(space + 1), out number)) command = command.Substring(0, space).Trim();
+            // "quiz 2026" is a whole name, "familiada 5" is a name and a number
+            if (space > 0 && FindDebugCategory(command) == null && int.TryParse(command.Substring(space + 1), out number)) command = command.Substring(0, space).Trim();
             var category = FindDebugCategory(command);
             // A topic of The Floor, e.g. "aktorzy"
             string floorTopic = category != null ? null : Array.Find(config.floorTopics, t => AnswerMatcher.Plain(t) == AnswerMatcher.Plain(command));
@@ -345,6 +351,7 @@ namespace PartyGame
             topics = null;
             ResetWords(false);
             ClearFilms();
+            Quiz = null;
             Roulette = null;
             Familiada = null;
             FloorDuel = null;
@@ -432,6 +439,7 @@ namespace PartyGame
                     TurnPhase.Landed or TurnPhase.Challenge => true,
                     TurnPhase.PointsEntry => true,
                     TurnPhase.Hitster => HitsterSongsPlayed == 0,
+                    TurnPhase.Quiz => Quiz.Stage == QuizStage.Intro,
                     // Categories without a timer wait for the score right after landing
                     TurnPhase.Scoring => ActiveRule != null && ActiveRule.timeSeconds <= 0 && drawnWords.Count == 0,
                     _ => false,
@@ -742,6 +750,68 @@ namespace PartyGame
             HitsterCorrect = 0;
         }
 
+        // Quiz 2026: the active team puts photos on a timeline
+
+        /// <summary>The running quiz, or null. Stays until the end of the turn, so its result can be seen.</summary>
+        public TimelineQuiz Quiz { get; private set; }
+        public bool QuizMonthsVisible => Quiz != null && (config.quizShowMonths || Quiz.Stage == QuizStage.Done);
+        readonly HashSet<QuizEvent> usedQuizEvents = new();
+
+        void StartQuiz()
+        {
+            string folder = System.IO.Path.Combine(Application.streamingAssetsPath, "Quiz2026");
+            var events = new List<QuizEvent>();
+            foreach (var e in config.quizEvents)
+                if (e.month is >= 1 and <= 12 && !string.IsNullOrWhiteSpace(e.image) && System.IO.File.Exists(System.IO.Path.Combine(folder, e.image))) events.Add(e);
+
+            Quiz = new TimelineQuiz(config.quizPhotos, taken =>
+            {
+                var months = new List<int>();
+                foreach (var e in events) if (!taken.Contains(e.month) && !months.Contains(e.month)) months.Add(e.month);
+                if (months.Count == 0) return null;
+                int month = months[UnityEngine.Random.Range(0, months.Count)];
+                // No repeats, also between turns, until every photo of the month has been shown
+                var inMonth = events.FindAll(e => e.month == month);
+                var free = inMonth.FindAll(e => !usedQuizEvents.Contains(e));
+                if (free.Count == 0)
+                {
+                    foreach (var e in inMonth) usedQuizEvents.Remove(e);
+                    free = inMonth;
+                }
+                var picked = free[UnityEngine.Random.Range(0, free.Count)];
+                usedQuizEvents.Add(picked);
+                return new QuizCard { Event = picked, Path = System.IO.Path.Combine(folder, picked.image) };
+            });
+            if (Quiz.Stage != QuizStage.Done) { Phase = TurnPhase.Quiz; return; }
+            Quiz = null;
+            Phase = TurnPhase.PointsEntry; // no photos: the host enters the points
+            ShowNotice("Quiz 2026: brak zdjęć w GameConfig", 6f);
+            Debug.LogWarning("[TurnManager] Quiz 2026: za mało zdjęć w GameConfig → Quiz Events");
+        }
+
+        /// <summary>Starts placing the next photo. number: Quiz.Number the tap was made for.</summary>
+        public bool QuizNext(int number, int team = HostTeam)
+        {
+            if (Phase != TurnPhase.Quiz || !IsAllowed(team) || number != Quiz.Number || !Quiz.Next()) return false;
+            Notify();
+            return true;
+        }
+
+        /// <summary>slot: how many events on the timeline are earlier.</summary>
+        public bool QuizPlace(int number, int slot, int team = HostTeam)
+        {
+            if (Phase != TurnPhase.Quiz || !IsAllowed(team) || number != Quiz.Number || !Quiz.Place(slot)) return false;
+            if (Quiz.LastCorrect)
+            {
+                AddChips(ActiveTeam, config.quizPoints);
+                teams[ActiveTeam].lastGain = Quiz.Correct * config.quizPoints;
+            }
+            if (Quiz.Stage == QuizStage.Done) Phase = TurnPhase.Settled;
+            Debug.Log($"[TurnManager] Quiz 2026: '{Quiz.Current.Event.caption}' {(Quiz.LastCorrect ? "dobrze" : "źle")} ({Quiz.Placed}/{Quiz.Photos})");
+            Notify();
+            return true;
+        }
+
         public bool ChooseTopic(int option, int team = HostTeam)
         {
             if (Phase != TurnPhase.Landed || !NeedsTopic || !IsAllowed(team)) return false;
@@ -931,6 +1001,7 @@ namespace PartyGame
             topics = null;
             ResetWords(false);
             ClearFilms();
+            Quiz = null;
             teams[ActiveTeam].lastGain = 0;
             if (debugCategory) turnPos--; // the same team still has its turn
             debugCategory = false;
@@ -1415,6 +1486,7 @@ namespace PartyGame
             ChosenTopic = null;
             topics = ActiveRule?.topics;
             ClearFilms();
+            Quiz = null;
             if (ActiveRule != null && LandedCategory.id == config.filmCategoryId) DrawFilms(ActiveRule.maxAnswers);
             ResetWords(ActiveRule != null && LandedCategory.id == config.drawnWordsCategoryId && config.drawnWords.Length > 0);
             Phase = ActiveRule != null && !NeedsTopic && Words == WordSource.None && ActiveRule.timeSeconds <= 0 ? TurnPhase.Scoring : TurnPhase.Landed;
@@ -1423,6 +1495,8 @@ namespace PartyGame
                 StartHitster();
                 Phase = TurnPhase.Hitster;
             }
+            else if (LandedCategory != null && LandedCategory.id == config.quizCategoryId)
+                StartQuiz();
             else if (LandedCategory != null && config.IsPointsEntry(LandedCategory.id))
                 Phase = TurnPhase.PointsEntry;
             else if (LandedCategory != null && LandedCategory.id == config.challengeCategoryId)

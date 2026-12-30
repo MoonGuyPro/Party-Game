@@ -74,6 +74,8 @@ Zasady kategorii i punktacji: [docs/Zasady.md](docs/Zasady.md).
 | `Roulette.cs`, `RouletteView.cs` | Ruletka: zakłady i wypłaty, koło i stół na głównym ekranie. |
 | `Familiada.cs`, `FamiliadaView.cs`, `FamiliadaQuestions.cs` | Familiada: przebieg i sprawdzanie odpowiedzi, tablica na ekranie, pytania. |
 | `DebugConsole.cs` | Konsola debug (~); komendy obsługuje `TurnManager.DebugCommand`. |
+| `TimelineQuiz.cs`, `QuizView.cs` | Quiz 2026: oś czasu ze zdjęciami i ekran. |
+| `PhotoCache.cs` | Wczytywanie zdjęć z dysku (The Floor, Quiz 2026). |
 | `FloorDuel.cs`, `FloorView.cs` | The Floor na zdjęciach: zegary drużyn i ekran. |
 | `TileIcons.cs` | Rysunki kategorii na polach (rysowane w kodzie, też na mapie w telefonie). |
 | `PhoneServer.cs`, `QrCode.cs` | Serwer kontrolerów na telefony (HTTP + WebSocket w sieci Wi-Fi) i kody QR. |

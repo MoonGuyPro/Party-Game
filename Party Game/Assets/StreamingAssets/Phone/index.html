@@ -75,6 +75,15 @@
   .waiting { font-size: 26px; }
   .waiting b { display: block; font-size: 36px; margin-top: 8px; }
   .speech { max-width: 480px; background: #fffef5; color: #111; border-radius: 18px; padding: 14px 18px; font-size: 19px; line-height: 1.35; }
+  .qnow { width: 100%; max-width: 480px; flex: none; } .qnow img { display: block; width: 100%; height: 26vh; object-fit: contain; background: #0b0b10; border-radius: 14px; }
+  .qnow div { font-size: 21px; font-weight: 800; margin-top: 6px; }
+  .qline { width: 100%; max-width: 480px; display: flex; flex-direction: column; gap: 6px; flex: none; border-left: 5px solid #FFD24A; padding-left: 12px; }
+  .qline .ev { display: flex; align-items: center; gap: 12px; background: #23232e; border-radius: 12px; padding: 6px; text-align: left; font-size: 17px; font-weight: 700; }
+  .qline .ev img { width: 96px; height: 60px; object-fit: cover; border-radius: 8px; flex: none; } .qline .ev small { display: block; color: #FFD24A; font-size: 15px; }
+  .qline .ev.new { background: #1d5a31; }
+  .qline .edge { font-size: 14px; opacity: .6; text-align: left; }
+  .qline button { min-height: 50px; border-radius: 12px; background: #335c9e; font-size: 17px; font-weight: 800; border: 2px dashed rgba(255,255,255,.5); }
+  .qline button.big { min-height: 84px; font-size: 28px; } .qline button.on { background: #2e9e4f; border-style: solid; }
   main.table { padding: 10px 10px 0; gap: 10px; justify-content: flex-start; }
   .rt { --h: 38px; width: 100%; max-width: 480px; display: grid; grid-template-columns: 1fr 1fr 4.2fr; background: #0c4a2a; border: 2px solid #d4a843; border-radius: 10px; overflow: hidden; flex: none; }
   .rt .col { display: flex; flex-direction: column; padding: var(--h) 0; }
@@ -518,6 +527,69 @@
     c.className = 'clock' + (s.timeLeft <= 10 ? ' low' : '');
   }
 
+  // Quiz 2026: the timeline goes from top to bottom; a place is tapped twice, so a slip does not count
+  var quizPick = -1, quizStep = -1;
+  function quizScreen(s) {
+    var q = s.quiz, first = q.cards.length === 1;
+    var end = q.stage === 'done', placing = q.stage === 'placing';
+    main.appendChild(el('div', 'label', 'Zdjęcie ' + (q.placed + (placing ? 1 : 0)) + '/' + q.photos + ' · +' + q.correct * q.points + ' pkt'));
+    if (q.stage === 'result' || end) {
+      var r = el('div', 'headline', q.ok ? 'DOBRZE! +' + q.points + ' pkt' : 'ŹLE — to był ' + q.current.month);
+      r.style.color = q.ok ? '#7CFF7C' : '#FF7C7C';
+      main.appendChild(r);
+    }
+    if (q.current && !end) {
+      var now = el('div', 'qnow'), im = el('img'); im.src = '/quiz/' + q.current.img; im.alt = '';
+      if (q.cards.length > 2) im.style.height = '15vh';
+      now.appendChild(im); now.appendChild(el('div', null, q.current.text));
+      main.appendChild(now);
+    }
+    if (q.stage === 'intro') main.appendChild(el('div', 'label', 'Pierwsze wydarzenie na osi czasu:'));
+    if (end) main.appendChild(el('div', 'label', 'Koniec! Dobrze: ' + q.correct + '/' + q.photos));
+    if (placing && (q.cards.length < 3 || !s.mine)) main.appendChild(el('div', 'label', !s.mine ? 'Układa: ' + s.activeName : first ? 'To było przed czy po?' : 'Kliknijcie miejsce na osi'));
+
+    var line = el('div', 'qline');
+    line.appendChild(el('div', 'edge', '▲ wcześniej'));
+    function slot(i) {
+      if (!placing || !s.mine) return;
+      var on = quizPick === i;
+      var b = el('button', (first ? 'big' : '') + (on ? ' on' : ''), on ? 'Kliknij jeszcze raz, żeby zatwierdzić' : first ? (i === 0 ? 'PRZED' : 'PO') : 'TUTAJ');
+      if (on) b.style.fontSize = '17px';
+      b.onclick = function () {
+        if (!on) { var top = main.scrollTop; quizPick = i; render(); main.scrollTop = top; return; }
+        b.disabled = true; send('quizPlace:' + q.number + ':' + i);
+      };
+      line.appendChild(b);
+    }
+    slot(0);
+    q.cards.forEach(function (c, i) {
+      var ev = el('div', 'ev' + (q.ok && q.current && c.img === q.current.img ? ' new' : '')), im = el('img'); im.src = '/quiz/' + c.img; im.alt = '';
+      var t = el('div', null, c.text);
+      if (c.month) t.appendChild(el('small', null, c.month));
+      ev.appendChild(im); ev.appendChild(t);
+      line.appendChild(ev);
+      slot(i + 1);
+    });
+    line.appendChild(el('div', 'edge', '▼ później'));
+    main.appendChild(line);
+
+    if (s.mine && (q.stage === 'intro' || q.stage === 'result')) {
+      var go = el('button', 'yes', q.stage === 'intro' ? 'START' : 'DALEJ');
+      go.style.cssText = 'min-height:76px;width:100%;max-width:480px;border-radius:20px;font-size:28px;font-weight:800;flex:none';
+      go.onclick = function () { go.disabled = true; send('quizNext:' + q.number); };
+      main.appendChild(go);
+    }
+    if (q.stage === 'intro') swapButton(s);
+  }
+
+  function swapButton(s) {
+    if (!(s.swap >= 0)) return;
+    var sw = el('button', null, '🔄 ' + s.items[s.swap].name + ': inna losowa kategoria');
+    sw.style.cssText = 'min-height:84px;width:100%;max-width:480px;padding:0 18px;border-radius:20px;font-size:22px;font-weight:800;background:#2e73bf;flex:none';
+    sw.onclick = function () { sw.disabled = true; send('use:' + s.swap + ':' + s.team); };
+    main.appendChild(sw);
+  }
+
   function redraw() { lastKey = ''; render(); }
 
   function render() {
@@ -533,8 +605,11 @@
     if (active && !wasMine && navigator.vibrate) navigator.vibrate([120, 60, 120]);
     wasMine = active;
 
+    if (!s.quiz) quizStep = quizPick = -1;
+    else if (s.quiz.number !== quizStep) { quizStep = s.quiz.number; quizPick = -1; }
+
     // Rebuild the screen only when what it shows changes
-    var key = [s.mine, s.phase, s.dice, s.steps, s.info, s.activeName, JSON.stringify(s.options), s.chips >= s.crownPrice, s.speech, s.phase === 'shop' ? s.chips + JSON.stringify(s.items) : '', s.roulette ? s.chips + JSON.stringify(s.roulette) : '', s.words ? s.wordsDevice + JSON.stringify(s.words) : '', s.photo, s.passing, s.answer, s.swap, s.guess, s.films ? s.platform + JSON.stringify(s.films) : ''].join('|');
+    var key = [s.mine, s.phase, s.dice, s.steps, s.info, s.activeName, JSON.stringify(s.options), s.chips >= s.crownPrice, s.speech, s.phase === 'shop' ? s.chips + JSON.stringify(s.items) : '', s.roulette ? s.chips + JSON.stringify(s.roulette) : '', s.words ? s.wordsDevice + JSON.stringify(s.words) : '', s.photo, s.passing, s.answer, s.quiz ? JSON.stringify(s.quiz) + quizPick : '', s.swap, s.guess, s.films ? s.platform + JSON.stringify(s.films) : ''].join('|');
     updateClock(s);
     if (key === lastKey) return;
     lastKey = key;
@@ -543,7 +618,7 @@
     var scroll = tableOpen && main.classList.contains('table') ? main.scrollTop : 0; // keep the place on the table after each bet
     main.className = tableOpen ? 'table' : '';
     main.innerHTML = '';
-    main.style.justifyContent = s.mine && (s.phase === 'shop' || s.phase === 'roulette') ? 'flex-start' : '';
+    main.style.justifyContent = s.phase === 'quiz' || s.mine && (s.phase === 'shop' || s.phase === 'roulette') ? 'flex-start' : '';
 
     if (s.films) {
       main.appendChild(el('div', 'headline', '🎬 Puszczacie film'));
@@ -563,6 +638,8 @@
       main.appendChild(again);
       return;
     }
+
+    if (s.phase === 'quiz') { quizScreen(s); return; }
 
     if (s.phase === 'floorDuel') {
       main.appendChild(el('div', 'headline', s.mine ? 'Zgadujecie!' : 'Zgadują przeciwnicy'));
@@ -762,12 +839,7 @@
         main.appendChild(el('div', 'label', s.guess ? 'Powiedzcie, na której minucie i sekundzie zatrzymać film, i zgadnijcie tytuł.' : 'Patrzcie na ekran'));
         break;
     }
-    if (s.swap >= 0) {
-      var sw = el('button', null, '🔄 ' + s.items[s.swap].name + ': inna losowa kategoria');
-      sw.style.cssText = 'min-height:84px;width:100%;max-width:480px;padding:0 18px;border-radius:20px;font-size:22px;font-weight:800;background:#2e73bf';
-      sw.onclick = function () { sw.disabled = true; send('use:' + s.swap + ':' + s.team); };
-      main.appendChild(sw);
-    }
+    swapButton(s);
     if (s.speech) main.appendChild(el('div', 'speech', '💬 ' + s.speech));
   }
 

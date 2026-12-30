@@ -39,6 +39,7 @@ namespace PartyGame
                 "znaneOsoby" => Star,
                 "hitster" => Notes,
                 "film" => Clapper,
+                "quiz2026" => Calendar,
                 _ => null,
             };
             if (single == null) return null;
@@ -251,6 +252,17 @@ namespace PartyGame
                 Segment(p, new Vector2(-0.25f, -0.45f), new Vector2(-0.25f, 0.5f), 0.065f),
                 Segment(p, new Vector2(0.55f, -0.31f), new Vector2(0.55f, 0.64f), 0.065f),
                 Box(p, new Vector2(0.15f, 0.6f), new Vector2(0.42f, 0.1f), 0.03f, 10f));
+        }
+
+        static float Calendar(Vector2 p)
+        {
+            float page = Box(p, new Vector2(0f, -0.08f), new Vector2(0.68f, 0.64f), 0.1f);
+            float holes = Box(p, new Vector2(0f, 0.24f), new Vector2(0.56f, 0.04f));
+            for (int y = 0; y < 2; y++)
+            for (int x = -1; x <= 1; x++)
+                holes = Mathf.Min(holes, Box(p, new Vector2(x * 0.38f, -0.06f - y * 0.34f), new Vector2(0.1f, 0.1f), 0.02f));
+            float rings = Union(Segment(p, new Vector2(-0.34f, 0.5f), new Vector2(-0.34f, 0.74f), 0.08f), Segment(p, new Vector2(0.34f, 0.5f), new Vector2(0.34f, 0.74f), 0.08f));
+            return Union(Cut(page, holes), rings);
         }
 
         static float Clapper(Vector2 p)

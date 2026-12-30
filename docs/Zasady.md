@@ -26,6 +26,8 @@ Pionki chodzą w obie strony. Na początku gry każda drużyna przy pierwszym rz
 
 ### Pub quiz
 
+**Na razie wyłączony: nie ma go na planszy.** Można go odpalić tylko w konsoli (~, `pub quiz`). Żeby wrócił na pola, w `tools/generate_board.py` zmień przy `pubQuiz` `"off"` na `"category"` i uruchom skrypt.
+
 1. Pionek staje na polu Pub quiz. Na ekranie pojawiają się przyciski z kategoriami pytań.
 2. Drużyna wybiera kategorię (kliknięcie albo cyfra 1–9).
 3. MG czyta drużynie 5 pytań z tej kategorii ręcznie, poza grą.
@@ -42,6 +44,20 @@ Kategorie pytań wpisuje się w Unity: `Assets/_Game/Config/GameConfig` → Insp
 5. Gra trwa 5 piosenek, więc na osi może być najwyżej 10 kwadratów. Za każdą dobrą odpowiedź drużyna dostaje 4 pkt, max 20 pkt.
 
 Zakres lat, liczbę piosenek i punkty zmienisz w `GameConfig` → **Hitster**.
+
+### Quiz 2026
+
+Gra tylko drużyna, która stanęła na polu. Układa na osi czasu wydarzenia z 2026 roku.
+
+1. Gra losuje pierwsze zdjęcie. Nie trzeba go zgadywać, od niego zaczyna się oś czasu. Drużyna klika **START**.
+2. Pojawia się kolejne zdjęcie z podpisem. Drużyna klika na telefonie **PRZED** albo **PO** (drugie kliknięcie zatwierdza).
+3. Dobra odpowiedź: 12 pkt i zdjęcie trafia na oś. Następne zdjęcia ustawia się względem wszystkich odkrytych, więc miejsc do wyboru jest coraz więcej.
+4. Zła odpowiedź: gra pokazuje miesiąc, zdjęcie odpada i nie ma za nie punktów (nic się też nie traci).
+5. Drużyna dostaje tylko 3 zdjęcia do ułożenia, więc maksymalnie 36 pkt. Na koniec na osi pokazują się miesiące.
+
+W jednej grze z każdego miesiąca jest najwyżej jedno zdjęcie. Zdjęcia nie powtarzają się, dopóki nie przejdą wszystkie z danego miesiąca. MG może klikać za drużynę: Spacja = dalej, cyfry = miejsce na osi.
+
+Wydarzenia (podpis, miesiąc, plik) zmienisz w `GameConfig` → **Quiz Events**, a zdjęcia leżą w `Assets/StreamingAssets/Quiz2026/`. Punkty i liczbę zdjęć zmienisz w menu → **USTAWIENIA**. Miesiące w trakcie gry włącza **Quiz Show Months**.
 
 ### Film
 
@@ -92,7 +108,7 @@ Na głównej pętli stoją 4 sklepy (pola 13, 27, 45 i 63), podpisane na ziemi �
 
 - Kupione przedmioty trafiają do **Skrzynki** drużyny (przycisk ze skrzynką obok mapy na telefonie, z licznikiem).
 - Przedmiotu używa się w swojej turze, **przed rzutem kostką**. Na przeciwnika wybiera się drużynę na telefonie.
-- **Wymiany** używa się po wylądowaniu, zanim drużyna zacznie grać (przed startem czasu, przed pierwszą piosenką w Hitsterze, przed wynikiem w Filmie, wtedy filmy przepadają). Przycisk jest na telefonie i na ekranie (klawisz X). Losuje się spośród kategorii, które są na planszy, oprócz obecnej. Działa też na kategorię z pola „?” i na Kalambury po Brzezinie, ale nie w kasynie, sklepie ani w rundzie wspólnej. Mając kilka sztuk, można wymieniać kilka razy.
+- **Wymiany** używa się po wylądowaniu, zanim drużyna zacznie grać (przed startem czasu, przed pierwszą piosenką w Hitsterze, przed START w Quizie 2026, przed wynikiem w Filmie, wtedy filmy przepadają). Przycisk jest na telefonie i na ekranie (klawisz X). Losuje się spośród kategorii, które są na planszy, oprócz obecnej. Działa też na kategorię z pola „?” i na Kalambury po Brzezinie, ale nie w kasynie, sklepie ani w rundzie wspólnej. Mając kilka sztuk, można wymieniać kilka razy.
 - „Tura” efektu to jeden rzut drużyny, na którą działa. Ten sam przedmiot użyty drugi raz dodaje tury. Gówno i Dzik naraz się znoszą.
 - Na ekranie przy drużynach widać liczbę przedmiotów i co na nie działa. Po rzucie pojawia się np. „Wyrzucone 4 → 3 pola (Gówno −1)”.
 - Ceny zmienisz w menu → **USTAWIENIA** → Punktacja → „Sklep — ceny przedmiotów”. Nazwy, opisy, długość działania i kategorię Brzezina (`forcedCategoryId`) w `GameConfig` → **Shop Items**.
@@ -189,9 +205,9 @@ Liczbę losowań w jednej grze (domyślnie 1) zmienisz w menu → **USTAWIENIA**
 
 ### The Floor
 
-Po wybraniu The Floor ta sama drużyna (najmniej żetonów) wybiera 1 z 2 losowych kategorii: E-sportowcy, Gry, Aktorzy, Bajki, Miasta, Wiedźmin (na telefonie, kliknięciem albo cyfrą). Listę kategorii zmienisz w `GameConfig` → **Floor Topics**.
+Po wybraniu The Floor ta sama drużyna (najmniej żetonów) wybiera 1 z 2 losowych kategorii: E-sportowcy, Gry, Aktorzy, Bajki, Postacie z bajek, Miasta, Wiedźmin (na telefonie, kliknięciem albo cyfrą). Listę kategorii zmienisz w `GameConfig` → **Floor Topics**.
 
-**Kategorie ze zdjęciami (na razie Aktorzy):**
+**Kategorie ze zdjęciami (na razie Aktorzy i Postacie z bajek):**
 
 1. Zaczyna drużyna, która wybrała kategorię. MG klika **START** (Spacja) i pokazuje się pierwsze zdjęcie.
 2. Każda drużyna ma własny zegar 30 sekund. Czas leci tylko tej, która zgaduje.

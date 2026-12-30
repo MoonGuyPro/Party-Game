@@ -49,6 +49,10 @@ namespace PartyGame
             list.Add(new SettingEntry { key = "hitster.points", group = h, label = "Punkty za piosenkę", value = cfg.hitsterPointsPerSong, min = 0, max = 200 });
             list.Add(new SettingEntry { key = "hitster.songs", group = h, label = "Liczba piosenek", value = cfg.hitsterSongs, min = 1, max = 20 });
 
+            string qz = Name(cfg.quizCategoryId);
+            list.Add(new SettingEntry { key = "quiz.points", group = qz, label = "Punkty za wydarzenie", value = cfg.quizPoints, min = 0, max = 200 });
+            list.Add(new SettingEntry { key = "quiz.count", group = qz, label = "Liczba zdjęć do ułożenia", value = cfg.quizPhotos, min = 1, max = 6 });
+
             list.Add(new SettingEntry { key = "challenge.points", group = Name(cfg.challengeCategoryId), label = "Punkty (zysk albo strata)", value = cfg.challengePoints, min = 0, max = 200 });
 
             string kw = Name(cfg.ktoWiecejCategoryId);
@@ -103,6 +107,9 @@ namespace PartyGame
                         break;
                     case "hitster":
                         if (k[1] == "points") cfg.hitsterPointsPerSong = v; else cfg.hitsterSongs = v;
+                        break;
+                    case "quiz":
+                        if (k[1] == "points") cfg.quizPoints = v; else cfg.quizPhotos = v;
                         break;
                     case "challenge":
                         cfg.challengePoints = v;

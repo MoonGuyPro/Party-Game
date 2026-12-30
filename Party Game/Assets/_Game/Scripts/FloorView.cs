@@ -1,5 +1,3 @@
-using System.Collections.Generic;
-using System.IO;
 using UnityEngine;
 
 namespace PartyGame
@@ -11,43 +9,16 @@ namespace PartyGame
         static readonly Color Grey = new(0.28f, 0.28f, 0.33f);
 
         TurnManager turns;
-        readonly Dictionary<string, Texture2D> loaded = new();
+        readonly PhotoCache photos = new();
 
         void Awake() => turns = FindAnyObjectByType<TurnManager>();
 
-        void OnDestroy() => Keep(null, null);
+        void OnDestroy() => photos.Keep();
 
         void Update()
         {
             var d = turns != null ? turns.FloorDuel : null;
-            Keep(d?.Photo, d?.Upcoming);
-        }
-
-        // Only the current and the next photo stay in memory
-        void Keep(string photo, string next)
-        {
-            if (loaded.Count > 0)
-                foreach (var path in new List<string>(loaded.Keys))
-                    if (path != photo && path != next)
-                    {
-                        if (loaded[path] != null) Destroy(loaded[path]);
-                        loaded.Remove(path);
-                    }
-            Load(photo);
-            Load(next);
-        }
-
-        void Load(string path)
-        {
-            if (path == null || loaded.ContainsKey(path)) return;
-            var tex = new Texture2D(2, 2, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp };
-            try
-            {
-                if (tex.LoadImage(File.ReadAllBytes(path), true)) { loaded[path] = tex; return; }
-            }
-            catch (IOException e) { Debug.LogWarning($"[FloorView] {path}: {e.Message}"); }
-            Destroy(tex);
-            loaded[path] = null;
+            photos.Keep(d?.Photo, d?.Upcoming);
         }
 
         void OnGUI()
@@ -81,7 +52,8 @@ namespace PartyGame
             }
 
             Fill(photo, new Color(0, 0, 0, 0.5f));
-            if (loaded.TryGetValue(d.Photo, out var tex) && tex != null) GUI.DrawTexture(Px(photo), tex, ScaleMode.ScaleToFit);
+            var tex = photos.Get(d.Photo);
+            if (tex != null) GUI.DrawTexture(Px(photo), tex, ScaleMode.ScaleToFit);
             else Label(photo, "Nie udało się wczytać zdjęcia — PAS", 36, TextAnchor.MiddleCenter);
 
             if (d.Stage == FloorStage.Done)

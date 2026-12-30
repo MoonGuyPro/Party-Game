@@ -50,6 +50,15 @@ namespace PartyGame
     }
 
     [Serializable]
+    public class QuizEvent
+    {
+        public string caption;
+        [Range(1, 12)] public int month = 1;
+        [Tooltip("File in StreamingAssets/Quiz2026")]
+        public string image;
+    }
+
+    [Serializable]
     public class FilmEntry
     {
         public string title;
@@ -196,6 +205,16 @@ namespace PartyGame
         public bool IsPointsEntry(string categoryId) =>
             categoryId != null && Array.IndexOf(pointsEntryCategoryIds, categoryId) >= 0;
 
+        [Header("Quiz 2026")]
+        public string quizCategoryId = "quiz2026";
+        [Tooltip("Photos the team places on the timeline, right or wrong; the first one, given for free, does not count.")]
+        public int quizPhotos = 3;
+        [Tooltip("For each photo in the right place.")]
+        public int quizPoints = 12;
+        [Tooltip("Show months on the timeline during the game. Otherwise they appear only at the end.")]
+        public bool quizShowMonths = false;
+        public QuizEvent[] quizEvents = { };
+
         [Header("Hitster")]
         public string hitsterCategoryId = "hitster";
         public int hitsterStartYears = 5;
@@ -338,7 +357,7 @@ namespace PartyGame
         [Header("The Floor (common)")]
         public string floorCategoryId = "theFloor";
         [Tooltip("Topics for The Floor; the choosing team picks one of floorTopicChoices random ones.")]
-        public string[] floorTopics = { "E-sportowcy", "Gry", "Aktorzy", "Bajki", "Miasta", "Wiedźmin" };
+        public string[] floorTopics = { "E-sportowcy", "Gry", "Aktorzy", "Bajki", "Postacie z bajek", "Miasta", "Wiedźmin" };
         public int floorTopicChoices = 2;
         [Tooltip("Clock of each team in topics that have photos (StreamingAssets/TheFloor/topic name).")]
         public int floorSeconds = 30;

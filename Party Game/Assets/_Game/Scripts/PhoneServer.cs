@@ -48,6 +48,7 @@ namespace PartyGame
         byte[] pageBytes;
         volatile byte[] boardBytes;
         readonly ConcurrentDictionary<string, byte[]> iconPngs = new();
+        readonly ConcurrentDictionary<string, string> quizPhotos = new(); // token → file
         int boardVersion = -1;
         Texture2D[] qr;
         float nextState;
@@ -113,6 +114,7 @@ namespace PartyGame
             if (turns.Teams.Count == 0) { inbox.Clear(); return; } // still choosing team count
 
             while (inbox.TryDequeue(out var m)) Handle(m.team, m.msg);
+            if (turns.Quiz == null) quizPhotos.Clear();
 
             if (Time.unscaledTime < nextState) return;
             nextState = Time.unscaledTime + StateInterval;
@@ -158,6 +160,12 @@ namespace PartyGame
                     break;
                 case "path":
                     if (parts.Length > 1 && int.TryParse(parts[1], out int opt)) turns.ChoosePath(opt, team);
+                    break;
+                case "quizNext":
+                    if (parts.Length > 1 && int.TryParse(parts[1], out int quizStep)) turns.QuizNext(quizStep, team);
+                    break;
+                case "quizPlace":
+                    if (parts.Length > 2 && int.TryParse(parts[1], out int placeStep) && int.TryParse(parts[2], out int slot)) turns.QuizPlace(placeStep, slot, team);
                     break;
                 case "floorOk":
                     if (parts.Length > 1 && int.TryParse(parts[1], out int okNumber)) turns.FloorCorrect(okNumber, team);
@@ -227,6 +235,7 @@ namespace PartyGame
             {
                 _ when roulette != null => "roulette",
                 _ when duel != null => "floorDuel",
+                _ when turns.Quiz != null => "quiz",
                 TurnPhase.CasinoGame => "casinoGame",
                 TurnPhase.Landed when turns.Words == WordSource.Choosing => "wordChoice",
                 TurnPhase.Landed when turns.Words == WordSource.Drawn => "wordReady",
@@ -307,6 +316,7 @@ namespace PartyGame
             }
             sb.Append("],");
             if (roulette != null && roulette.Plays(team)) AppendRoulette(sb, roulette, team);
+            if (phase == "quiz") AppendQuiz(sb, turns.Quiz);
 
             if (duel != null)
             {
@@ -407,6 +417,41 @@ namespace PartyGame
                 Prop(sb, "amount", bets[i].amount); sb.Append(',');
                 Prop(sb, "won", done ? RouletteGame.Payout(bets[i].id, bets[i].amount, g.Result) : 0);
                 sb.Append('}');
+            }
+            sb.Append("]},");
+        }
+
+        void AppendQuiz(StringBuilder sb, TimelineQuiz q)
+        {
+            void Card(QuizCard c, bool month)
+            {
+                quizPhotos[c.Token] = c.Path;
+                sb.Append('{');
+                Prop(sb, "img", c.Token); sb.Append(',');
+                Prop(sb, "text", c.Event.caption); sb.Append(',');
+                Prop(sb, "month", month ? QuizView.MonthName(c.Event.month) : "");
+                sb.Append('}');
+            }
+            bool answered = q.Stage is QuizStage.Result or QuizStage.Done;
+            sb.Append("\"quiz\":{");
+            Prop(sb, "stage", q.Stage.ToString().ToLowerInvariant()); sb.Append(',');
+            Prop(sb, "number", q.Number); sb.Append(',');
+            Prop(sb, "correct", q.Correct); sb.Append(',');
+            Prop(sb, "placed", q.Placed); sb.Append(',');
+            Prop(sb, "photos", q.Photos); sb.Append(',');
+            Prop(sb, "points", turns.Config.quizPoints); sb.Append(',');
+            Prop(sb, "ok", answered && q.LastCorrect); sb.Append(',');
+            if (q.Current != null)
+            {
+                sb.Append("\"current\":");
+                Card(q.Current, answered && (turns.QuizMonthsVisible || !q.LastCorrect)); // the month is secret before the answer
+                sb.Append(',');
+            }
+            sb.Append("\"cards\":[");
+            for (int i = 0; i < q.Cards.Count; i++)
+            {
+                if (i > 0) sb.Append(',');
+                Card(q.Cards[i], turns.QuizMonthsVisible);
             }
             sb.Append("]},");
         }
@@ -561,6 +606,14 @@ namespace PartyGame
                     WriteAscii(stream, "HTTP/1.1 200 OK\r\nContent-Type: image/png\r\nCache-Control: max-age=3600\r\n" +
                                        $"Content-Length: {png.Length}\r\nConnection: close\r\n\r\n");
                     stream.Write(png, 0, png.Length);
+                    tcp.Close();
+                }
+                else if (path.StartsWith("/quiz/") && quizPhotos.TryGetValue(path.Substring(6), out var photoFile))
+                {
+                    var photo = File.ReadAllBytes(photoFile);
+                    WriteAscii(stream, $"HTTP/1.1 200 OK\r\nContent-Type: image/{(photo[0] == 0x89 ? "png" : "jpeg")}\r\nCache-Control: max-age=3600\r\n" +
+                                       $"Content-Length: {photo.Length}\r\nConnection: close\r\n\r\n");
+                    stream.Write(photo, 0, photo.Length);
                     tcp.Close();
                 }
                 else if (path.StartsWith("/board.json") && boardBytes != null)

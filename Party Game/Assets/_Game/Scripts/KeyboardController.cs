@@ -148,6 +148,16 @@ namespace PartyGame
                     if (Pressed(kb, Key.R)) turns.SwapChallenge();
                     break;
 
+                case TurnPhase.Quiz:
+                    if (turns.Quiz.Stage != QuizStage.Placing)
+                    {
+                        if (Pressed(kb, Key.Space, Key.Enter, Key.NumpadEnter)) turns.QuizNext(turns.Quiz.Number);
+                        break;
+                    }
+                    for (int i = 1; i < DigitKeys.Length && i <= turns.Quiz.Slots; i++)
+                        if (kb[DigitKeys[i]].wasPressedThisFrame || kb[NumpadKeys[i]].wasPressedThisFrame) { turns.QuizPlace(turns.Quiz.Number, i - 1); break; }
+                    break;
+
                 case TurnPhase.Settled:
                     if (Pressed(kb, Key.Space, Key.Enter, Key.NumpadEnter)) turns.EndTurn();
                     break;

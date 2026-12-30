@@ -17,7 +17,7 @@
    "id": "pubQuiz",
    "name": "Pub quiz",
    "color": "#2F80ED",
-   "kind": "category"
+   "kind": "off"
   },
   {
    "id": "kalambury",
@@ -53,6 +53,12 @@
    "id": "film",
    "name": "Film",
    "color": "#8B5A2B",
+   "kind": "category"
+  },
+  {
+   "id": "quiz2026",
+   "name": "Quiz 2026",
+   "color": "#F2C94C",
    "kind": "category"
   },
   {
@@ -119,7 +125,7 @@
   },
   {
    "id": 1,
-   "type": "film",
+   "type": "quiz2026",
    "x": 1,
    "z": 0,
    "next": [
@@ -143,7 +149,7 @@
   },
   {
    "id": 3,
-   "type": "hitster",
+   "type": "film",
    "x": 3,
    "z": 0,
    "next": [
@@ -155,7 +161,7 @@
   },
   {
    "id": 4,
-   "type": "tabu",
+   "type": "znaneOsoby",
    "x": 4,
    "z": 0,
    "next": [
@@ -167,7 +173,7 @@
   },
   {
    "id": 5,
-   "type": "znaneOsoby",
+   "type": "hitster",
    "x": 5,
    "z": 0,
    "next": [
@@ -179,7 +185,7 @@
   },
   {
    "id": 6,
-   "type": "kalambury",
+   "type": "tabu",
    "x": 6,
    "z": 0,
    "next": [
@@ -191,7 +197,7 @@
   },
   {
    "id": 7,
-   "type": "pubQuiz",
+   "type": "kalambury",
    "x": 7,
    "z": 0,
    "next": [
@@ -203,7 +209,7 @@
   },
   {
    "id": 8,
-   "type": "znaneOsoby",
+   "type": "hitster",
    "x": 8,
    "z": 0,
    "next": [
@@ -228,7 +234,7 @@
   },
   {
    "id": 10,
-   "type": "hitster",
+   "type": "film",
    "x": 8,
    "z": -2,
    "next": [
@@ -252,7 +258,7 @@
   },
   {
    "id": 12,
-   "type": "tabu",
+   "type": "znaneOsoby",
    "x": 9,
    "z": -3,
    "next": [
@@ -264,7 +270,7 @@
   },
   {
    "id": 13,
-   "type": "znaneOsoby",
+   "type": "hitster",
    "x": 10,
    "z": -3,
    "next": [
@@ -288,7 +294,7 @@
   },
   {
    "id": 15,
-   "type": "pubQuiz",
+   "type": "kalambury",
    "x": 12,
    "z": -3,
    "next": [
@@ -312,7 +318,7 @@
   },
   {
    "id": 17,
-   "type": "film",
+   "type": "quiz2026",
    "x": 14,
    "z": -3,
    "next": [
@@ -324,7 +330,7 @@
   },
   {
    "id": 18,
-   "type": "tabu",
+   "type": "znaneOsoby",
    "x": 14,
    "z": -2,
    "next": [
@@ -348,7 +354,7 @@
   },
   {
    "id": 20,
-   "type": "znaneOsoby",
+   "type": "hitster",
    "x": 14,
    "z": 0,
    "next": [
@@ -360,7 +366,7 @@
   },
   {
    "id": 21,
-   "type": "film",
+   "type": "quiz2026",
    "x": 14,
    "z": 1,
    "next": [
@@ -372,7 +378,7 @@
   },
   {
    "id": 22,
-   "type": "pubQuiz",
+   "type": "kalambury",
    "x": 14,
    "z": 2,
    "next": [
@@ -384,7 +390,7 @@
   },
   {
    "id": 23,
-   "type": "hitster",
+   "type": "film",
    "x": 15,
    "z": 2,
    "next": [
@@ -408,7 +414,7 @@
   },
   {
    "id": 25,
-   "type": "pubQuiz",
+   "type": "kalambury",
    "x": 17,
    "z": 2,
    "next": [
@@ -420,7 +426,7 @@
   },
   {
    "id": 26,
-   "type": "tabu",
+   "type": "znaneOsoby",
    "x": 18,
    "z": 2,
    "next": [
@@ -432,7 +438,7 @@
   },
   {
    "id": 27,
-   "type": "hitster",
+   "type": "film",
    "x": 18,
    "z": 3,
    "next": [
@@ -444,7 +450,7 @@
   },
   {
    "id": 28,
-   "type": "pubQuiz",
+   "type": "kalambury",
    "x": 18,
    "z": 4,
    "next": [
@@ -456,7 +462,7 @@
   },
   {
    "id": 29,
-   "type": "kalambury",
+   "type": "tabu",
    "x": 18,
    "z": 5,
    "next": [
@@ -468,7 +474,7 @@
   },
   {
    "id": 30,
-   "type": "tabu",
+   "type": "znaneOsoby",
    "x": 18,
    "z": 6,
    "next": [
@@ -481,7 +487,7 @@
   },
   {
    "id": 31,
-   "type": "kalambury",
+   "type": "tabu",
    "x": 18,
    "z": 7,
    "next": [
@@ -505,7 +511,7 @@
   },
   {
    "id": 33,
-   "type": "kalambury",
+   "type": "tabu",
    "x": 18,
    "z": 9,
    "next": [
@@ -517,7 +523,7 @@
   },
   {
    "id": 34,
-   "type": "film",
+   "type": "quiz2026",
    "x": 18,
    "z": 10,
    "next": [
@@ -529,7 +535,7 @@
   },
   {
    "id": 35,
-   "type": "tabu",
+   "type": "znaneOsoby",
    "x": 17,
    "z": 10,
    "next": [
@@ -541,7 +547,7 @@
   },
   {
    "id": 36,
-   "type": "film",
+   "type": "quiz2026",
    "x": 16,
    "z": 10,
    "next": [
@@ -553,7 +559,7 @@
   },
   {
    "id": 37,
-   "type": "kalambury",
+   "type": "tabu",
    "x": 15,
    "z": 10,
    "next": [
@@ -565,7 +571,7 @@
   },
   {
    "id": 38,
-   "type": "pubQuiz",
+   "type": "kalambury",
    "x": 14,
    "z": 10,
    "next": [
@@ -577,7 +583,7 @@
   },
   {
    "id": 39,
-   "type": "kalambury",
+   "type": "tabu",
    "x": 13,
    "z": 10,
    "next": [
@@ -589,7 +595,7 @@
   },
   {
    "id": 40,
-   "type": "film",
+   "type": "quiz2026",
    "x": 12,
    "z": 10,
    "next": [
@@ -601,7 +607,7 @@
   },
   {
    "id": 41,
-   "type": "kalambury",
+   "type": "tabu",
    "x": 12,
    "z": 11,
    "next": [
@@ -625,7 +631,7 @@
   },
   {
    "id": 43,
-   "type": "kalambury",
+   "type": "tabu",
    "x": 12,
    "z": 13,
    "next": [
@@ -637,7 +643,7 @@
   },
   {
    "id": 44,
-   "type": "pubQuiz",
+   "type": "kalambury",
    "x": 12,
    "z": 14,
    "next": [
@@ -649,7 +655,7 @@
   },
   {
    "id": 45,
-   "type": "znaneOsoby",
+   "type": "hitster",
    "x": 11,
    "z": 14,
    "next": [
@@ -661,7 +667,7 @@
   },
   {
    "id": 46,
-   "type": "film",
+   "type": "quiz2026",
    "x": 10,
    "z": 14,
    "next": [
@@ -673,7 +679,7 @@
   },
   {
    "id": 47,
-   "type": "hitster",
+   "type": "film",
    "x": 9,
    "z": 14,
    "next": [
@@ -685,7 +691,7 @@
   },
   {
    "id": 48,
-   "type": "znaneOsoby",
+   "type": "hitster",
    "x": 8,
    "z": 14,
    "next": [
@@ -697,7 +703,7 @@
   },
   {
    "id": 49,
-   "type": "tabu",
+   "type": "znaneOsoby",
    "x": 7,
    "z": 14,
    "next": [
@@ -709,7 +715,7 @@
   },
   {
    "id": 50,
-   "type": "znaneOsoby",
+   "type": "hitster",
    "x": 6,
    "z": 14,
    "next": [
@@ -721,7 +727,7 @@
   },
   {
    "id": 51,
-   "type": "hitster",
+   "type": "film",
    "x": 5,
    "z": 14,
    "next": [
@@ -733,7 +739,7 @@
   },
   {
    "id": 52,
-   "type": "tabu",
+   "type": "znaneOsoby",
    "x": 4,
    "z": 14,
    "next": [
@@ -745,7 +751,7 @@
   },
   {
    "id": 53,
-   "type": "pubQuiz",
+   "type": "kalambury",
    "x": 4,
    "z": 13,
    "next": [
@@ -757,7 +763,7 @@
   },
   {
    "id": 54,
-   "type": "film",
+   "type": "quiz2026",
    "x": 4,
    "z": 12,
    "next": [
@@ -769,7 +775,7 @@
   },
   {
    "id": 55,
-   "type": "znaneOsoby",
+   "type": "hitster",
    "x": 4,
    "z": 11,
    "next": [
@@ -781,7 +787,7 @@
   },
   {
    "id": 56,
-   "type": "pubQuiz",
+   "type": "kalambury",
    "x": 4,
    "z": 10,
    "next": [
@@ -794,7 +800,7 @@
   },
   {
    "id": 57,
-   "type": "kalambury",
+   "type": "tabu",
    "x": 3,
    "z": 10,
    "next": [
@@ -806,7 +812,7 @@
   },
   {
    "id": 58,
-   "type": "film",
+   "type": "quiz2026",
    "x": 2,
    "z": 10,
    "next": [
@@ -830,7 +836,7 @@
   },
   {
    "id": 60,
-   "type": "pubQuiz",
+   "type": "kalambury",
    "x": 0,
    "z": 10,
    "next": [
@@ -842,7 +848,7 @@
   },
   {
    "id": 61,
-   "type": "znaneOsoby",
+   "type": "hitster",
    "x": 0,
    "z": 9,
    "next": [
@@ -866,7 +872,7 @@
   },
   {
    "id": 63,
-   "type": "film",
+   "type": "quiz2026",
    "x": 0,
    "z": 7,
    "next": [
@@ -878,7 +884,7 @@
   },
   {
    "id": 64,
-   "type": "kalambury",
+   "type": "tabu",
    "x": 0,
    "z": 6,
    "next": [
@@ -890,7 +896,7 @@
   },
   {
    "id": 65,
-   "type": "hitster",
+   "type": "film",
    "x": 0,
    "z": 5,
    "next": [
@@ -902,7 +908,7 @@
   },
   {
    "id": 66,
-   "type": "pubQuiz",
+   "type": "kalambury",
    "x": 0,
    "z": 4,
    "next": [
@@ -914,7 +920,7 @@
   },
   {
    "id": 67,
-   "type": "hitster",
+   "type": "film",
    "x": 0,
    "z": 3,
    "next": [
@@ -938,7 +944,7 @@
   },
   {
    "id": 69,
-   "type": "znaneOsoby",
+   "type": "hitster",
    "x": 0,
    "z": 1,
    "next": [
@@ -950,7 +956,7 @@
   },
   {
    "id": 70,
-   "type": "pubQuiz",
+   "type": "kalambury",
    "x": 8,
    "z": 1,
    "next": [
@@ -962,7 +968,7 @@
   },
   {
    "id": 71,
-   "type": "tabu",
+   "type": "znaneOsoby",
    "x": 8,
    "z": 2,
    "next": [
@@ -974,7 +980,7 @@
   },
   {
    "id": 72,
-   "type": "hitster",
+   "type": "film",
    "x": 8,
    "z": 3,
    "next": [
@@ -986,7 +992,7 @@
   },
   {
    "id": 73,
-   "type": "tabu",
+   "type": "znaneOsoby",
    "x": 8,
    "z": 4,
    "next": [
@@ -998,7 +1004,7 @@
   },
   {
    "id": 74,
-   "type": "pubQuiz",
+   "type": "kalambury",
    "x": 8,
    "z": 5,
    "next": [
@@ -1010,7 +1016,7 @@
   },
   {
    "id": 75,
-   "type": "tabu",
+   "type": "znaneOsoby",
    "x": 8,
    "z": 6,
    "next": [
@@ -1022,7 +1028,7 @@
   },
   {
    "id": 76,
-   "type": "film",
+   "type": "quiz2026",
    "x": 9,
    "z": 6,
    "next": [
@@ -1034,7 +1040,7 @@
   },
   {
    "id": 77,
-   "type": "hitster",
+   "type": "film",
    "x": 10,
    "z": 6,
    "next": [
@@ -1046,7 +1052,7 @@
   },
   {
    "id": 78,
-   "type": "kalambury",
+   "type": "tabu",
    "x": 11,
    "z": 6,
    "next": [
@@ -1058,7 +1064,7 @@
   },
   {
    "id": 79,
-   "type": "pubQuiz",
+   "type": "kalambury",
    "x": 12,
    "z": 6,
    "next": [
@@ -1082,7 +1088,7 @@
   },
   {
    "id": 81,
-   "type": "film",
+   "type": "quiz2026",
    "x": 12,
    "z": 8,
    "next": [
@@ -1094,7 +1100,7 @@
   },
   {
    "id": 82,
-   "type": "pubQuiz",
+   "type": "kalambury",
    "x": 12,
    "z": 9,
    "next": [
@@ -1106,7 +1112,7 @@
   },
   {
    "id": 83,
-   "type": "kalambury",
+   "type": "tabu",
    "x": 4,
    "z": 9,
    "next": [
@@ -1118,7 +1124,7 @@
   },
   {
    "id": 84,
-   "type": "hitster",
+   "type": "film",
    "x": 4,
    "z": 8,
    "next": [
@@ -1130,7 +1136,7 @@
   },
   {
    "id": 85,
-   "type": "znaneOsoby",
+   "type": "hitster",
    "x": 4,
    "z": 7,
    "next": [
@@ -1154,7 +1160,7 @@
   },
   {
    "id": 87,
-   "type": "film",
+   "type": "quiz2026",
    "x": 4,
    "z": 5,
    "next": [
@@ -1166,7 +1172,7 @@
   },
   {
    "id": 88,
-   "type": "hitster",
+   "type": "film",
    "x": 4,
    "z": 4,
    "next": [
@@ -1178,7 +1184,7 @@
   },
   {
    "id": 89,
-   "type": "kalambury",
+   "type": "tabu",
    "x": 3,
    "z": 4,
    "next": [
@@ -1190,7 +1196,7 @@
   },
   {
    "id": 90,
-   "type": "znaneOsoby",
+   "type": "hitster",
    "x": 2,
    "z": 4,
    "next": [
@@ -1202,7 +1208,7 @@
   },
   {
    "id": 91,
-   "type": "hitster",
+   "type": "film",
    "x": 1,
    "z": 4,
    "next": [
@@ -1214,7 +1220,7 @@
   },
   {
    "id": 92,
-   "type": "hitster",
+   "type": "film",
    "x": 19,
    "z": 6,
    "next": [
@@ -1226,7 +1232,7 @@
   },
   {
    "id": 93,
-   "type": "tabu",
+   "type": "znaneOsoby",
    "x": 20,
    "z": 6,
    "next": [
@@ -1238,7 +1244,7 @@
   },
   {
    "id": 94,
-   "type": "znaneOsoby",
+   "type": "hitster",
    "x": 21,
    "z": 6,
    "next": [
@@ -1250,7 +1256,7 @@
   },
   {
    "id": 95,
-   "type": "film",
+   "type": "quiz2026",
    "x": 21,
    "z": 7,
    "next": [
@@ -1262,7 +1268,7 @@
   },
   {
    "id": 96,
-   "type": "tabu",
+   "type": "znaneOsoby",
    "x": 21,
    "z": 8,
    "next": [
@@ -1274,7 +1280,7 @@
   },
   {
    "id": 97,
-   "type": "kalambury",
+   "type": "tabu",
    "x": 21,
    "z": 9,
    "next": [
@@ -1286,7 +1292,7 @@
   },
   {
    "id": 98,
-   "type": "znaneOsoby",
+   "type": "hitster",
    "x": 21,
    "z": 10,
    "next": [
@@ -1298,7 +1304,7 @@
   },
   {
    "id": 99,
-   "type": "tabu",
+   "type": "znaneOsoby",
    "x": 20,
    "z": 10,
    "next": [
@@ -1310,7 +1316,7 @@
   },
   {
    "id": 100,
-   "type": "kalambury",
+   "type": "tabu",
    "x": 19,
    "z": 10,
    "next": [

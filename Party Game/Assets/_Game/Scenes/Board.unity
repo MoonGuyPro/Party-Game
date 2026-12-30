@@ -292,6 +292,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PartyGame.KeyboardController
   turns: {fileID: 0}
   cameraRig: {fileID: 0}
+  phones: {fileID: 0}
 --- !u!114 &434587077
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -304,7 +305,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ab317fc62ab71b34e95e8dc07d89af31, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PartyGame.TurnManager
-  config: {fileID: 0}
+  config: {fileID: 11400000, guid: 41644e883a0f2644a8b80295a8e86ac6, type: 2}
   board: {fileID: 999065489}
   cameraRig: {fileID: 604376047}
 --- !u!4 &434587078

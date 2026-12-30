@@ -6,13 +6,14 @@ CATEGORIES = [
     # id, display name, color, kind
     ("start",      "Start",        "#F5F5F5", "start"),
     ("ktoWiecej",  "Kto więcej",   "#FF8C1A", "common"),
-    ("pubQuiz",    "Pub quiz",     "#2F80ED", "category"),
+    ("pubQuiz",    "Pub quiz",     "#2F80ED", "off"),  # not on the board for now; "category" brings it back
     ("kalambury",  "Kalambury",    "#27AE60", "category"),
     ("tabu",       "Tabu",         "#EB5757", "category"),
     ("znaneOsoby", "Znane osoby",  "#9B51E0", "category"),
     ("piosenki",   "Piosenki",     "#FF5FA2", "common"),
     ("hitster",    "Hitster",      "#17C3B2", "category"),
     ("film",       "Film",         "#8B5A2B", "category"),
+    ("quiz2026",   "Quiz 2026",    "#F2C94C", "category"),
     ("kielon",     "Kielon",       "#B6E33A", "drink"),
     ("wyzwanie",   "Wyzwanie",     "#8E1B3A", "pool"),
     ("znakZapytania", "?",          "#4B4B5C", "mystery"),

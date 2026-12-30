@@ -64,6 +64,108 @@ MonoBehaviour:
     timeSeconds: 0
     cardSource: 
     topics: []
+  filmCategoryId: film
+  films:
+  - title: Shrek (2001)
+    platforms:
+    - Netflix
+    - Prime Video
+  - title: "Jak wytresowa\u0107 smoka (2010)"
+    platforms:
+    - Netflix
+    - Prime Video
+  - title: Kung Fu Panda (2008)
+    platforms:
+    - Netflix
+    - Prime Video
+  - title: Epoka lodowcowa (2002)
+    platforms:
+    - Netflix
+    - Disney+
+  - title: Minionki (2015)
+    platforms:
+    - Prime Video
+    - Disney+
+  - title: Madagaskar (2005)
+    platforms:
+    - Prime Video
+  - title: "Kr\xF3l Lew (1994)"
+    platforms:
+    - Disney+
+  - title: Kraina lodu (2013)
+    platforms:
+    - Disney+
+  - title: Toy Story (1995)
+    platforms:
+    - Disney+
+  - title: Gdzie jest Nemo? (2003)
+    platforms:
+    - Disney+
+  - title: Auta (2006)
+    platforms:
+    - Disney+
+  - title: "Potwory i sp\xF3\u0142ka (2001)"
+    platforms:
+    - Disney+
+  - title: Aladyn (1992)
+    platforms:
+    - Disney+
+  - title: Ratatuj (2007)
+    platforms:
+    - Disney+
+  - title: "W g\u0142owie si\u0119 nie mie\u015Bci (2015)"
+    platforms:
+    - Disney+
+  - title: "Podziemny kr\u0105g (1999)"
+    platforms:
+    - Netflix
+    - HBO Max
+  - title: "W\u0142adca Pier\u015Bcieni: Dru\u017Cyna Pier\u015Bcienia (2001)"
+    platforms:
+    - Prime Video
+    - Disney+
+    - HBO Max
+  - title: Matrix (1999)
+    platforms:
+    - Prime Video
+  - title: Gladiator (2000)
+    platforms:
+    - Prime Video
+  - title: Park Jurajski (1993)
+    platforms:
+    - Prime Video
+  - title: Incepcja (2010)
+    platforms:
+    - HBO Max
+  - title: Mroczny Rycerz (2008)
+    platforms:
+    - HBO Max
+  - title: Titanic (1997)
+    platforms:
+    - Disney+
+  - title: 'Gwiezdne wojny: Nowa nadzieja (1977)'
+    platforms:
+    - Disney+
+  - title: Avatar (2009)
+    platforms:
+    - Disney+
+  - title: Interstellar (2014)
+    platforms:
+    - Prime Video
+    - HBO Max
+  - title: "Harry Potter i Kamie\u0144 Filozoficzny (2001)"
+    platforms:
+    - Prime Video
+    - HBO Max
+  - title: Joker (2019)
+    platforms:
+    - Netflix
+  - title: Wilk z Wall Street (2013)
+    platforms:
+    - Prime Video
+  - title: "Piraci z Karaib\xF3w: Kl\u0105twa Czarnej Per\u0142y (2003)"
+    platforms:
+    - Disney+
   drawnWordsCategoryId: znaneOsoby
   drawnWords:
   - Lewy
@@ -139,6 +241,270 @@ MonoBehaviour:
   pointsEntryCategoryIds:
   - gambling
   - poker
+  quizCategoryId: quiz2026
+  quizPhotos: 3
+  quizPoints: 12
+  quizShowMonths: 0
+  quizEvents:
+  - caption: Porwanie Maduro
+    month: 1
+    image: 01-01.jpg
+  - caption: Akty Epsteina
+    month: 1
+    image: 01-02.jpg
+  - caption: "Remsua \u201Enie wspiera\u201D hazardu"
+    month: 1
+    image: 01-03.jpg
+  - caption: Wyjscie ostatniego sezonu Stranger Things
+    month: 1
+    image: 01-04.jpg
+  - caption: Ekipa multiverse
+    month: 1
+    image: 01-05.jpg
+  - caption: "Mak\xF3wka kupuje audi Q5"
+    month: 1
+    image: 01-06.jpg
+  - caption: "Par\xF3weczki kajzereczki czteropak"
+    month: 1
+    image: 01-07.jpg
+  - caption: Zimowe igrzyska olimpijskie
+    month: 2
+    image: 02-01.jpg
+  - caption: Zamieszki w Meksyku po zlikwidowaniu bossa narkotykowego
+    month: 2
+    image: 02-02.jpg
+  - caption: Wielka bitwa Friza i Mai z dzikami
+    month: 2
+    image: 02-03.jpg
+  - caption: Atak USA na Iran
+    month: 3
+    image: 03-01.jpg
+  - caption: "Kim Dzong Un wygra\u0142 wybory w Korei P\xF3\u0142nocnej"
+    month: 3
+    image: 03-02.jpg
+  - caption: "Polska przegrywa ze szwecj\u0105 w bara\u017Cach"
+    month: 3
+    image: 03-03.jpg
+  - caption: "Young Leosia rozstaje si\u0119 z Kacprem B\u0142o\u0144skim"
+    month: 3
+    image: 03-04.jpg
+  - caption: Edward Warchocki podbija internet
+    month: 3
+    image: 03-05.jpg
+  - caption: "\u015Amier\u0107 Maszy"
+    month: 3
+    image: 03-06.jpg
+  - caption: Filip nie pozwala na wojne
+    month: 3
+    image: 03-07.jpg
+  - caption: Akcja Cancer Fighters
+    month: 4
+    image: 04-01.jpg
+  - caption: Misja Artemis 2
+    month: 4
+    image: 04-02.jpg
+  - caption: Dis okiego i Kinny Zimmera
+    month: 4
+    image: 04-03.jpg
+  - caption: "Zako\u0144czenie dzia\u0142alno\u015Bci Ostatniego Pokolenia"
+    month: 4
+    image: 04-04.jpg
+  - caption: "Victor Orban traci w\u0142adz\u0119 na W\u0119grzech"
+    month: 4
+    image: 04-05.jpg
+  - caption: "Kr\xF3l latino og\u0142asza otwarcie 6 nowych stacji benzynowych"
+    month: 4
+    image: 04-06.jpg
+  - caption: Dis trenuje sporty walki od 7 lat
+    month: 4
+    image: 04-07.jpg
+  - caption: "P\u0142aka\u0142"
+    month: 4
+    image: 04-08.jpg
+  - caption: "Ja og\xF3lnie z P\u0142ocka jestem"
+    month: 4
+    image: 04-09.jpg
+  - caption: Lewy odchodzi z Barcelony
+    month: 5
+    image: 05-01.jpg
+  - caption: "Psg wygrywa lige mistrz\xF3w"
+    month: 5
+    image: 05-02.jpg
+  - caption: "Bu\u0142garia wygrywa Eurowizje"
+    month: 5
+    image: 05-03.jpg
+  - caption: "Pan J\xF3zef Peruga podchodzi do matury po raz 3"
+    month: 5
+    image: 05-04.jpg
+  - caption: "\u0141atwogang jedzie na rowerze przez ca\u0142\u0105 polske"
+    month: 5
+    image: 05-05.jpg
+  - caption: "Start Mi\u0119czak\xF3w"
+    month: 5
+    image: 05-06.jpg
+  - caption: "Afera w Szpitalu Po\u0142udniowym"
+    month: 5
+    image: 05-07.jpg
+  - caption: "Mistrzostwa \u015Bwiata"
+    month: 6
+    image: 06-01.jpg
+  - caption: "2 miejsce Chwali\u0144skiej na Rolland Garrosie"
+    month: 6
+    image: 06-02.jpg
+  - caption: Gala ufc na urodziny Trumpa
+    month: 6
+    image: 06-03.jpg
+  - caption: "5 Edycja Sabota\u017Cysty"
+    month: 6
+    image: 06-04.jpg
+  - caption: "Mak\xF3wka pokonuje po\u0142owe Iron Mana"
+    month: 6
+    image: 06-05.jpg
+  - caption: Toy story 5
+    month: 6
+    image: 06-06.jpg
+  - caption: "Gangi kukirin\xF3w"
+    month: 7
+    image: 07-01.jpg
+  - caption: Narodziny 2 dziecka Friza
+    month: 7
+    image: 07-02.jpg
+  - caption: "Ward\u0119dze rodzi si\u0119 dziecko"
+    month: 7
+    image: 07-03.jpg
+  - caption: "Andrew Tate w wi\u0119zieniu"
+    month: 7
+    image: 07-04.jpg
+  - caption: Premiera Odysei
+    month: 7
+    image: 07-05.jpg
+  - caption: "Prime D\u017Cord\u017Co Automatovicia Dr. Setkera"
+    month: 7
+    image: 07-06.jpg
+  - caption: "Sp\u0142yweczka"
+    month: 7
+    image: 07-07.jpg
+  - caption: "Ch\u0142opak z warszawy wygra\u0142 p\xF3\u0142 miliona z\u0142otych
+      w aplikacji mobilnej"
+    month: 7
+    image: 07-08.jpg
+  - caption: "Stachu Jones nie \u017Cyje"
+    month: 8
+    image: 08-01.jpg
+  - caption: "Ch\u0142op przep\u0142yn\u0105\u0142 Ba\u0142tyk"
+    month: 8
+    image: 08-02.jpg
+  - caption: "Ca\u0142kowite za\u0107mienie s\u0142o\u0144ca"
+    month: 8
+    image: 08-03.jpg
+  - caption: "Mr Beast wzi\u0105\u0142 \u015Blub"
+    month: 8
+    image: 08-04.jpg
+  - caption: Zadyma w Ceucie
+    month: 8
+    image: 08-05.jpg
+  - caption: "\u015Alub Hajzera"
+    month: 9
+    image: 09-01.jpg
+  - caption: Podcast Hajzera i Bianki
+    month: 9
+    image: 09-02.jpg
+  - caption: Patec wchodzi na 2 niezdobyte szczyty
+    month: 9
+    image: 09-03.jpg
+  - caption: "Trend na zatrzymywanie si\u0119 na torach mi\u0119dzy rogatkami"
+    month: 9
+    image: 09-04.jpg
+  - caption: Czekotubka
+    month: 9
+    image: 09-05.jpg
+  - caption: Mikrocypek nagrywa piosenke z Popkiem
+    month: 9
+    image: 09-06.jpg
+  - caption: Prezentacja Srajfona 18
+    month: 9
+    image: 09-07.jpg
+  - caption: Koniec projektu Szpont/Faza
+    month: 9
+    image: 09-08.jpg
+  - caption: "Zadyma pod Trybuna\u0142em"
+    month: 10
+    image: 10-01.jpg
+  - caption: "Ataki no\u017Cownik\xF3w"
+    month: 10
+    image: 10-02.jpg
+  - caption: "Protesty student\xF3w we Francji"
+    month: 10
+    image: 10-03.jpg
+  - caption: "Leo Messi ko\u0144czy karier\u0119"
+    month: 10
+    image: 10-04.jpg
+  - caption: "Pizza Ksi\u0105\u017Cula"
+    month: 10
+    image: 10-05.jpg
+  - caption: "Lataj\u0105ca Tesla"
+    month: 10
+    image: 10-06.jpg
+  - caption: Mafia Friza
+    month: 10
+    image: 10-07.jpg
+  - caption: "Po\u0142\u0105czenie Uniwers\xF3w"
+    month: 10
+    image: 10-08.jpg
+  - caption: "Andziaks nie chce p\u0142aci\u0107 podatk\xF3w w Polsce"
+    month: 10
+    image: 10-09.jpg
+  - caption: "Kamil Kovalenko przewodnicz\u0105cym PO"
+    month: 10
+    image: 10-10.jpg
+  - caption: "Co by\u015B zrobi\u0142?"
+    month: 10
+    image: 10-11.jpg
+  - caption: Zaraz Umre
+    month: 10
+    image: 10-12.jpg
+  - caption: Zamach w Krakowie
+    month: 11
+    image: 11-01.jpg
+  - caption: Premiera Akademii Pana Kleksa
+    month: 11
+    image: 11-02.jpg
+  - caption: Premiera GTA 6
+    month: 11
+    image: 11-03.jpg
+  - caption: "Ronaldo ko\u0144czy karier\u0119 w reprezentacji"
+    month: 11
+    image: 11-04.jpg
+  - caption: "Szef Nvidi zdradza \u017Cone"
+    month: 11
+    image: 11-05.jpg
+  - caption: Patison jako nowy Bond
+    month: 11
+    image: 11-06.jpg
+  - caption: Ja pierdole
+    month: 11
+    image: 11-07.jpg
+  - caption: Taco Bell otwiera restauracje w Polsce
+    month: 11
+    image: 11-08.jpg
+  - caption: Zatrzymanie Dr. Setkera na streamie
+    month: 11
+    image: 11-09.jpg
+  - caption: "Demokraci wygrywaj\u0105 Midterm"
+    month: 11
+    image: 11-10.jpg
+  - caption: Hejtujesz Kukirina?
+    month: 12
+    image: 12-01.jpg
+  - caption: Memy z Markiem Wochem
+    month: 12
+    image: 12-02.jpg
+  - caption: "Mak\xF3wce lata jajo"
+    month: 12
+    image: 12-03.jpg
+  - caption: Mr Beast show w Koloseum
+    month: 12
+    image: 12-04.jpg
   hitsterCategoryId: hitster
   hitsterStartYears: 5
   hitsterYearMin: 1950
@@ -207,7 +573,8 @@ MonoBehaviour:
     targetsOpponent: 1
   - id: wymiana
     name: Wymiana
-    description: "Po wyl\u0105dowaniu na polu, zanim zaczniecie gra\u0107, zamieniacie wylosowan\u0105 kategori\u0119 na inn\u0105, losow\u0105."
+    description: "Po wyl\u0105dowaniu na polu, zanim zaczniecie gra\u0107, zamieniacie
+      wylosowan\u0105 kategori\u0119 na inn\u0105, losow\u0105."
     price: 10
     effect: 4
     turns: 1
@@ -276,6 +643,7 @@ MonoBehaviour:
   familiadaPoints: 50
   familiadaErrors: 3
   familiadaNextTeamErrors: 3
+  familiadaRows: 5
   familiadaQuestions:
   - question: "Co zawodnik najcz\u0119\u015Bciej robi po wygranej walce?"
     answers:
@@ -1081,9 +1449,12 @@ MonoBehaviour:
   - Gry
   - Aktorzy
   - Bajki
+  - Postacie z bajek
   - Miasta
   - "Wied\u017Amin"
   floorTopicChoices: 2
+  floorSeconds: 30
+  floorPassSeconds: 3
   rouletteCategoryId: ruletka
   rouletteSpins: 1
   rouletteSpinSeconds: 9
