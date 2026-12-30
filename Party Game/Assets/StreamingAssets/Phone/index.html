@@ -534,7 +534,7 @@
     wasMine = active;
 
     // Rebuild the screen only when what it shows changes
-    var key = [s.mine, s.phase, s.dice, s.steps, s.info, s.activeName, JSON.stringify(s.options), s.chips >= s.crownPrice, s.speech, s.phase === 'shop' ? s.chips + JSON.stringify(s.items) : '', s.roulette ? s.chips + JSON.stringify(s.roulette) : '', s.words ? s.wordsDevice + JSON.stringify(s.words) : '', s.swap, s.guess, s.films ? s.platform + JSON.stringify(s.films) : ''].join('|');
+    var key = [s.mine, s.phase, s.dice, s.steps, s.info, s.activeName, JSON.stringify(s.options), s.chips >= s.crownPrice, s.speech, s.phase === 'shop' ? s.chips + JSON.stringify(s.items) : '', s.roulette ? s.chips + JSON.stringify(s.roulette) : '', s.words ? s.wordsDevice + JSON.stringify(s.words) : '', s.photo, s.passing, s.answer, s.swap, s.guess, s.films ? s.platform + JSON.stringify(s.films) : ''].join('|');
     updateClock(s);
     if (key === lastKey) return;
     lastKey = key;
@@ -561,6 +561,28 @@
       again.style.cssText = 'min-height:64px;padding:0 24px;border-radius:18px;font-size:18px;font-weight:800';
       again.onclick = function () { again.disabled = true; send('filmRedraw'); };
       main.appendChild(again);
+      return;
+    }
+
+    if (s.phase === 'floorDuel') {
+      main.appendChild(el('div', 'headline', s.mine ? 'Zgadujecie!' : 'Zgadują przeciwnicy'));
+      var fc = el('div', 'clock'); fc.id = 'clock';
+      if (!s.mine) main.appendChild(el('div', 'label', 'Wasz czas (stoi):'));
+      main.appendChild(fc);
+      updateClock(s);
+      if (!s.mine) {
+        main.appendChild(el('div', 'label', 'Poprawna odpowiedź:'));
+        var an = el('div', 'headline', s.answer); an.style.cssText = 'color:#FFD24A;font-size:40px;overflow-wrap:anywhere';
+        main.appendChild(an);
+        main.appendChild(el('div', 'label', 'Sprawdzajcie, czy dobrze zgadli. Nie podpowiadajcie!'));
+        return;
+      }
+      var ok = el('button', 'roll', 'ZGADLIŚMY'); ok.style.cssText += 'background:#2e9e4f;font-size:34px' + (s.passing ? ';opacity:.35' : ''); ok.disabled = s.passing;
+      var ps = el('button', 'no', s.passing ? 'Zaraz następne zdjęcie…' : 'PAS (−3 s)');
+      ps.style.cssText = 'min-height:80px;width:100%;max-width:480px;border-radius:20px;font-size:24px;font-weight:800'; ps.disabled = s.passing;
+      ok.onclick = function () { ok.disabled = ps.disabled = true; send('floorOk:' + s.photo); };
+      ps.onclick = function () { ok.disabled = ps.disabled = true; send('floorPass:' + s.photo); };
+      main.appendChild(ok); main.appendChild(ps);
       return;
     }
 

@@ -340,6 +340,10 @@ namespace PartyGame
         [Tooltip("Topics for The Floor; the choosing team picks one of floorTopicChoices random ones.")]
         public string[] floorTopics = { "E-sportowcy", "Gry", "Aktorzy", "Bajki", "Miasta", "Wiedźmin" };
         public int floorTopicChoices = 2;
+        [Tooltip("Clock of each team in topics that have photos (StreamingAssets/TheFloor/topic name).")]
+        public int floorSeconds = 30;
+        [Tooltip("How long the answer is shown after a pass; the clock keeps running.")]
+        public float floorPassSeconds = 3f;
 
         [Header("Roulette (common and casino)")]
         public string rouletteCategoryId = "ruletka";

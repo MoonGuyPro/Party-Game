@@ -41,7 +41,7 @@ namespace PartyGame
             }
             if (turns.Phase == TurnPhase.Setup) return; // MenuView draws the start menu
             if (turns.Board == null || turns.Board.Data == null || turns.Pawns.Count == 0) return;
-            if (turns.Roulette != null || turns.Familiada != null) return; // their own views cover the whole screen
+            if (turns.Roulette != null || turns.Familiada != null || turns.FloorDuel != null) return; // their own views cover the whole screen
 
             var cfg = turns.Config;
             int active = turns.ActiveTeam;

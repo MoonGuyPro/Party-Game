@@ -159,6 +159,12 @@ namespace PartyGame
                 case "path":
                     if (parts.Length > 1 && int.TryParse(parts[1], out int opt)) turns.ChoosePath(opt, team);
                     break;
+                case "floorOk":
+                    if (parts.Length > 1 && int.TryParse(parts[1], out int okNumber)) turns.FloorCorrect(okNumber, team);
+                    break;
+                case "floorPass":
+                    if (parts.Length > 1 && int.TryParse(parts[1], out int passNumber)) turns.FloorPass(passNumber, team);
+                    break;
                 case "floor":
                     if (parts.Length > 1 && int.TryParse(parts[1], out int floorIdx)) turns.ChooseFloorTopic(floorIdx, team);
                     break;
@@ -213,11 +219,14 @@ namespace PartyGame
             bool mine = choosing ? turns.CommonChooser == team : !common && active == team;
             var roulette = turns.Roulette;
             if (roulette != null) mine = roulette.Plays(team);
+            var duel = turns.FloorDuel is { Stage: FloorStage.Running } running ? running : null;
+            if (duel != null) mine = duel.Team == team;
             var ts = turns.Teams[team];
 
             string phase = turns.Phase switch
             {
                 _ when roulette != null => "roulette",
+                _ when duel != null => "floorDuel",
                 TurnPhase.CasinoGame => "casinoGame",
                 TurnPhase.Landed when turns.Words == WordSource.Choosing => "wordChoice",
                 TurnPhase.Landed when turns.Words == WordSource.Drawn => "wordReady",
@@ -299,6 +308,14 @@ namespace PartyGame
             sb.Append("],");
             if (roulette != null && roulette.Plays(team)) AppendRoulette(sb, roulette, team);
 
+            if (duel != null)
+            {
+                Prop(sb, "timeLeft", Mathf.CeilToInt(duel.TimeLeft(team == duel.Players[0] ? 0 : 1))); sb.Append(',');
+                Prop(sb, "photo", duel.Number); sb.Append(',');
+                Prop(sb, "passing", duel.Passing); sb.Append(',');
+                // The opponents check the answer, so only their phone gets it
+                if (!mine) { Prop(sb, "answer", duel.Answer); sb.Append(','); }
+            }
             if (mine && phase is "wordChoice" or "wordReady" or "words")
             {
                 Prop(sb, "wordCount", turns.ActiveRule.maxAnswers); sb.Append(',');

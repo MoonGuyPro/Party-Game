@@ -193,6 +193,16 @@ namespace PartyGame
                             turns.ChooseFloorTopic(i);
                     break;
 
+                case TurnPhase.CommonRound when turns.FloorDuel != null:
+                    if (Pressed(kb, Key.Space, Key.Enter, Key.NumpadEnter))
+                    {
+                        if (turns.FloorDuel.Stage == FloorStage.Ready) turns.FloorStart();
+                        else if (turns.FloorDuel.Stage == FloorStage.Running) turns.FloorCorrect(turns.FloorDuel.Number);
+                        else turns.FinishCommonRound();
+                    }
+                    else if (kb.pKey.wasPressedThisFrame) turns.FloorPass(turns.FloorDuel.Number);
+                    break;
+
                 case TurnPhase.CommonRound when turns.Familiada != null:
                     bool next = Pressed(kb, Key.Space, Key.Enter, Key.NumpadEnter);
                     if (turns.AwardDone) { if (next) turns.FinishCommonRound(); break; }

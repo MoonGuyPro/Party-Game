@@ -59,6 +59,8 @@ namespace PartyGame
 
             list.Add(new SettingEntry { key = "familiada.points", group = Name(cfg.familiadaCategoryId), label = "Punkty dla drużyny", value = cfg.familiadaPoints, min = 0, max = 500, step = 5 });
 
+            list.Add(new SettingEntry { key = "floor.time", group = Name(cfg.floorCategoryId), label = "Czas drużyny w sekundach (zdjęcia)", value = cfg.floorSeconds, min = 5, max = 600, step = 5 });
+
             foreach (var r in cfg.commonAwardRules)
             {
                 if (r.categoryId == cfg.familiadaCategoryId) continue; // fixed prize above
@@ -107,6 +109,9 @@ namespace PartyGame
                         break;
                     case "ktoWiecej":
                         if (k[1] == "points") cfg.ktoWiecejPoints = v; else cfg.ktoWiecejSeconds = v;
+                        break;
+                    case "floor":
+                        cfg.floorSeconds = v;
                         break;
                     case "familiada":
                         cfg.familiadaPoints = v;

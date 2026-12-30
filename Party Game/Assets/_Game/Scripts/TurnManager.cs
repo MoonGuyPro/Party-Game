@@ -93,6 +93,7 @@ namespace PartyGame
         void Awake()
         {
             if (config == null) config = GameConfig.CreateDefault();
+            Application.runInBackground = true; // phones have to work also when the window is not focused
             // Work on a copy so menu settings never overwrite the asset
             defaultConfig = config;
             config = Instantiate(defaultConfig);
@@ -100,6 +101,7 @@ namespace PartyGame
             if (FindAnyObjectByType<PhoneServer>() == null) gameObject.AddComponent<PhoneServer>();
             if (FindAnyObjectByType<RouletteView>() == null) gameObject.AddComponent<RouletteView>();
             if (FindAnyObjectByType<FamiliadaView>() == null) gameObject.AddComponent<FamiliadaView>();
+            if (FindAnyObjectByType<FloorView>() == null) gameObject.AddComponent<FloorView>();
             if (FindAnyObjectByType<DebugConsole>() == null) gameObject.AddComponent<DebugConsole>();
             if (FindAnyObjectByType<MenuView>() == null) gameObject.AddComponent<MenuView>();
             if (cameraRig == null && Camera.main != null)
@@ -208,6 +210,11 @@ namespace PartyGame
         {
             if (Notice != null && Time.time > noticeUntil) { Notice = null; Notify(); }
             if (Phase == TurnPhase.Timing && Time.time >= timerEnd) StopTimer();
+            if (FloorDuel != null && FloorDuel.Tick(Time.deltaTime))
+            {
+                if (FloorDuel.Stage == FloorStage.Done) SelectAwardTeam(FloorDuel.Winner);
+                Notify();
+            }
             if (KwStage == KtoWiecejStage.Timing && Time.time >= kwTimerEnd) StopKtoWiecejTimer();
             if (Roulette != null && Roulette.Stage == RouletteStage.Spinning && Time.time >= Roulette.SpinStart + config.rouletteSpinSeconds)
             {
@@ -283,6 +290,9 @@ namespace PartyGame
             int space = command.LastIndexOf(' ');
             if (space > 0 && int.TryParse(command.Substring(space + 1), out number)) command = command.Substring(0, space).Trim();
             var category = FindDebugCategory(command);
+            // A topic of The Floor, e.g. "aktorzy"
+            string floorTopic = category != null ? null : Array.Find(config.floorTopics, t => AnswerMatcher.Plain(t) == AnswerMatcher.Plain(command));
+            if (floorTopic != null) category = board.Data.GetCategory(config.floorCategoryId);
             if (category == null) return $"Nie znam kategorii: {command.Replace("<", "").Replace(">", "")}";
             if (number != 0)
             {
@@ -301,6 +311,7 @@ namespace PartyGame
             {
                 CommonChooser = PickCommonChooser();
                 StartCommonCategory(category, number);
+                if (floorTopic != null) { SetFloorTopic(floorTopic); Notify(); }
             }
             else if (category == CasinoCategory)
             {
@@ -336,6 +347,7 @@ namespace PartyGame
             ClearFilms();
             Roulette = null;
             Familiada = null;
+            FloorDuel = null;
             FloorTopic = null;
             floorOptions.Clear();
             KwStage = KtoWiecejStage.PickTeam;
@@ -970,6 +982,7 @@ namespace PartyGame
             if (CommonItems != null && !ItemsDone) return false;
             foreach (var t in teams) t.lastGain = 0;
             Familiada = null;
+            FloorDuel = null;
             FloorTopic = null;
             floorOptions.Clear();
             CommonCategory = null;
@@ -1052,6 +1065,7 @@ namespace PartyGame
 
         void StartFloor()
         {
+            FloorDuel = null;
             FloorTopic = null;
             floorOptions.Clear();
             var pool = new List<string>();
@@ -1065,11 +1079,66 @@ namespace PartyGame
         {
             if (!NeedsFloorTopic || option < 0 || option >= floorOptions.Count) return false;
             if (team != HostTeam && team != CommonChooser) return false;
-            FloorTopic = lastFloorTopic = floorOptions[option];
+            SetFloorTopic(floorOptions[option]);
             Debug.Log($"[TurnManager] The Floor: {config.teams[CommonChooser].name} wybiera kategorię {FloorTopic}");
             Notify();
             return true;
         }
+
+        // Topics with photos are played as a duel, the others are run by the host
+
+        /// <summary>The running photo duel, or null.</summary>
+        public FloorDuel FloorDuel { get; private set; }
+        readonly HashSet<string> usedPhotos = new();
+
+        void SetFloorTopic(string topic)
+        {
+            FloorTopic = lastFloorTopic = topic;
+            FloorDuel = null;
+            var photos = FloorDuel.FindPhotos(topic);
+            if (photos.Count < 3) return;
+            int first = CommonChooser;
+            int second = turnOrder[(turnOrder.IndexOf(first) + 1) % turnOrder.Count];
+            string last = null;
+            FloorDuel = new FloorDuel(first, second, config.floorSeconds, config.floorPassSeconds, () =>
+            {
+                // No repeats, also between rounds, until every photo has been shown
+                var free = photos.FindAll(p => !usedPhotos.Contains(p));
+                if (free.Count == 0)
+                {
+                    foreach (var p in photos) usedPhotos.Remove(p);
+                    free = photos.FindAll(p => p != last && p != FloorDuel?.Photo);
+                }
+                last = free[UnityEngine.Random.Range(0, free.Count)];
+                usedPhotos.Add(last);
+                return last;
+            });
+        }
+
+        public bool FloorStart(int team = HostTeam)
+        {
+            if (FloorDuel == null || team != HostTeam || !FloorDuel.Start()) return false;
+            Notify();
+            return true;
+        }
+
+        /// <summary>The guessing team (its phone) or the host confirms a correct answer. number: FloorDuel.Number the tap was made for.</summary>
+        public bool FloorCorrect(int number, int team = HostTeam)
+        {
+            if (!CanAnswerFloor(number, team) || !FloorDuel.Correct()) return false;
+            Notify();
+            return true;
+        }
+
+        public bool FloorPass(int number, int team = HostTeam)
+        {
+            if (!CanAnswerFloor(number, team) || !FloorDuel.Pass()) return false;
+            Notify();
+            return true;
+        }
+
+        bool CanAnswerFloor(int number, int team) =>
+            FloorDuel != null && number == FloorDuel.Number && (team == HostTeam || team == FloorDuel.Team);
 
         // Familiada: the game checks typed answers; at the end the host gives the fixed prize to one team
 

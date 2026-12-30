@@ -28,7 +28,7 @@ Menu nie zmienia pliku `GameConfig.asset`.
 | **Tab** | widok całej planszy / kamera za pionkiem, przywraca bazowy zoom |
 | **X** | użyj przedmiotu Wymiana po wylądowaniu na polu |
 | **Q** | pokaż / schowaj panel z kodami QR dla telefonów |
-| **~** | konsola debug: nazwa kategorii odpala ją od razu (`familiada`, `familiada 5` = pytanie nr 5, `kalambury`, `kasyno`…), liczba rusza pionek o tyle pól; Enter wykonuje, ~ lub Esc zamyka |
+| **~** | konsola debug: nazwa kategorii odpala ją od razu (`familiada`, `familiada 5` = pytanie nr 5, `aktorzy` = The Floor z tą kategorią, `kalambury`, `kasyno`…), liczba rusza pionek o tyle pól; Enter wykonuje, ~ lub Esc zamyka |
 
 Zasady kategorii i punktacji: [docs/Zasady.md](docs/Zasady.md).
 
@@ -74,6 +74,7 @@ Zasady kategorii i punktacji: [docs/Zasady.md](docs/Zasady.md).
 | `Roulette.cs`, `RouletteView.cs` | Ruletka: zakłady i wypłaty, koło i stół na głównym ekranie. |
 | `Familiada.cs`, `FamiliadaView.cs`, `FamiliadaQuestions.cs` | Familiada: przebieg i sprawdzanie odpowiedzi, tablica na ekranie, pytania. |
 | `DebugConsole.cs` | Konsola debug (~); komendy obsługuje `TurnManager.DebugCommand`. |
+| `FloorDuel.cs`, `FloorView.cs` | The Floor na zdjęciach: zegary drużyn i ekran. |
 | `TileIcons.cs` | Rysunki kategorii na polach (rysowane w kodzie, też na mapie w telefonie). |
 | `PhoneServer.cs`, `QrCode.cs` | Serwer kontrolerów na telefony (HTTP + WebSocket w sieci Wi-Fi) i kody QR. |
 | `HudView.cs` | HUD: tura, kostka, żetony i korony drużyn, propozycja kupna, wynik pola. |

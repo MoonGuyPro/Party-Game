@@ -189,7 +189,20 @@ Liczbę losowań w jednej grze (domyślnie 1) zmienisz w menu → **USTAWIENIA**
 
 ### The Floor
 
-Po wybraniu The Floor ta sama drużyna (najmniej żetonów) wybiera 1 z 2 losowych kategorii: E-sportowcy, Gry, Aktorzy, Bajki, Miasta, Wiedźmin (na telefonie, kliknięciem albo cyfrą). Potem drużyny na zmianę wymieniają rzeczy z tej kategorii, a MG klika zwycięzcę. Listę kategorii zmienisz w `GameConfig` → **Floor Topics**.
+Po wybraniu The Floor ta sama drużyna (najmniej żetonów) wybiera 1 z 2 losowych kategorii: E-sportowcy, Gry, Aktorzy, Bajki, Miasta, Wiedźmin (na telefonie, kliknięciem albo cyfrą). Listę kategorii zmienisz w `GameConfig` → **Floor Topics**.
+
+**Kategorie ze zdjęciami (na razie Aktorzy):**
+
+1. Zaczyna drużyna, która wybrała kategorię. MG klika **START** (Spacja) i pokazuje się pierwsze zdjęcie.
+2. Każda drużyna ma własny zegar 30 sekund. Czas leci tylko tej, która zgaduje.
+3. Gdy drużyna zgadnie, klika **ZGADLIŚMY** na telefonie (albo MG Spację). Jej czas staje, a przeciwnikom rusza z nowym zdjęciem. Przeciwnicy widzą na swoim telefonie poprawną odpowiedź do obecnego zdjęcia i sprawdzają, czy drużyna dobrze zgadła. Poprzednia odpowiedź pokazuje się też pod zdjęciem.
+4. **PAS** (telefon albo P) pokazuje odpowiedź na 3 sekundy. Czas dalej leci, potem jest następne zdjęcie dla tej samej drużyny.
+5. Zła odpowiedź nic nie kosztuje.
+6. Przegrywa drużyna, której skończy się czas. Druga dostaje 40 pkt.
+
+Zdjęcia leżą w `Assets/StreamingAssets/TheFloor/<nazwa kategorii>/`. Nazwa pliku (jpg albo png) to odpowiedź. Kategoria działa ze zdjęciami, gdy ma ich co najmniej 3. Czas zmienisz w menu → **USTAWIENIA** → Punktacja → The Floor. Źródła zdjęć: [Zdjecia.md](Zdjecia.md).
+
+**Kategorie bez zdjęć:** drużyny na zmianę wymieniają rzeczy z tej kategorii.
 
 1. MG prowadzi rundę poza grą.
 2. MG klika drużynę, która dostaje 40 pkt (albo 1–2), albo **NIKT** (0).
