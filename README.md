@@ -56,7 +56,7 @@ Zasady kategorii i punktacji: [docs/Zasady.md](docs/Zasady.md).
   ta sama kategoria wypada zwykle co 5–7 pól, nigdy na sąsiednich polach. Ten sam układ przy tych samych proporcjach.
 
 ## Korona i żetony
-- Każda drużyna zaczyna z 50 żetonami (spec). Korona kosztuje 100.
+- Każda drużyna zaczyna z 50 żetonami (spec). Korona kosztuje 150 (menu → USTAWIENIA → Korona).
 - Koronę można kupić **przechodząc** przez jej pole, nie trzeba wyrzucić dokładnej liczby oczek
   (spec [PROPOZYCJA], jak kielich w Pummel Party). Wyłącza to `buyCrownWhenPassing` w GameConfig.
 - Po zakupie korona przelatuje na losowy cokół oddalony o co najmniej 8 pól (w dowolną stronę) od kupującego.

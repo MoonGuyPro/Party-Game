@@ -99,6 +99,11 @@ namespace PartyGame
                     if (Pressed(kb, Key.N, Key.Escape)) turns.EnterCasino(false);
                     break;
 
+                case TurnPhase.MysteryChoice:
+                    for (int i = 0; i < turns.MysteryOptions.Count && i + 1 < DigitKeys.Length; i++)
+                        if (kb[DigitKeys[i + 1]].wasPressedThisFrame || kb[NumpadKeys[i + 1]].wasPressedThisFrame) { turns.ChooseMysteryCategory(i); break; }
+                    break;
+
                 case TurnPhase.CasinoGame:
                     for (int i = 0; i < turns.CasinoGames.Count && i + 1 < DigitKeys.Length; i++)
                         if (kb[DigitKeys[i + 1]].wasPressedThisFrame || kb[NumpadKeys[i + 1]].wasPressedThisFrame) { turns.ChooseCasinoGame(i); break; }

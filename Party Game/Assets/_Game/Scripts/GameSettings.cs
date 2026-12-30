@@ -78,6 +78,8 @@ namespace PartyGame
                 }
             }
 
+            list.Add(new SettingEntry { key = "crown.price", group = "Korona", label = "Cena korony", value = cfg.crownPrice, min = 0, max = 1000, step = 10 });
+
             foreach (var item in cfg.shopItems)
                 list.Add(new SettingEntry { key = $"shop.{item.id}.price", group = "Sklep — ceny przedmiotów", label = item.name, value = item.price, min = 0, max = 1000, step = 5 });
 
@@ -131,6 +133,9 @@ namespace PartyGame
                         if (award == null) break;
                         if (k[2] == "points") award.pointsPerAnswer = v; else award.maxAnswers = v;
                         break;
+                    case "crown":
+                        cfg.crownPrice = v;
+                        break;
                     case "shop":
                         int idx = cfg.ShopItemIndex(k[1]);
                         if (idx >= 0) cfg.shopItems[idx].price = v;
@@ -146,7 +151,7 @@ namespace PartyGame
 
         // Board distribution (percent of category tiles; start is not counted)
 
-        public static bool IsPlaced(CategoryDef c) => c.kind is "category" or "mystery";
+        public static bool IsPlaced(CategoryDef c) => c.kind == "category";
 
         public static List<SettingEntry> DescribeTiles(BoardData data)
         {
@@ -166,7 +171,7 @@ namespace PartyGame
                 if (!IsPlaced(c)) continue;
                 counts.TryGetValue(c.id, out int n);
                 int pct = total > 0 ? Mathf.RoundToInt(n * 100f / total) : 0;
-                list.Add(new SettingEntry { key = TilePrefix + c.id, group = "Plansza", label = c.kind == "mystery" ? "? (losowa)" : c.name, value = pct, min = 0, max = 100 });
+                list.Add(new SettingEntry { key = TilePrefix + c.id, group = "Plansza", label = c.name, value = pct, min = 0, max = 100 });
             }
             return list;
         }
@@ -210,6 +215,7 @@ namespace PartyGame
         /// Re-colours the board's tiles to match the counts, spreading each category evenly:
         /// tiles of the same category close to each other (by walking distance) are penalised,
         /// and swaps are tried (simulated annealing) until the layout is as even as it gets.
+        /// The "?" tiles are put over it later, see Board.UpdateMystery.
         /// </summary>
         public static void AssignTileTypes(BoardData data, Dictionary<string, int> counts, int seed)
         {

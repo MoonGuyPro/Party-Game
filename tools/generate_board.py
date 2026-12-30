@@ -15,7 +15,7 @@ CATEGORIES = [
     ("film",       "Film",         "#8B5A2B", "category"),
     ("quiz2026",   "Quiz 2026",    "#F2C94C", "category"),
     ("kielon",     "Kielon",       "#B6E33A", "drink"),
-    ("wyzwanie",   "Wyzwanie",     "#8E1B3A", "pool"),
+    ("wyzwanie",   "Wyzwanie",     "#8E1B3A", "off"),  # not in the game for now
     ("znakZapytania", "?",          "#4B4B5C", "mystery"),
     ("gambling",   "Black Jack",   "#1F1F1F", "common"),
     ("poker",      "Poker",        "#0B6E3A", "common"),
@@ -23,7 +23,10 @@ CATEGORIES = [
     ("theFloor",   "The Floor",    "#E65100", "common"),
     ("ruletka",    "Ruletka",      "#B71C1C", "common"),
 ]
-CAT_IDS = [c[0] for c in CATEGORIES if c[3] in ("category", "mystery")]
+# Tiles per category (100 without the start); the menu shows them as default percentages.
+# The game covers up to 20 of them with "?" (around the crown and at random), so about 80% stay visible
+TILE_COUNTS = {"quiz2026": 25, "kalambury": 17, "znaneOsoby": 17, "hitster": 17, "film": 12, "tabu": 12}
+CAT_IDS = [c[0] for c in CATEGORIES if c[3] == "category"]
 
 
 def walk(waypoints):
@@ -124,7 +127,8 @@ def clashes(types, i):
 
 # Balanced shuffle, then swap tiles until no neighbours share a category
 types = {0: "start"}
-bag = (CAT_IDS * 20)[:len(pool)]
+assert set(TILE_COUNTS) == set(CAT_IDS) and sum(TILE_COUNTS.values()) == len(pool), "TILE_COUNTS nie pasuje do kategorii i liczby pol"
+bag = [c for c in CAT_IDS for _ in range(TILE_COUNTS[c])]
 rng.shuffle(bag)
 types.update(zip(pool, bag))
 for _ in range(200000):

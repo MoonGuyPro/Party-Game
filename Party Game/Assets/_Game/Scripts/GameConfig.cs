@@ -120,11 +120,11 @@ namespace PartyGame
         [Header("Category rules")]
         public CategoryRule[] categoryRules =
         {
-            new() { categoryId = "kalambury",  pointsPerAnswer = 3, maxAnswers = 8, timeSeconds = 60 },
+            new() { categoryId = "kalambury",  pointsPerAnswer = 7, maxAnswers = 8, timeSeconds = 60 },
             new() { categoryId = "tabu",       pointsPerAnswer = 2, maxAnswers = 8, timeSeconds = 45 },
-            new() { categoryId = "znaneOsoby", pointsPerAnswer = 4, maxAnswers = 8, timeSeconds = 60 },
+            new() { categoryId = "znaneOsoby", pointsPerAnswer = 7, maxAnswers = 8, timeSeconds = 60 },
             new() { categoryId = "pubQuiz",    pointsPerAnswer = 5, maxAnswers = 5, timeSeconds = 0, cardSource = "", topics = new[] { "Historia", "Geografia", "Sport" } },
-            new() { categoryId = "film",       pointsPerAnswer = 15, maxAnswers = 2, timeSeconds = 0, cardSource = "" },
+            new() { categoryId = "film",       pointsPerAnswer = 12, maxAnswers = 2, timeSeconds = 0, cardSource = "" },
         };
 
         [Header("Film")]
@@ -183,10 +183,6 @@ namespace PartyGame
         public CategoryRule GetRule(string categoryId) =>
             categoryId == null ? null : Array.Find(categoryRules, r => r.categoryId == categoryId);
 
-        [Header("Question mark tile")]
-        [Tooltip("Category ids drawn at random when landing on a ? tile.")]
-        public string[] mysteryCategoryIds = { "wyzwanie" };
-
         [Header("Challenge")]
         public string challengeCategoryId = "wyzwanie";
         [Tooltip("Chips won on success and lost on failure.")]
@@ -210,7 +206,7 @@ namespace PartyGame
         [Tooltip("Photos the team places on the timeline, right or wrong; the first one, given for free, does not count.")]
         public int quizPhotos = 3;
         [Tooltip("For each photo in the right place.")]
-        public int quizPoints = 12;
+        public int quizPoints = 10;
         [Tooltip("Show months on the timeline during the game. Otherwise they appear only at the end.")]
         public bool quizShowMonths = false;
         public QuizEvent[] quizEvents = { };
@@ -221,7 +217,7 @@ namespace PartyGame
         public int hitsterYearMin = 1950;
         public int hitsterYearMax = 2025;
         public int hitsterSongs = 5;
-        public int hitsterPointsPerSong = 4;
+        public int hitsterPointsPerSong = 5;
 
         [Header("Phones")]
         [Tooltip("Phone controllers over Wi-Fi (QR code per team).")]
@@ -279,10 +275,16 @@ namespace PartyGame
         public int ShopItemIndex(string id) => Array.FindIndex(shopItems, i => i.id == id);
 
         [Header("Crown")]
-        public int crownPrice = 100;
+        public int crownPrice = 150;
         public bool buyCrownWhenPassing = true;
         [Tooltip("Min distance (in tiles, any direction) from the buyer for the next crown spot.")]
         public int crownMinRespawnDistance = 8;
+        [Tooltip("Every tile up to this far from the crown (any direction) is a ? tile while the crown stands there. 0 = none.")]
+        public int crownMysteryDistance = 5;
+        [Tooltip("This many tiles right behind them are never a ? tile, so the ones around the crown stand out.")]
+        public int crownMysteryGap = 2;
+        [Tooltip("How many ? tiles are on the board. The ones around the crown count too, the rest is drawn at random each time the crown moves.")]
+        public int mysteryTiles = 20;
 
         [Header("Common round")]
         [Tooltip("Category ids from board.json played by all teams after each round.")]
@@ -336,7 +338,7 @@ namespace PartyGame
         public CommonAwardRule[] commonAwardRules =
         {
             new() { categoryId = "familiada", pointsPerAnswer = 10, maxAnswers = 5 },
-            new() { categoryId = "theFloor",   pointsPerAnswer = 40, maxAnswers = 1 },
+            new() { categoryId = "theFloor",   pointsPerAnswer = 30, maxAnswers = 1 },
         };
 
         public CommonAwardRule GetCommonAward(string categoryId) =>
@@ -345,7 +347,7 @@ namespace PartyGame
         [Header("Familiada (common)")]
         public string familiadaCategoryId = "familiada";
         [Tooltip("Fixed prize for the team picked by the host, no matter how many answers were guessed.")]
-        public int familiadaPoints = 50;
+        public int familiadaPoints = 30;
         [Tooltip("Wrong answers that eliminate the team that starts.")]
         public int familiadaErrors = 3;
         [Tooltip("Wrong answers that eliminate each next team. 1 = one attempt, like on TV.")]
@@ -375,7 +377,7 @@ namespace PartyGame
         [Header("Common item rounds")]
         public CommonItemsRule[] commonItemsRules =
         {
-            new() { categoryId = "piosenki", itemName = "Piosenka", items = 4, pointsPerItem = 10 },
+            new() { categoryId = "piosenki", itemName = "Piosenka", items = 4, pointsPerItem = 9 },
         };
 
         public CommonItemsRule GetCommonItems(string categoryId) =>

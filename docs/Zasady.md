@@ -4,13 +4,30 @@
 
 Punkty zdobyte w kategoriach to żetony drużyny: 1 pkt = 1 żeton. Za żetony drużyny kupują korony.
 
+Drużyna zaczyna z **50 żetonami**, a **korona kosztuje 150**. Cenę zmienisz w menu → **USTAWIENIA** → Punktacja → „Korona”.
+
+| Za co | Punkty | Najwięcej |
+|---|---|---|
+| **Kalambury** | 7 za hasło | 56 |
+| **Znane osoby** | 7 za hasło | 56 |
+| **Quiz 2026** | 10 za dobrze ułożone zdjęcie | 30 |
+| **Hitster** | 5 za piosenkę | 25 |
+| **Film** | 12 za film | 24 |
+| **Tabu** | 2 za hasło | 16 |
+| **Pole „?”** | jak kategoria, którą wybiorą przeciwnicy | 56 |
+| **Familiada** (wspólna) | 30 dla jednej drużyny | 30 |
+| **The Floor** (wspólna) | 30 dla zwycięzcy | 30 |
+| **Piosenki** (wspólna) | 9 za piosenkę | 36 |
+| **Kto więcej** (wspólna) | +30 albo −30 | 30 |
+| **Ruletka, Black Jack, Poker** (wspólne i w kasynie) | zależnie od stawki, można stracić | bez limitu |
+
 ## Karty fizyczne
 
 Część kategorii korzysta z fizycznych kart z gry **Party Time**. Karty nie są częścią naszej gry: losujecie je fizycznie sami. Gra tylko odmierza czas i zapisuje punkty.
 
 ## Ustawienia w menu
 
-Punkty, liczbę pytań i czasy każdej kategorii oraz procentowy udział kategorii na planszy zmienisz w grze: menu → **USTAWIENIA**. Wartości z menu mają pierwszeństwo przed `GameConfig`. Listy (tematy, wyzwania, kategorie wspólne) dalej edytuje się w `GameConfig`.
+Punkty, liczbę pytań i czasy każdej kategorii oraz procentowy udział kategorii na planszy zmienisz w grze: menu → **USTAWIENIA**. Domyślnie Quiz 2026 ma 25%, Kalambury, Znane osoby i Hitster po 17%, a Film i Tabu po 12%. Część tych pól zakrywa „?”, więc Quizu widać około 20. Wartości z menu mają pierwszeństwo przed `GameConfig`. Listy (tematy, wyzwania, kategorie wspólne) dalej edytuje się w `GameConfig`.
 
 ## Ruch
 
@@ -20,13 +37,13 @@ Pionki chodzą w obie strony. Na początku gry każda drużyna przy pierwszym rz
 
 | Kategoria | Karta | Czas | Punkty za hasło | Max |
 |---|---|---|---|---|
-| Kalambury | Party Time – pokazywanie | 60 s | 3 pkt | 24 pkt (8 haseł) |
+| Kalambury | Party Time – pokazywanie | 60 s | 7 pkt | 56 pkt (8 haseł) |
 | Tabu | Party Time – tabu (8 haseł na karcie) | 45 s | 2 pkt | 16 pkt (8 haseł) |
-| Znane osoby | Party Time – znane osoby | 60 s | 4 pkt | 32 pkt (8 haseł) |
+| Znane osoby | Party Time – znane osoby | 60 s | 7 pkt | 56 pkt (8 haseł) |
 
 ### Pub quiz
 
-**Na razie wyłączony: nie ma go na planszy.** Można go odpalić tylko w konsoli (~, `pub quiz`). Żeby wrócił na pola, w `tools/generate_board.py` zmień przy `pubQuiz` `"off"` na `"category"` i uruchom skrypt.
+**Na razie wyłączony: nie ma go na planszy.** Można go odpalić tylko w konsoli (~, `pub quiz`). Żeby wrócił na pola, w `tools/generate_board.py` zmień przy `pubQuiz` `"off"` na `"category"`, dopisz mu liczbę pól w `TILE_COUNTS` (razem musi być 100) i uruchom skrypt.
 
 1. Pionek staje na polu Pub quiz. Na ekranie pojawiają się przyciski z kategoriami pytań.
 2. Drużyna wybiera kategorię (kliknięcie albo cyfra 1–9).
@@ -41,7 +58,7 @@ Kategorie pytań wpisuje się w Unity: `Assets/_Game/Config/GameConfig` → Insp
 2. MG puszcza piosenkę ręcznie, poza grą. Drużyna wskazuje, między którymi latami powstała.
 3. Jeśli drużyna ma rację, MG wpisuje rok piosenki i zatwierdza (**DOBRZE** albo Enter). Gra wstawia nowy kwadrat w odpowiednie miejsce osi, wyróżniony na złoto.
 4. Jeśli drużyna się myli, MG klika **ŹLE** i rok nie trafia na oś.
-5. Gra trwa 5 piosenek, więc na osi może być najwyżej 10 kwadratów. Za każdą dobrą odpowiedź drużyna dostaje 4 pkt, max 20 pkt.
+5. Gra trwa 5 piosenek, więc na osi może być najwyżej 10 kwadratów. Za każdą dobrą odpowiedź drużyna dostaje 5 pkt, max 25 pkt.
 
 Zakres lat, liczbę piosenek i punkty zmienisz w `GameConfig` → **Hitster**.
 
@@ -51,9 +68,9 @@ Gra tylko drużyna, która stanęła na polu. Układa na osi czasu wydarzenia z 
 
 1. Gra losuje pierwsze zdjęcie. Nie trzeba go zgadywać, od niego zaczyna się oś czasu. Drużyna klika **START**.
 2. Pojawia się kolejne zdjęcie z podpisem. Drużyna klika na telefonie **PRZED** albo **PO** (drugie kliknięcie zatwierdza).
-3. Dobra odpowiedź: 12 pkt i zdjęcie trafia na oś. Następne zdjęcia ustawia się względem wszystkich odkrytych, więc miejsc do wyboru jest coraz więcej.
+3. Dobra odpowiedź: 10 pkt i zdjęcie trafia na oś. Następne zdjęcia ustawia się względem wszystkich odkrytych, więc miejsc do wyboru jest coraz więcej.
 4. Zła odpowiedź: gra pokazuje miesiąc, zdjęcie odpada i nie ma za nie punktów (nic się też nie traci).
-5. Drużyna dostaje tylko 3 zdjęcia do ułożenia, więc maksymalnie 36 pkt. Na koniec na osi pokazują się miesiące.
+5. Drużyna dostaje tylko 3 zdjęcia do ułożenia, więc maksymalnie 30 pkt. Na koniec na osi pokazują się miesiące.
 
 W jednej grze z każdego miesiąca jest najwyżej jedno zdjęcie. Zdjęcia nie powtarzają się, dopóki nie przejdą wszystkie z danego miesiąca. MG może klikać za drużynę: Spacja = dalej, cyfry = miejsce na osi.
 
@@ -64,12 +81,14 @@ Wydarzenia (podpis, miesiąc, plik) zmienisz w `GameConfig` → **Quiz Events**,
 1. Pionek staje na polu Film. Gra losuje 2 filmy albo bajki z tej samej platformy (Netflix, Prime Video, Disney+ albo HBO Max).
 2. Tytuły i platforma pokazują się tylko na telefonie **drużyny przeciwnej**. To ona włącza filmy.
 3. Drużyna zgadująca mówi, na której minucie i sekundzie zatrzymać film. Przeciwnicy zatrzymują go w tym miejscu, a drużyna zgaduje tytuł.
-4. Tak samo z drugim filmem. MG klika, ile filmów drużyna zgadła (0–2): 15 pkt za film, max 30 pkt.
+4. Tak samo z drugim filmem. MG klika, ile filmów drużyna zgadła (0–2): 12 pkt za film, max 24 pkt.
 5. Po przyznaniu punktów tytuły pokazują się na ekranie.
 
 Filmy nie powtarzają się, dopóki da się wylosować nową parę. Gdy filmu nie ma już na platformie, przeciwnicy klikają na telefonie **Losuj inne**. Listę filmów i platform zmienisz w `GameConfig` → **Films** (dostępność w Polsce sprawdzona 23.12.2026).
 
 ### Wyzwanie
+
+**Na razie wyłączone: nie wypada w grze.** Można je odpalić tylko w konsoli (~, `wyzwanie`).
 
 1. Gra losuje wyzwanie z listy i pokazuje je na ekranie.
 2. Drużyna może wymienić wyzwanie na inne, pijąc kieliszek (**WYMIEŃ** albo R). Wymieniać można wielokrotnie.
@@ -117,7 +136,14 @@ Imię sklepikarza, napis przy sklepie (`shopSignText`), jego teksty (przy przej�
 
 ### Znak zapytania (?)
 
-Pole ze znakiem zapytania losuje jedną z przypisanych kategorii, na razie tylko Wyzwanie. Na ekranie widać, co wypadło, i tura toczy się dalej według zasad tej kategorii. Listę kategorii do losowania zmienisz w `GameConfig` → **Question Mark Tile**.
+Na planszy jest zawsze **20 pól „?”**:
+
+- wszystkie pola do 5 pól od cokołu z koroną (w każdą stronę, także na odnogach),
+- reszta w losowych miejscach planszy, tak żeby razem było 20.
+
+Pola oddalone od korony o 6 i 7 nigdy nie są „?”, więc te przy koronie wyraźnie się odcinają. Gdy korona przeleci na inny cokół, „?” losują się od nowa, a pozostałe pola odzyskują swoje kategorie. Start się nie zmienia. Liczby zmienisz w `GameConfig` → **Crown** (Crown Mystery Distance, Crown Mystery Gap, Mystery Tiles).
+
+Gdy drużyna stanie na „?”, kategorię wybiera jej **drużyna przeciwna na swoim telefonie**, spośród wszystkich kategorii z planszy. MG może wybrać za nią na ekranie (kliknięcie albo cyfra). Potem tura toczy się dalej według zasad tej kategorii, a gra ją drużyna, która stanęła na polu. Po wyborze może jeszcze użyć Wymiany. Jeśli działa na nią Brzezin, gra Kalambury i wyboru nie ma.
 
 ### Przebieg tury w Kalamburach, Tabu i Znanych osobach
 
@@ -156,7 +182,7 @@ Kategorie, czas i punkty zmienisz w `GameConfig` → **Kto więcej (common)**.
 4. Dobra odpowiedź odsłania się na tablicy, zła daje błąd **X**. Powtórzenie odsłoniętej odpowiedzi nie jest błędem.
 5. Trzy błędy eliminują drużynę i pytanie przechodzi na następną w kolejności, która też ma 3 błędy.
 6. Pytanie kończy się, gdy odsłonięte są wszystkie odpowiedzi, odpadną wszystkie drużyny albo MG kliknie **Zakończ pytanie**. Nieodgadnięte odpowiedzi pokazują się na szaro.
-7. MG wybiera jedną drużynę, która dostaje stałe 50 pkt (albo 0 = nikt), niezależnie od liczby odsłoniętych odpowiedzi.
+7. MG wybiera jedną drużynę, która dostaje stałe 30 pkt (albo 0 = nikt), niezależnie od liczby odsłoniętych odpowiedzi.
 
 Gdy gra źle oceni odpowiedź, MG klika **Cofnij błąd**, a potem zakrytą odpowiedź na tablicy, żeby ją uznać.
 
@@ -167,8 +193,8 @@ Pytania zmienisz w `GameConfig` → **Familiada Questions**. W polu **Also** są
 ### Piosenki
 
 1. MG skanuje kartę z Hitstera i puszcza piosenkę. Wygrywa drużyna, która pierwsza zgadnie tytuł (wykonawca nie jest potrzebny).
-2. MG klika drużynę, która zgadła (albo 1–2), albo **NIKT** (0). Ta drużyna dostaje 10 pkt.
-3. Gra się 4 karty. Punkty może zdobyć każda drużyna, max 40 pkt dla jednej.
+2. MG klika drużynę, która zgadła (albo 1–2), albo **NIKT** (0). Ta drużyna dostaje 9 pkt.
+3. Gra się 4 karty. Punkty może zdobyć każda drużyna, max 36 pkt dla jednej.
 4. Po 4 piosenkach Spacja przechodzi do następnej rundy.
 
 Liczbę piosenek i punkty zmienisz w `GameConfig` → **Common Items Rules**.
@@ -214,14 +240,14 @@ Po wybraniu The Floor ta sama drużyna (najmniej żetonów) wybiera 1 z 2 losowy
 3. Gdy drużyna zgadnie, klika **ZGADLIŚMY** na telefonie (albo MG Spację). Jej czas staje, a przeciwnikom rusza z nowym zdjęciem. Przeciwnicy widzą na swoim telefonie poprawną odpowiedź do obecnego zdjęcia i sprawdzają, czy drużyna dobrze zgadła. Poprzednia odpowiedź pokazuje się też pod zdjęciem.
 4. **PAS** (telefon albo P) pokazuje odpowiedź na 3 sekundy. Czas dalej leci, potem jest następne zdjęcie dla tej samej drużyny.
 5. Zła odpowiedź nic nie kosztuje.
-6. Przegrywa drużyna, której skończy się czas. Druga dostaje 40 pkt.
+6. Przegrywa drużyna, której skończy się czas. Druga dostaje 30 pkt.
 
 Zdjęcia leżą w `Assets/StreamingAssets/TheFloor/<nazwa kategorii>/`. Nazwa pliku (jpg albo png) to odpowiedź. Kategoria działa ze zdjęciami, gdy ma ich co najmniej 3. Czas zmienisz w menu → **USTAWIENIA** → Punktacja → The Floor. Źródła zdjęć: [Zdjecia.md](Zdjecia.md).
 
 **Kategorie bez zdjęć:** drużyny na zmianę wymieniają rzeczy z tej kategorii.
 
 1. MG prowadzi rundę poza grą.
-2. MG klika drużynę, która dostaje 40 pkt (albo 1–2), albo **NIKT** (0).
+2. MG klika drużynę, która dostaje 30 pkt (albo 1–2), albo **NIKT** (0).
 3. Spacja przechodzi do następnej rundy.
 
 Punkty zmienisz w `GameConfig` → **Common Award Rules**.

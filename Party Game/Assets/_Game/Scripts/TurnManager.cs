@@ -5,7 +5,7 @@ using UnityEngine;
 
 namespace PartyGame
 {
-    public enum TurnPhase { WaitingForRoll, Rolling, Moving, ChoosingPath, CrownOffer, Landed, Timing, Scoring, Hitster, PointsEntry, Challenge, Settled, CommonChoice, CommonRound, Setup, CasinoOffer, ShopOffer, Shop, CasinoGame, Roulette, Quiz }
+    public enum TurnPhase { WaitingForRoll, Rolling, Moving, ChoosingPath, CrownOffer, Landed, Timing, Scoring, Hitster, PointsEntry, Challenge, Settled, CommonChoice, CommonRound, Setup, CasinoOffer, ShopOffer, Shop, CasinoGame, Roulette, Quiz, MysteryChoice }
 
     /// <summary>Where the words to guess come from: not a choice here, to be chosen, physical card, drawn by the game.</summary>
     public enum WordSource { None, Choosing, Card, Drawn }
@@ -167,7 +167,11 @@ namespace PartyGame
 
             board.ShopSign = config.shopSignText;
             board.Build(data);
+            UpdateMystery(-1);
         }
+
+        void UpdateMystery(int crownTile) =>
+            board.UpdateMystery(crownTile, config.crownMysteryDistance, config.crownMysteryGap, config.mysteryTiles);
 
         /// <summary>Always this many teams play: the first ones from GameConfig.</summary>
         public const int TeamCount = 2;
@@ -194,6 +198,7 @@ namespace PartyGame
             int spot = PickCrownSpot(fromTile: 0, exclude: -1);
             if (spot >= 0) Crown.PlaceAt(spot, board.GetTileTop(spot));
             else Crown.gameObject.SetActive(false);
+            UpdateMystery(spot);
 
             if (cameraRig != null)
             {
@@ -327,8 +332,9 @@ namespace PartyGame
             else
             {
                 LandedViaMystery = category.Kind == TileKind.Mystery;
-                LandedCategory = LandedViaMystery ? DrawMysteryCategory() ?? category : category;
-                StartLandedCategory();
+                LandedCategory = category;
+                if (LandedViaMystery) StartMysteryChoice();
+                else StartLandedCategory();
             }
             ShowNotice($"DEBUG: {category.name}", 1.5f);
             return null;
@@ -345,6 +351,7 @@ namespace PartyGame
             InShop = false;
             LandedCategory = null;
             LandedViaMystery = false;
+            mysteryOptions.Clear();
             LandedViaItem = false;
             ActiveRule = null;
             ChosenTopic = null;
@@ -454,18 +461,7 @@ namespace PartyGame
         bool SwapCategory(int index)
         {
             // Every category that can be met on the board, except the current one
-            var pool = new List<CategoryDef>();
-            void AddToPool(string id)
-            {
-                var c = board.Data.GetCategory(id);
-                if (c != null && c.Kind is not (TileKind.Start or TileKind.Mystery) && c.id != LandedCategory.id && !pool.Contains(c)) pool.Add(c);
-            }
-            foreach (var tile in board.Data.tiles)
-            {
-                if (tile.casino || tile.shop) continue;
-                if (board.Data.GetCategory(tile.type)?.Kind == TileKind.Mystery) foreach (var id in config.mysteryCategoryIds) AddToPool(id);
-                else AddToPool(tile.type);
-            }
+            var pool = BoardCategories().FindAll(c => c.id != LandedCategory.id);
             if (pool.Count == 0) return false;
 
             string from = LandedCategory.name;
@@ -1442,7 +1438,6 @@ namespace PartyGame
             }
             LandedCategory = board.GetCategoryOf(pawn.TileId);
             LandedViaMystery = LandedCategory != null && LandedCategory.Kind == TileKind.Mystery;
-            if (LandedViaMystery) LandedCategory = DrawMysteryCategory() ?? LandedCategory;
             LandedViaItem = false;
             if (teams[ActiveTeam].forcedCategory)
             {
@@ -1455,7 +1450,37 @@ namespace PartyGame
                 }
                 teams[ActiveTeam].forcedCategory = false;
             }
+            if (LandedViaMystery) StartMysteryChoice();
+            else StartLandedCategory();
+        }
+
+        // "?" tile: the opposing team picks the category for the active one
+
+        readonly List<CategoryDef> mysteryOptions = new();
+        public IReadOnlyList<CategoryDef> MysteryOptions => mysteryOptions;
+        /// <summary>The team that picks: the next one after the active team.</summary>
+        public int MysteryChooser => turnOrder[(turnPos + 1) % turnOrder.Count];
+
+        void StartMysteryChoice()
+        {
+            mysteryOptions.Clear();
+            mysteryOptions.AddRange(BoardCategories());
+            if (mysteryOptions.Count == 0) { StartLandedCategory(); return; }
+            ActiveRule = null;
+            ChosenTopic = null;
+            topics = null;
+            Phase = TurnPhase.MysteryChoice;
+            Debug.Log($"[TurnManager] Runda {Round}: {config.teams[ActiveTeam].name} stoi na polu ?, kategorię wybiera {config.teams[MysteryChooser].name}");
+            Notify();
+        }
+
+        public bool ChooseMysteryCategory(int option, int team = HostTeam)
+        {
+            if (Phase != TurnPhase.MysteryChoice || (team != HostTeam && team != MysteryChooser)) return false;
+            if (option < 0 || option >= mysteryOptions.Count) return false;
+            LandedCategory = mysteryOptions[option];
             StartLandedCategory();
+            return true;
         }
 
         void StartCasino()
@@ -1580,6 +1605,8 @@ namespace PartyGame
                     yield return new WaitForSeconds(0.6f);
                     cameraRig?.Focus(board.GetTileTop(newSpot), 2.6f);
                     yield return Crown.FlyTo(newSpot, board.GetTileTop(newSpot));
+                    UpdateMystery(newSpot);
+                    Notify();
                     yield return new WaitForSeconds(0.8f);
                     cameraRig?.SetFollow(pawns[team].transform);
                 }
@@ -1647,16 +1674,12 @@ namespace PartyGame
 
         // Helpers
 
-        CategoryDef DrawMysteryCategory()
+        /// <summary>Categories that have their own tiles on the board, also when a nearby crown covers them.</summary>
+        List<CategoryDef> BoardCategories()
         {
-            var pool = new List<CategoryDef>();
-            foreach (var id in config.mysteryCategoryIds)
-            {
-                var c = board.Data.GetCategory(id);
-                if (c != null && c.Kind != TileKind.Mystery) pool.Add(c);
-                else Debug.LogWarning($"[TurnManager] Unknown ? category '{id}'.");
-            }
-            return pool.Count > 0 ? pool[UnityEngine.Random.Range(0, pool.Count)] : null;
+            var used = new HashSet<string>();
+            foreach (var t in board.Data.tiles) used.Add(t.OwnType);
+            return board.Data.categories.FindAll(c => used.Contains(c.id) && c.Kind is not (TileKind.Start or TileKind.Mystery));
         }
 
         void AddChips(int team, int delta)

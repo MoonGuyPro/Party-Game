@@ -215,12 +215,11 @@
   }
 
   // Map
-  var board = null, mapOpen = false;
+  var board = null, boardVersion = -1, boardLoading = false, mapOpen = false;
   var mapEl = document.getElementById('map');
   document.getElementById('mapBtn').onclick = function () {
     mapOpen = true; mapEl.classList.add('show');
-    if (!board) fetch('/board.json', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (b) { board = b; drawMap(); });
-    else drawMap();
+    loadMap();
   };
   document.getElementById('mapClose').onclick = function () { mapOpen = false; mapEl.classList.remove('show'); };
   document.getElementById('mapAll').onclick = function () { vb = null; drawMap(); };
@@ -289,6 +288,16 @@
     var t = svg('text', { x: x, y: y, 'font-size': size, fill: color, 'text-anchor': 'middle', 'dominant-baseline': 'central', 'font-weight': 800 }, parent);
     t.textContent = text;
     return t;
+  }
+
+  // The tiles change when the crown moves, so the map is loaded again then
+  function loadMap() {
+    var v = state ? state.map : -1;
+    if (board && boardVersion === v) { drawMap(); return; }
+    if (boardLoading) return;
+    boardLoading = true;
+    fetch('/board.json', { cache: 'no-store' }).then(function (r) { return r.json(); })
+      .then(function (b) { board = b; boardVersion = v; boardLoading = false; loadMap(); }, function () { boardLoading = false; });
   }
 
   function drawMap() {
@@ -373,7 +382,7 @@
     board.tiles.forEach(function (t) { used[t.type] = true; });
     board.categories.forEach(function (c) {
       if (!used[c.id] || c.kind === 'start') return;
-      item(c.color, c.kind === 'mystery' ? '? (losowa)' : c.name, false);
+      item(c.color, c.kind === 'mystery' ? '? (wybierają przeciwnicy)' : c.name, false);
     });
   }
 
@@ -594,7 +603,7 @@
 
   function render() {
     var s = state;
-    drawMap();
+    if (mapOpen) loadMap();
     drawChest();
     document.getElementById('hdr').style.background = s.color;
     document.getElementById('tname').textContent = s.name;
@@ -729,16 +738,18 @@
 
       case 'commonChoice':
       case 'floorChoice':
+      case 'mysteryChoice':
       case 'casinoGame':
-        var floor = s.phase === 'floorChoice', cas = s.phase === 'casinoGame';
-        main.appendChild(el('div', 'headline', cas ? '🎰 Kasyno' : floor ? 'The Floor' : 'Kategoria wspólna'));
-        main.appendChild(el('div', 'label', cas ? 'W co gracie?' : floor ? 'Wybierzcie kategorię dla wszystkich' : 'Wybierzcie, w co gracie wszyscy'));
+        var myst = s.phase === 'mysteryChoice', floor = s.phase === 'floorChoice', cas = s.phase === 'casinoGame';
+        main.appendChild(el('div', 'headline', myst ? 'Pole ?' : cas ? '🎰 Kasyno' : floor ? 'The Floor' : 'Kategoria wspólna'));
+        main.appendChild(el('div', 'label', myst ? 'Wybierzcie, w co mają grać: ' + s.activeName : cas ? 'W co gracie?' : floor ? 'Wybierzcie kategorię dla wszystkich' : 'Wybierzcie, w co gracie wszyscy'));
         var cbox = el('div', 'options');
+        if (myst) cbox.style.cssText = 'display:grid;grid-template-columns:1fr 1fr;gap:12px';
         s.options.forEach(function (o, i) {
           var btn = el('button', 'opt');
           btn.style.background = o.color;
           btn.appendChild(el('span', null, o.name));
-          btn.onclick = function () { send((cas ? 'casinoGame:' : floor ? 'floor:' : 'common:') + i); };
+          btn.onclick = function () { send((myst ? 'mystery:' : cas ? 'casinoGame:' : floor ? 'floor:' : 'common:') + i); };
           cbox.appendChild(btn);
         });
         main.appendChild(cbox);

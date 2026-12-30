@@ -21,6 +21,7 @@ namespace PartyGame
 
         readonly List<Transform> tileObjects = new();
         readonly List<Vector3> baseScales = new();
+        readonly List<Renderer> icons = new(); // per tile, null when it has none
         readonly HashSet<int> highlighted = new();
         readonly List<Vector3> casinoSpots = new(); // also shops: kept free of trees
         readonly Dictionary<int, Transform> shopkeepers = new();
@@ -32,6 +33,7 @@ namespace PartyGame
             foreach (Transform child in transform) Destroy(child.gameObject);
             tileObjects.Clear();
             baseScales.Clear();
+            icons.Clear();
             casinoSpots.Clear();
             shopkeepers.Clear();
 
@@ -59,7 +61,7 @@ namespace PartyGame
                     new Vector3(d * 1.1f, tileHeight * 0.5f, d * 1.1f), Mats.Lit(new Color(0.18f, 0.16f, 0.14f)), $"Base_{t.id:000}");
 
                 if (t.crownSpot) BuildCrownPedestal(tilesRoot, p, d, t.id);
-                BuildIcon(tile, p, d, kind == TileKind.Mystery ? TileIcons.QuestionMarkId : t.type);
+                icons.Add(BuildIcon(tile, p, d, IconId(cat, t.type)));
             }
 
             // Path links
@@ -88,16 +90,69 @@ namespace PartyGame
 
         Vector3 TilePos(TileDef t) => transform.position + new Vector3(t.x * Data.tileSpacing, 0f, t.z * Data.tileSpacing);
 
-        void BuildIcon(Transform tile, Vector3 p, float d, string categoryId)
+        static string IconId(CategoryDef cat, string type) => cat?.Kind == TileKind.Mystery ? TileIcons.QuestionMarkId : type;
+
+        /// <summary>
+        /// Chooses the "?" tiles again; the others get their own category back. "?" are: all tiles up to distance
+        /// from the crown, then random ones until there are total of them. The gap tiles right behind the crown's
+        /// ones are never "?". crown -1 = no crown on the board.
+        /// </summary>
+        public void UpdateMystery(int crown, int distance, int gap, int total)
+        {
+            string mystery = Data.categories.Find(c => c.Kind == TileKind.Mystery)?.id;
+            if (mystery == null) return;
+            var chosen = new HashSet<int>();
+            var dist = crown >= 0 && distance > 0 ? Data.Distances(crown) : null;
+
+            var others = new List<int>();
+            foreach (var t in Data.tiles)
+            {
+                if (Data.GetCategory(t.OwnType)?.Kind == TileKind.Start) continue;
+                if (dist != null && dist[t.id] <= distance) chosen.Add(t.id);
+                else if (dist == null || dist[t.id] > distance + gap) others.Add(t.id);
+            }
+            for (int i = others.Count - 1; i > 0; i--)
+            {
+                int j = Random.Range(0, i + 1);
+                (others[i], others[j]) = (others[j], others[i]);
+            }
+            // Not next to each other as long as there is room
+            foreach (bool spread in new[] { true, false })
+                foreach (int id in others)
+                {
+                    if (chosen.Count >= total) break;
+                    if (spread && System.Linq.Enumerable.Any(Data.Neighbours(id), chosen.Contains)) continue;
+                    chosen.Add(id);
+                }
+
+            foreach (var t in Data.tiles)
+            {
+                string own = t.OwnType;
+                bool hidden = chosen.Contains(t.id);
+                string type = hidden ? mystery : own;
+                t.baseType = hidden ? own : null;
+                if (type == t.type) continue;
+                t.type = type;
+                if (t.id >= tileObjects.Count) continue;
+                var cat = Data.GetCategory(type);
+                tileObjects[t.id].GetComponent<Renderer>().sharedMaterial = Mats.Lit(cat?.UnityColor ?? Color.magenta, 0.35f);
+                var tex = TileIcons.Get(IconId(cat, type));
+                if (icons[t.id] != null && tex != null) icons[t.id].sharedMaterial = Mats.Decal(tex);
+            }
+            Version++; // phones load the map again
+        }
+
+        Renderer BuildIcon(Transform tile, Vector3 p, float d, string categoryId)
         {
             var tex = TileIcons.Get(categoryId);
-            if (tex == null) return;
+            if (tex == null) return null;
             var icon = Mats.Prim(PrimitiveType.Quad, tile.parent, p + Vector3.up * (tileHeight * 0.5f + 0.015f),
                 Vector3.one * d * 0.68f, Mats.Decal(tex), "Icon");
             icon.rotation = Quaternion.Euler(90f, 0f, 0f);
             var r = icon.GetComponent<Renderer>();
             r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             r.receiveShadows = false;
+            return r;
         }
 
         void BuildCrownPedestal(Transform parent, Vector3 p, float d, int id)

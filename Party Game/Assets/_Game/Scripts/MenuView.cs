@@ -228,7 +228,7 @@ namespace PartyGame
                 foreach (var e in tiles) e.value = fixedCounts[e.key.Substring(GameSettings.TilePrefix.Length)];
             }
             GUI.Label(new Rect(area.x, y + 60 * s, area.width, 34 * s),
-                "Po zapisaniu plansza ułoży się od nowa według tych proporcji (sąsiednie pola dostają różne kategorie, gdy to możliwe).", small);
+                "Po zapisaniu plansza ułoży się od nowa według tych proporcji (sąsiednie pola dostają różne kategorie, gdy to możliwe). Część z nich zakrywa potem „?”: przy koronie i w losowych miejscach.", small);
         }
 
         CategoryDef FindCategory(string name)

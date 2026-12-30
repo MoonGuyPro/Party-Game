@@ -32,7 +32,7 @@ MonoBehaviour:
   gameMasterAdjustStep: 10
   categoryRules:
   - categoryId: kalambury
-    pointsPerAnswer: 3
+    pointsPerAnswer: 7
     maxAnswers: 8
     timeSeconds: 60
     cardSource: Party Time
@@ -44,7 +44,7 @@ MonoBehaviour:
     cardSource: Party Time
     topics: []
   - categoryId: znaneOsoby
-    pointsPerAnswer: 4
+    pointsPerAnswer: 7
     maxAnswers: 8
     timeSeconds: 60
     cardSource: Party Time
@@ -59,7 +59,7 @@ MonoBehaviour:
     - Geografia
     - Sport
   - categoryId: film
-    pointsPerAnswer: 15
+    pointsPerAnswer: 12
     maxAnswers: 2
     timeSeconds: 0
     cardSource: 
@@ -230,8 +230,6 @@ MonoBehaviour:
   - Saker
   - Lexy
   - "Ksi\u0105\u017Culo"
-  mysteryCategoryIds:
-  - wyzwanie
   challengeCategoryId: wyzwanie
   challengePoints: 20
   challenges:
@@ -243,7 +241,7 @@ MonoBehaviour:
   - poker
   quizCategoryId: quiz2026
   quizPhotos: 3
-  quizPoints: 12
+  quizPoints: 10
   quizShowMonths: 0
   quizEvents:
   - caption: Porwanie Maduro
@@ -510,7 +508,7 @@ MonoBehaviour:
   hitsterYearMin: 1950
   hitsterYearMax: 2025
   hitsterSongs: 5
-  hitsterPointsPerSong: 4
+  hitsterPointsPerSong: 5
   phonesEnabled: 1
   phonePort: 8080
   phoneHostOverride: 
@@ -581,9 +579,12 @@ MonoBehaviour:
     amount: 1
     targetsOpponent: 0
   forcedCategoryId: kalambury
-  crownPrice: 100
+  crownPrice: 150
   buyCrownWhenPassing: 1
   crownMinRespawnDistance: 8
+  crownMysteryDistance: 5
+  crownMysteryGap: 2
+  mysteryTiles: 20
   commonCategoryIds:
   - ktoWiecej
   - familiada
@@ -637,10 +638,10 @@ MonoBehaviour:
     pointsPerAnswer: 10
     maxAnswers: 5
   - categoryId: theFloor
-    pointsPerAnswer: 40
+    pointsPerAnswer: 30
     maxAnswers: 1
   familiadaCategoryId: familiada
-  familiadaPoints: 50
+  familiadaPoints: 30
   familiadaErrors: 3
   familiadaNextTeamErrors: 3
   familiadaRows: 5
@@ -1466,5 +1467,5 @@ MonoBehaviour:
   - categoryId: piosenki
     itemName: Piosenka
     items: 4
-    pointsPerItem: 10
+    pointsPerItem: 9
   randomizeTurnOrder: 1

@@ -191,6 +191,9 @@ namespace PartyGame
                 case "betReady":
                     if (parts.Length > 1) turns.RouletteReady(parts[1] == "1", team);
                     break;
+                case "mystery":
+                    if (parts.Length > 1 && int.TryParse(parts[1], out int mysteryIdx)) turns.ChooseMysteryCategory(mysteryIdx, team);
+                    break;
                 case "common":
                     if (parts.Length > 1 && int.TryParse(parts[1], out int cat)) turns.ChooseCommonCategory(cat, team);
                     break;
@@ -225,6 +228,8 @@ namespace PartyGame
             bool floorChoice = turns.NeedsFloorTopic;
             bool choosing = turns.Phase == TurnPhase.CommonChoice || floorChoice;
             bool mine = choosing ? turns.CommonChooser == team : !common && active == team;
+            bool mystery = turns.Phase == TurnPhase.MysteryChoice;
+            if (mystery) mine = turns.MysteryChooser == team;
             var roulette = turns.Roulette;
             if (roulette != null) mine = roulette.Plays(team);
             var duel = turns.FloorDuel is { Stage: FloorStage.Running } running ? running : null;
@@ -249,6 +254,7 @@ namespace PartyGame
                 TurnPhase.ShopOffer => "shopOffer",
                 TurnPhase.Shop => "shop",
                 TurnPhase.CommonChoice => "commonChoice",
+                TurnPhase.MysteryChoice => "mysteryChoice",
                 _ when floorChoice => "floorChoice",
                 _ => common ? "common" : "other",
             };
@@ -259,6 +265,7 @@ namespace PartyGame
             Prop(sb, "color", "#" + ColorUtility.ToHtmlStringRGB(cfg.teams[team].color)); sb.Append(',');
             Prop(sb, "chips", ts.chips); sb.Append(',');
             Prop(sb, "crowns", ts.crowns); sb.Append(',');
+            Prop(sb, "map", turns.Board.Version); sb.Append(',');
             Prop(sb, "round", turns.Round); sb.Append(',');
             Prop(sb, "mine", mine); sb.Append(',');
             Prop(sb, "activeName", cfg.teams[active].name); sb.Append(',');
@@ -374,9 +381,9 @@ namespace PartyGame
                     sb.Append('}');
                 }
             }
-            else if (choosing || turns.Phase == TurnPhase.CasinoGame)
+            else if (choosing || mystery || turns.Phase == TurnPhase.CasinoGame)
             {
-                var list = choosing ? turns.CommonOptions : turns.CasinoGames;
+                var list = mystery ? turns.MysteryOptions : choosing ? turns.CommonOptions : turns.CasinoGames;
                 for (int i = 0; i < list.Count; i++)
                 {
                     if (i > 0) sb.Append(',');
@@ -469,6 +476,8 @@ namespace PartyGame
                 if (turns.IsFloor && turns.FloorTopic != null) return $"The Floor: {turns.FloorTopic}";
                 return turns.CommonCategory != null ? $"Kategoria wspólna: {turns.CommonCategory.name}" : "Kategoria wspólna";
             }
+            if (turns.Phase == TurnPhase.MysteryChoice)
+                return $"Pole ? — kategorię wybiera: {turns.Config.teams[turns.MysteryChooser].name}";
             if (turns.LandedCategory != null && turns.Phase is not (TurnPhase.WaitingForRoll or TurnPhase.Rolling or TurnPhase.Moving or TurnPhase.ChoosingPath or TurnPhase.CrownOffer or TurnPhase.CasinoOffer or TurnPhase.ShopOffer))
                 return turns.LandedCategory.name;
             return "";

@@ -39,6 +39,10 @@ namespace PartyGame
         public bool crownSpot;
         public bool casino;
         public bool shop;
+
+        /// <summary>Category hidden under the "?" while the tile is one; null when it is not.</summary>
+        [NonSerialized] public string baseType;
+        public string OwnType => baseType ?? type;
     }
 
     [Serializable]

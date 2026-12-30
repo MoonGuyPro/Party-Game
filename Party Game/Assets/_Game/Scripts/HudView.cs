@@ -221,6 +221,24 @@ namespace PartyGame
                     }
             }
 
+            // "?" tile: the opposing team picks
+            if (turns.Phase == TurnPhase.MysteryChoice)
+            {
+                var chooser = cfg.teams[turns.MysteryChooser];
+                int n = turns.MysteryOptions.Count, cols = Mathf.Min(3, n), rows = (n + cols - 1) / cols;
+                var r = CenterPanel(980, 150 + rows * 96);
+                Swatch(new Rect(r.x, r.y, r.width, 16 * s), chooser.color);
+                GUI.Label(new Rect(r.x, r.y + 24 * s, r.width, 40 * s), $"<color=#{Hex(team.color)}>{team.name}</color> trafia na pole <b>?</b>", center);
+                GUI.Label(new Rect(r.x, r.y + 64 * s, r.width, 50 * s), $"<b>Kategorię wybiera <color=#{Hex(chooser.color)}>{chooser.name}</color></b> (na telefonie)", center);
+                float gap = 16 * s, bw = (r.width - gap * (cols + 1)) / cols, bh = 80 * s;
+                for (int i = 0; i < n; i++)
+                {
+                    var c = turns.MysteryOptions[i];
+                    var br = new Rect(r.x + gap + i % cols * (bw + gap), r.y + 130 * s + i / cols * (bh + gap), bw, bh);
+                    if (BigButton(br, $"{i + 1}. {c.name}", c.UnityColor, 28)) { turns.ChooseMysteryCategory(i); break; }
+                }
+            }
+
             // Landed tile
             bool landedPhase = turns.Phase is TurnPhase.Landed or TurnPhase.Timing or TurnPhase.Scoring or TurnPhase.Settled;
             if (turns.Phase == TurnPhase.Challenge && turns.LandedCategory != null)
@@ -746,7 +764,7 @@ namespace PartyGame
         string LandedIntro(TeamDef team) =>
             turns.LandedViaItem ? $"<color=#{Hex(team.color)}>{team.name}</color> trafia na pole, ale przez przedmiot gra:"
             : turns.InCasino ? $"<color=#{Hex(team.color)}>{team.name}</color> gra w kasynie o swoje żetony:"
-            : turns.LandedViaMystery ? $"<color=#{Hex(team.color)}>{team.name}</color> trafia na pole <b>?</b> — wylosowano:"
+            : turns.LandedViaMystery ? $"<color=#{Hex(team.color)}>{team.name}</color> trafia na pole <b>?</b> — przeciwnicy wybrali:"
             : $"<color=#{Hex(team.color)}>{team.name}</color> trafia na pole:";
 
         bool BigButton(Rect r, string text, Color color, int fontSize = 36)
@@ -804,6 +822,7 @@ namespace PartyGame
             TurnPhase.Timing => "Czas leci!",
             TurnPhase.Scoring => "MG wpisuje wynik",
             TurnPhase.Challenge => "Wyzwanie! T — podołali, N — nie, R — wymiana za kieliszek",
+            TurnPhase.MysteryChoice => "Pole ? — kategorię wybiera drużyna przeciwna",
             TurnPhase.PointsEntry => "MG wpisuje, ile punktów drużyna zyskała lub straciła",
             TurnPhase.Hitster => "MG puszcza piosenkę, drużyna wskazuje miejsce na osi lat",
             TurnPhase.Settled => "Spacja / Enter — następna drużyna",
@@ -819,7 +838,7 @@ namespace PartyGame
         {
             if (boardCategories != null) return boardCategories;
             var used = new System.Collections.Generic.HashSet<string>();
-            foreach (var t in turns.Board.Data.tiles) used.Add(t.type);
+            foreach (var t in turns.Board.Data.tiles) used.Add(t.OwnType);
             boardCategories = turns.Board.Data.categories.FindAll(c => used.Contains(c.id) && c.Kind != TileKind.Mystery);
             return boardCategories;
         }
