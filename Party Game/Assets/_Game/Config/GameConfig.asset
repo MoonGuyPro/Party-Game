@@ -30,6 +30,7 @@ MonoBehaviour:
   chipsPerCorrectAnswer: 10
   maxCorrectAnswersPlaceholder: 5
   gameMasterAdjustStep: 10
+  turnEndSeconds: 5
   categoryRules:
   - categoryId: kalambury
     pointsPerAnswer: 7
@@ -44,7 +45,7 @@ MonoBehaviour:
     cardSource: Party Time
     topics: []
   - categoryId: znaneOsoby
-    pointsPerAnswer: 7
+    pointsPerAnswer: 8
     maxAnswers: 8
     timeSeconds: 60
     cardSource: Party Time
@@ -61,6 +62,12 @@ MonoBehaviour:
   - categoryId: film
     pointsPerAnswer: 12
     maxAnswers: 2
+    timeSeconds: 0
+    cardSource: 
+    topics: []
+  - categoryId: hitster
+    pointsPerAnswer: 6
+    maxAnswers: 4
     timeSeconds: 0
     cardSource: 
     topics: []
@@ -167,6 +174,7 @@ MonoBehaviour:
     platforms:
     - Disney+
   drawnWordsCategoryId: znaneOsoby
+  drawnWordsPoints: 5
   drawnWords:
   - Lewy
   - "Szcz\u0119sny"
@@ -504,11 +512,7 @@ MonoBehaviour:
     month: 12
     image: 12-04.jpg
   hitsterCategoryId: hitster
-  hitsterStartYears: 5
-  hitsterYearMin: 1950
-  hitsterYearMax: 2025
-  hitsterSongs: 5
-  hitsterPointsPerSong: 5
+  hitsterStartCards: 5
   phonesEnabled: 1
   phonePort: 8080
   phoneHostOverride: 
@@ -538,19 +542,21 @@ MonoBehaviour:
     name: "G\xF3wno"
     description: "Przeciwnik przez 3 tury rusza si\u0119 o 1 pole mniej, ni\u017C
       wyrzuci."
-    price: 10
+    price: 20
     effect: 0
     turns: 3
     amount: 1
     targetsOpponent: 1
+    reusable: 0
   - id: dzik
     name: Dzik
     description: "Przez 3 tury ruszacie si\u0119 o 1 pole wi\u0119cej, ni\u017C wyrzucicie."
-    price: 20
+    price: 30
     effect: 1
     turns: 3
     amount: 1
     targetsOpponent: 0
+    reusable: 0
   - id: brzezin
     name: Brzezin
     description: "Przeciwnik w swojej najbli\u017Cszej turze na pewno trafi na pokazywanie
@@ -560,6 +566,7 @@ MonoBehaviour:
     turns: 1
     amount: 1
     targetsOpponent: 1
+    reusable: 0
   - id: kac
     name: Kac Morderca
     description: "Przeciwnik przez 2 tury mo\u017Ce ruszy\u0107 si\u0119 tylko o
@@ -569,6 +576,7 @@ MonoBehaviour:
     turns: 2
     amount: 1
     targetsOpponent: 1
+    reusable: 0
   - id: wymiana
     name: Wymiana
     description: "Po wyl\u0105dowaniu na polu, zanim zaczniecie gra\u0107, zamieniacie
@@ -578,8 +586,56 @@ MonoBehaviour:
     turns: 1
     amount: 1
     targetsOpponent: 0
+    reusable: 0
+  - id: zamiana
+    name: Zamiana miejscami
+    description: "Zamieniacie si\u0119 miejscami z przeciwn\u0105 dru\u017Cyn\u0105,
+      a potem normalnie rzucacie kostk\u0105."
+    price: 100
+    effect: 5
+    turns: 1
+    amount: 1
+    targetsOpponent: 1
+    reusable: 0
+  - id: wytrych
+    name: "P\u0142aszcz Cygana"
+    description: "Gdy przechodzicie obok przeciwnika, mo\u017Cecie przela\u0107 jego
+      \u017Cetony do siebie. \u017Beby kradzie\u017C si\u0119 uda\u0142a, musicie
+      wygra\u0107 rzut ko\u015B\u0107mi z dru\u017Cyn\u0105, kt\xF3r\u0105 okradacie.
+      Wielorazowy."
+    price: 50
+    effect: 6
+    turns: 1
+    amount: 40
+    targetsOpponent: 1
+    reusable: 1
+  - id: zlodziejKorony
+    name: "Z\u0142odziej korony"
+    description: "Gdy przechodzicie obok przeciwnika, mo\u017Cecie ukra\u015B\u0107
+      mu koron\u0119. \u017Beby kradzie\u017C si\u0119 uda\u0142a, musicie wygra\u0107
+      rzut ko\u015B\u0107mi z dru\u017Cyn\u0105, kt\xF3r\u0105 okradacie. Jednorazowy."
+    price: 200
+    effect: 7
+    turns: 1
+    amount: 1
+    targetsOpponent: 1
+    reusable: 0
+  - id: poAngielsku
+    name: Po angielsku
+    description: "Przeciwnik musi t\u0142umaczy\u0107 po angielsku, gdy nast\u0119pnym
+      razem trafi na Tabu albo Znane osoby."
+    price: 20
+    effect: 8
+    turns: 1
+    amount: 1
+    targetsOpponent: 1
+    reusable: 0
   forcedCategoryId: kalambury
-  crownPrice: 150
+  englishCategoryIds:
+  - tabu
+  - znaneOsoby
+  crownPrices: 96000000c8000000fa0000002c0100002c010000
+  crownsToWin: 3
   buyCrownWhenPassing: 1
   crownMinRespawnDistance: 8
   crownMysteryDistance: 5
@@ -596,6 +652,7 @@ MonoBehaviour:
   commonExclusiveIds:
   - gambling
   - poker
+  - ruletka
   commonChoiceCount: 2
   avoidRepeatCommonCategory: 1
   ktoWiecejCategoryId: ktoWiecej
@@ -622,7 +679,7 @@ MonoBehaviour:
   - "\u015Amieszne filmiki"
   - Cringowe teksty
   - Gwiazdy disco polo
-  - "Stare polskie zespo\u0142y (rock i pop)"
+  - "Polskie zespo\u0142y muzyczne"
   - Marki coli
   - Smaki coli (Lime, Vanilla, Cherry)
   - Politycy

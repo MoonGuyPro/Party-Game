@@ -73,6 +73,10 @@ namespace PartyGame
         ForceCategory,// target's next landing plays forcedCategoryId
         OnlyOneStep,  // target moves exactly 1 tile
         SwapCategory, // used after landing: plays another random category instead
+        SwapPlaces,   // both pawns trade tiles
+        StealChips,   // used when passing an opponent: takes `amount` chips if the host says it worked
+        StealCrown,   // the same, for one crown
+        SpeakEnglish, // target explains its next englishCategoryIds category in English
     }
 
     [Serializable]
@@ -88,6 +92,8 @@ namespace PartyGame
         public int amount = 1;
         [Tooltip("Used on an opposing team (otherwise on yourself).")]
         public bool targetsOpponent = true;
+        [Tooltip("Stays in the chest after use. A team can own only one.")]
+        public bool reusable;
     }
 
     [CreateAssetMenu(menuName = "Party Game/Game Config", fileName = "GameConfig")]
@@ -116,15 +122,18 @@ namespace PartyGame
         [Tooltip("Temporary: max correct answers entered with keys 0-5.")]
         public int maxCorrectAnswersPlaceholder = 5;
         public int gameMasterAdjustStep = 10;
+        [Tooltip("The result of a turn is shown this long, then the next team plays. 0 = wait for the host.")]
+        public float turnEndSeconds = 5f;
 
         [Header("Category rules")]
         public CategoryRule[] categoryRules =
         {
             new() { categoryId = "kalambury",  pointsPerAnswer = 7, maxAnswers = 8, timeSeconds = 60 },
             new() { categoryId = "tabu",       pointsPerAnswer = 2, maxAnswers = 8, timeSeconds = 45 },
-            new() { categoryId = "znaneOsoby", pointsPerAnswer = 7, maxAnswers = 8, timeSeconds = 60 },
+            new() { categoryId = "znaneOsoby", pointsPerAnswer = 8, maxAnswers = 8, timeSeconds = 60 },
             new() { categoryId = "pubQuiz",    pointsPerAnswer = 5, maxAnswers = 5, timeSeconds = 0, cardSource = "", topics = new[] { "Historia", "Geografia", "Sport" } },
             new() { categoryId = "film",       pointsPerAnswer = 12, maxAnswers = 2, timeSeconds = 0, cardSource = "" },
+            new() { categoryId = "hitster",    pointsPerAnswer = 6, maxAnswers = 4, timeSeconds = 0, cardSource = "" },
         };
 
         [Header("Film")]
@@ -167,6 +176,8 @@ namespace PartyGame
         [Header("Drawn words (Znane osoby)")]
         [Tooltip("In this category the team chooses between words drawn by the game and a physical card.")]
         public string drawnWordsCategoryId = "znaneOsoby";
+        [Tooltip("Points for a word drawn by the game. Words from the physical card give the points of the category rule.")]
+        public int drawnWordsPoints = 5;
         [Tooltip("The game draws as many as the category has answers (8) and shows them on the team's phone.")]
         public string[] drawnWords =
         {
@@ -213,11 +224,8 @@ namespace PartyGame
 
         [Header("Hitster")]
         public string hitsterCategoryId = "hitster";
-        public int hitsterStartYears = 5;
-        public int hitsterYearMin = 1950;
-        public int hitsterYearMax = 2025;
-        public int hitsterSongs = 5;
-        public int hitsterPointsPerSong = 5;
+        [Tooltip("Cards laid on the table before the songs. Only a hint on the screen; songs and points are in Category Rules.")]
+        public int hitsterStartCards = 5;
 
         [Header("Phones")]
         [Tooltip("Phone controllers over Wi-Fi (QR code per team).")]
@@ -263,19 +271,30 @@ namespace PartyGame
         [Header("Shop items")]
         public ShopItem[] shopItems =
         {
-            new() { id = "gowno", name = "Gówno", description = "Przeciwnik przez 3 tury rusza się o 1 pole mniej, niż wyrzuci.", price = 10, effect = ItemEffect.SlowDown, turns = 3, amount = 1, targetsOpponent = true },
-            new() { id = "dzik", name = "Dzik", description = "Przez 3 tury ruszacie się o 1 pole więcej, niż wyrzucicie.", price = 20, effect = ItemEffect.SpeedUp, turns = 3, amount = 1, targetsOpponent = false },
+            new() { id = "gowno", name = "Gówno", description = "Przeciwnik przez 3 tury rusza się o 1 pole mniej, niż wyrzuci.", price = 20, effect = ItemEffect.SlowDown, turns = 3, amount = 1, targetsOpponent = true },
+            new() { id = "dzik", name = "Dzik", description = "Przez 3 tury ruszacie się o 1 pole więcej, niż wyrzucicie.", price = 30, effect = ItemEffect.SpeedUp, turns = 3, amount = 1, targetsOpponent = false },
             new() { id = "brzezin", name = "Brzezin", description = "Przeciwnik w swojej najbliższej turze na pewno trafi na pokazywanie (Kalambury).", price = 30, effect = ItemEffect.ForceCategory, turns = 1, targetsOpponent = true },
             new() { id = "kac", name = "Kac Morderca", description = "Przeciwnik przez 2 tury może ruszyć się tylko o 1 pole.", price = 100, effect = ItemEffect.OnlyOneStep, turns = 2, targetsOpponent = true },
             new() { id = "wymiana", name = "Wymiana", description = "Po wylądowaniu na polu, zanim zaczniecie grać, zamieniacie wylosowaną kategorię na inną, losową.", price = 10, effect = ItemEffect.SwapCategory, targetsOpponent = false },
+            new() { id = "zamiana", name = "Zamiana miejscami", description = "Zamieniacie się miejscami z przeciwną drużyną, a potem normalnie rzucacie kostką.", price = 100, effect = ItemEffect.SwapPlaces, targetsOpponent = true },
+            new() { id = "wytrych", name = "Płaszcz Cygana", description = "Gdy przechodzicie obok przeciwnika, możecie przelać jego żetony do siebie. Żeby kradzież się udała, musicie wygrać rzut kośćmi z drużyną, którą okradacie. Wielorazowy.", price = 50, effect = ItemEffect.StealChips, amount = 40, targetsOpponent = true, reusable = true },
+            new() { id = "zlodziejKorony", name = "Złodziej korony", description = "Gdy przechodzicie obok przeciwnika, możecie ukraść mu koronę. Żeby kradzież się udała, musicie wygrać rzut kośćmi z drużyną, którą okradacie. Jednorazowy.", price = 200, effect = ItemEffect.StealCrown, targetsOpponent = true },
+            new() { id = "poAngielsku", name = "Po angielsku", description = "Przeciwnik musi tłumaczyć po angielsku, gdy następnym razem trafi na Tabu albo Znane osoby.", price = 20, effect = ItemEffect.SpeakEnglish, targetsOpponent = true },
         };
         [Tooltip("Category played by a team hit with a ForceCategory item.")]
         public string forcedCategoryId = "kalambury";
+        [Tooltip("Categories where someone explains with words. A SpeakEnglish item waits for the first of them.")]
+        public string[] englishCategoryIds = { "tabu", "znaneOsoby" };
 
         public int ShopItemIndex(string id) => Array.FindIndex(shopItems, i => i.id == id);
 
         [Header("Crown")]
-        public int crownPrice = 150;
+        [Tooltip("Price of the first, second, ... crown bought in the game. The same for every team, no matter who bought the earlier ones. Crowns after the end of the list cost as much as the last one.")]
+        public int[] crownPrices = { 150, 200, 250, 300, 300 };
+        [Tooltip("The game ends when a team has this many crowns.")]
+        [Min(1)] public int crownsToWin = 3;
+        /// <summary>Price of the next crown when this many were already bought in the game.</summary>
+        public int CrownPrice(int bought) => crownPrices.Length == 0 ? 0 : crownPrices[Mathf.Clamp(bought, 0, crownPrices.Length - 1)];
         public bool buyCrownWhenPassing = true;
         [Tooltip("Min distance (in tiles, any direction) from the buyer for the next crown spot.")]
         public int crownMinRespawnDistance = 8;
@@ -290,7 +309,7 @@ namespace PartyGame
         [Tooltip("Category ids from board.json played by all teams after each round.")]
         public string[] commonCategoryIds = { "ktoWiecej", "familiada", "piosenki", "gambling", "poker", "theFloor", "ruletka" };
         [Tooltip("At most one of these is offered in the same common choice.")]
-        public string[] commonExclusiveIds = { "gambling", "poker" };
+        public string[] commonExclusiveIds = { "gambling", "poker", "ruletka" };
         public int commonChoiceCount = 2;
         public bool avoidRepeatCommonCategory = true;
 
@@ -321,7 +340,7 @@ namespace PartyGame
             "Śmieszne filmiki",
             "Cringowe teksty",
             "Gwiazdy disco polo",
-            "Stare polskie zespoły (rock i pop)",
+            "Polskie zespoły muzyczne",
             "Marki coli",
             "Smaki coli (Lime, Vanilla, Cherry)",
             "Politycy",

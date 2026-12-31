@@ -40,14 +40,12 @@ namespace PartyGame
             foreach (var r in cfg.categoryRules)
             {
                 string g = Name(r.categoryId);
-                list.Add(new SettingEntry { key = $"rule.{r.categoryId}.points", group = g, label = "Punkty za odpowiedź", value = r.pointsPerAnswer, min = 0, max = 200 });
+                bool words = r.categoryId == cfg.drawnWordsCategoryId;
+                if (words) list.Add(new SettingEntry { key = "words.points", group = g, label = "Punkty za hasło losowane przez grę", value = cfg.drawnWordsPoints, min = 0, max = 200 });
+                list.Add(new SettingEntry { key = $"rule.{r.categoryId}.points", group = g, label = words ? $"Punkty za hasło z karty {r.cardSource}" : "Punkty za odpowiedź", value = r.pointsPerAnswer, min = 0, max = 200 });
                 list.Add(new SettingEntry { key = $"rule.{r.categoryId}.count", group = g, label = "Liczba pytań", value = r.maxAnswers, min = 1, max = 9 });
                 list.Add(new SettingEntry { key = $"rule.{r.categoryId}.time", group = g, label = "Czas w sekundach (0 = bez limitu)", value = r.timeSeconds, min = 0, max = 600, step = 5 });
             }
-
-            string h = Name(cfg.hitsterCategoryId);
-            list.Add(new SettingEntry { key = "hitster.points", group = h, label = "Punkty za piosenkę", value = cfg.hitsterPointsPerSong, min = 0, max = 200 });
-            list.Add(new SettingEntry { key = "hitster.songs", group = h, label = "Liczba piosenek", value = cfg.hitsterSongs, min = 1, max = 20 });
 
             string qz = Name(cfg.quizCategoryId);
             list.Add(new SettingEntry { key = "quiz.points", group = qz, label = "Punkty za wydarzenie", value = cfg.quizPoints, min = 0, max = 200 });
@@ -78,10 +76,14 @@ namespace PartyGame
                 }
             }
 
-            list.Add(new SettingEntry { key = "crown.price", group = "Korona", label = "Cena korony", value = cfg.crownPrice, min = 0, max = 1000, step = 10 });
+            for (int i = 0; i < cfg.crownPrices.Length; i++)
+                list.Add(new SettingEntry { key = $"crown.{i + 1}", group = "Korony", label = $"Cena {i + 1}. korony w grze", value = cfg.crownPrices[i], min = 0, max = 1000, step = 10 });
 
             foreach (var item in cfg.shopItems)
                 list.Add(new SettingEntry { key = $"shop.{item.id}.price", group = "Sklep — ceny przedmiotów", label = item.name, value = item.price, min = 0, max = 1000, step = 5 });
+            foreach (var item in cfg.shopItems)
+                if (item.effect == ItemEffect.StealChips)
+                    list.Add(new SettingEntry { key = $"shop.{item.id}.amount", group = "Sklep — ceny przedmiotów", label = $"{item.name}: ile żetonów kradnie", value = item.amount, min = 5, max = 1000, step = 5 });
 
             foreach (var r in cfg.commonItemsRules)
             {
@@ -107,8 +109,8 @@ namespace PartyGame
                         else if (k[2] == "count") rule.maxAnswers = v;
                         else if (k[2] == "time") rule.timeSeconds = v;
                         break;
-                    case "hitster":
-                        if (k[1] == "points") cfg.hitsterPointsPerSong = v; else cfg.hitsterSongs = v;
+                    case "words":
+                        cfg.drawnWordsPoints = v;
                         break;
                     case "quiz":
                         if (k[1] == "points") cfg.quizPoints = v; else cfg.quizPhotos = v;
@@ -134,11 +136,12 @@ namespace PartyGame
                         if (k[2] == "points") award.pointsPerAnswer = v; else award.maxAnswers = v;
                         break;
                     case "crown":
-                        cfg.crownPrice = v;
+                        if (int.TryParse(k[1], out int nth) && nth >= 1 && nth <= cfg.crownPrices.Length) cfg.crownPrices[nth - 1] = v;
                         break;
                     case "shop":
                         int idx = cfg.ShopItemIndex(k[1]);
-                        if (idx >= 0) cfg.shopItems[idx].price = v;
+                        if (idx < 0) break;
+                        if (k[2] == "amount") cfg.shopItems[idx].amount = v; else cfg.shopItems[idx].price = v;
                         break;
                     case "items":
                         var items = cfg.GetCommonItems(k[1]);
@@ -215,9 +218,10 @@ namespace PartyGame
         /// Re-colours the board's tiles to match the counts, spreading each category evenly:
         /// tiles of the same category close to each other (by walking distance) are penalised,
         /// and swaps are tried (simulated annealing) until the layout is as even as it gets.
+        /// Different ways from the start or a fork lead to different categories after the same number of steps (up to maxSteps).
         /// The "?" tiles are put over it later, see Board.UpdateMystery.
         /// </summary>
-        public static void AssignTileTypes(BoardData data, Dictionary<string, int> counts, int seed)
+        public static void AssignTileTypes(BoardData data, Dictionary<string, int> counts, int seed, int maxSteps)
         {
             var pool = new List<int>();
             foreach (var t in data.tiles)
@@ -263,6 +267,13 @@ namespace PartyGame
                     if (d == 1) w += 200f; // neighbours must differ
                     near[i].Add((j, w));
                 }
+            }
+
+            foreach (var pair in data.ChoicePairs(maxSteps))
+            {
+                if (!slotOf.TryGetValue(pair.Key.a, out int a) || !slotOf.TryGetValue(pair.Key.b, out int b)) continue;
+                near[a].Add((b, 150f * pair.Value));
+                near[b].Add((a, 150f * pair.Value));
             }
 
             float Cost(int slot, int cat)

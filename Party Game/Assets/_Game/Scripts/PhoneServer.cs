@@ -147,13 +147,16 @@ namespace PartyGame
             switch (parts[0])
             {
                 case "wordSource":
-                    if (parts.Length > 1) turns.ChooseWordSource(parts[1] == "1", team);
+                    if (parts.Length > 1) turns.ChooseWordSource(parts[1] == "1", team, parts.Length > 2 ? parts[2] : "");
                     break;
                 case "filmRedraw":
                     turns.RedrawFilms(team);
                     break;
-                case "wordsReady":
-                    if (parts.Length > 1) turns.WordsReady(parts[1], team);
+                case "wordsHere":
+                    if (parts.Length > 1) turns.ShowWordsOn(parts[1], team);
+                    break;
+                case "wordsStart":
+                    if (turns.Words == WordSource.Drawn) turns.StartTimer(team);
                     break;
                 case "roll":
                     turns.RequestRoll(team);
@@ -197,6 +200,9 @@ namespace PartyGame
                 case "common":
                     if (parts.Length > 1 && int.TryParse(parts[1], out int cat)) turns.ChooseCommonCategory(cat, team);
                     break;
+                case "steal":
+                    if (parts.Length > 1 && int.TryParse(parts[1], out int stealIdx)) turns.ChooseTheft(stealIdx, team);
+                    break;
                 case "shop":
                     if (parts.Length > 1) turns.EnterShop(parts[1] == "1", team);
                     break;
@@ -238,18 +244,20 @@ namespace PartyGame
 
             string phase = turns.Phase switch
             {
+                TurnPhase.GameOver => "gameOver",
                 _ when roulette != null => "roulette",
                 _ when duel != null => "floorDuel",
                 _ when turns.Quiz != null => "quiz",
                 TurnPhase.CasinoGame => "casinoGame",
                 TurnPhase.Landed when turns.Words == WordSource.Choosing => "wordChoice",
-                TurnPhase.Landed when turns.Words == WordSource.Drawn => "wordReady",
                 _ when turns.Words == WordSource.Drawn && turns.DrawnWords.Count > 0 => "words",
                 TurnPhase.WaitingForRoll => "roll",
                 TurnPhase.Rolling => "rolling",
                 TurnPhase.Moving => "moving",
                 TurnPhase.ChoosingPath => "path",
                 TurnPhase.CrownOffer => "crown",
+                TurnPhase.TheftOffer => "theft",
+                TurnPhase.TheftJudge => "theftJudge",
                 TurnPhase.CasinoOffer => "casino",
                 TurnPhase.ShopOffer => "shopOffer",
                 TurnPhase.Shop => "shop",
@@ -273,7 +281,13 @@ namespace PartyGame
             Prop(sb, "phase", phase); sb.Append(',');
             Prop(sb, "dice", turns.Phase is TurnPhase.Rolling ? 0 : turns.DiceValue); sb.Append(',');
             Prop(sb, "steps", turns.StepsLeft); sb.Append(',');
-            Prop(sb, "crownPrice", cfg.crownPrice); sb.Append(',');
+            Prop(sb, "crownPrice", turns.CrownPrice); sb.Append(',');
+            Prop(sb, "crownsToWin", cfg.crownsToWin); sb.Append(',');
+            if (turns.Winner >= 0)
+            {
+                Prop(sb, "won", turns.Winner == team); sb.Append(',');
+                Prop(sb, "winner", cfg.teams[turns.Winner].name); sb.Append(',');
+            }
             Prop(sb, "info", Info(common)); sb.Append(',');
             Prop(sb, "speech", turns.SpeechVisible ? $"{cfg.shopkeeperName}: {turns.SpeechText}" : ""); sb.Append(',');
             var crown = turns.Crown;
@@ -292,6 +306,7 @@ namespace PartyGame
             sb.Append("],");
             Prop(sb, "canUse", mine && turns.Phase == TurnPhase.WaitingForRoll); sb.Append(',');
             Prop(sb, "guess", turns.FilmsRunning && mine); sb.Append(',');
+            Prop(sb, "english", turns.InEnglish); sb.Append(',');
             if (turns.FilmsRunning && turns.FilmHost == team)
             {
                 Prop(sb, "platform", turns.FilmPlatform); sb.Append(',');
@@ -315,9 +330,16 @@ namespace PartyGame
                 Prop(sb, "name", it.name); sb.Append(',');
                 Prop(sb, "desc", it.description); sb.Append(',');
                 Prop(sb, "price", it.price); sb.Append(',');
+                Prop(sb, "reusable", it.reusable); sb.Append(',');
                 Prop(sb, "count", ts.items.Length > i ? ts.items[i] : 0); sb.Append(',');
                 Prop(sb, "use", mine && !common && turns.CanUseItem(i)); sb.Append(',');
-                Prop(sb, "later", it.effect == ItemEffect.SwapCategory); sb.Append(',');
+                Prop(sb, "later", it.effect switch
+                {
+                    ItemEffect.SwapCategory => "Użyjecie po wylądowaniu na polu",
+                    ItemEffect.StealChips or ItemEffect.StealCrown => "Użyjecie, gdy miniecie przeciwnika",
+                    _ => "",
+                }); sb.Append(',');
+                Prop(sb, "loot", mine && turns.Phase == TurnPhase.TheftOffer && turns.CanSteal(i) ? turns.TheftLoot(i) : ""); sb.Append(',');
                 Prop(sb, "opp", it.targetsOpponent);
                 sb.Append('}');
             }
@@ -333,15 +355,18 @@ namespace PartyGame
                 // The opponents check the answer, so only their phone gets it
                 if (!mine) { Prop(sb, "answer", duel.Answer); sb.Append(','); }
             }
-            if (mine && phase is "wordChoice" or "wordReady" or "words")
+            if (mine && phase is "wordChoice" or "words")
             {
                 Prop(sb, "wordCount", turns.ActiveRule.maxAnswers); sb.Append(',');
+                Prop(sb, "drawnPoints", turns.Config.drawnWordsPoints); sb.Append(',');
+                Prop(sb, "cardPoints", turns.ActiveRule.pointsPerAnswer); sb.Append(',');
                 Prop(sb, "wordTime", turns.ActiveRule.timeSeconds); sb.Append(',');
                 Prop(sb, "cardSource", turns.ActiveRule.cardSource); sb.Append(',');
             }
             if (mine && phase == "words")
             {
                 Prop(sb, "timeLeft", turns.Phase == TurnPhase.Timing ? Mathf.CeilToInt(turns.TimeLeft) : -1); sb.Append(',');
+                Prop(sb, "waiting", turns.Phase == TurnPhase.Landed); sb.Append(',');
                 Prop(sb, "wordsDevice", turns.WordsDevice); sb.Append(',');
                 sb.Append("\"words\":[");
                 for (int i = 0; i < turns.DrawnWords.Count; i++)
@@ -478,7 +503,9 @@ namespace PartyGame
             }
             if (turns.Phase == TurnPhase.MysteryChoice)
                 return $"Pole ? — kategorię wybiera: {turns.Config.teams[turns.MysteryChooser].name}";
-            if (turns.LandedCategory != null && turns.Phase is not (TurnPhase.WaitingForRoll or TurnPhase.Rolling or TurnPhase.Moving or TurnPhase.ChoosingPath or TurnPhase.CrownOffer or TurnPhase.CasinoOffer or TurnPhase.ShopOffer))
+            if (turns.TheftVictim >= 0)
+                return $"Kradzież! Ofiara: {turns.Config.teams[turns.TheftVictim].name}";
+            if (turns.LandedCategory != null && turns.Phase is not (TurnPhase.WaitingForRoll or TurnPhase.Rolling or TurnPhase.Moving or TurnPhase.ChoosingPath or TurnPhase.CrownOffer or TurnPhase.CasinoOffer or TurnPhase.ShopOffer or TurnPhase.TheftOffer or TurnPhase.TheftJudge))
                 return turns.LandedCategory.name;
             return "";
         }

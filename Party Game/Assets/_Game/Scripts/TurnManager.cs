@@ -5,7 +5,7 @@ using UnityEngine;
 
 namespace PartyGame
 {
-    public enum TurnPhase { WaitingForRoll, Rolling, Moving, ChoosingPath, CrownOffer, Landed, Timing, Scoring, Hitster, PointsEntry, Challenge, Settled, CommonChoice, CommonRound, Setup, CasinoOffer, ShopOffer, Shop, CasinoGame, Roulette, Quiz, MysteryChoice }
+    public enum TurnPhase { WaitingForRoll, Rolling, Moving, ChoosingPath, CrownOffer, TheftOffer, TheftJudge, Landed, Timing, Scoring, PointsEntry, Challenge, Settled, CommonChoice, CommonRound, Setup, CasinoOffer, ShopOffer, Shop, CasinoGame, Roulette, Quiz, MysteryChoice, GameOver }
 
     /// <summary>Where the words to guess come from: not a choice here, to be chosen, physical card, drawn by the game.</summary>
     public enum WordSource { None, Choosing, Card, Drawn }
@@ -25,6 +25,7 @@ namespace PartyGame
         public int speedTurns, speedAmount;
         public int oneStepTurns;
         public bool forcedCategory;
+        public int english; // categories still to be explained in English
     }
 
     public class TurnManager : MonoBehaviour
@@ -35,7 +36,7 @@ namespace PartyGame
         [SerializeField] Board board;
         [SerializeField] CameraRig cameraRig;
         GameConfig defaultConfig;
-        const int BoardSeed = 11;
+        int boardSeed; // other tiles in every game
 
         public event Action StateChanged;
         public event Action<int, int, CategoryDef> Landed;
@@ -76,7 +77,6 @@ namespace PartyGame
 
         float timerEnd;
         string[] topics;
-        readonly List<int> hitsterYears = new();
 
         readonly List<Pawn> pawns = new();
         readonly List<TeamState> teams = new();
@@ -99,6 +99,7 @@ namespace PartyGame
             }
             Application.runInBackground = true; // phones have to work also when the window is not focused
             // Work on a copy so menu settings never overwrite the asset
+            boardSeed = Environment.TickCount;
             defaultConfig = config;
             config = Instantiate(defaultConfig);
             if (board == null) board = FindAnyObjectByType<Board>();
@@ -107,6 +108,7 @@ namespace PartyGame
             if (FindAnyObjectByType<FamiliadaView>() == null) gameObject.AddComponent<FamiliadaView>();
             if (FindAnyObjectByType<FloorView>() == null) gameObject.AddComponent<FloorView>();
             if (FindAnyObjectByType<QuizView>() == null) gameObject.AddComponent<QuizView>();
+            if (FindAnyObjectByType<SummaryView>() == null) gameObject.AddComponent<SummaryView>();
             if (FindAnyObjectByType<DebugConsole>() == null) gameObject.AddComponent<DebugConsole>();
             if (FindAnyObjectByType<MenuView>() == null) gameObject.AddComponent<MenuView>();
             if (cameraRig == null && Camera.main != null)
@@ -163,7 +165,7 @@ namespace PartyGame
             var tiles = GameSettings.DescribeTiles(data);
             int total = GameSettings.PlacedTileCount(data);
             GameSettings.Fill(tiles, saved);
-            GameSettings.AssignTileTypes(data, GameSettings.TileCounts(tiles, total), BoardSeed);
+            GameSettings.AssignTileTypes(data, GameSettings.TileCounts(tiles, total), boardSeed, config.diceMax + 1);
 
             board.ShopSign = config.shopSignText;
             board.Build(data);
@@ -171,7 +173,7 @@ namespace PartyGame
         }
 
         void UpdateMystery(int crownTile) =>
-            board.UpdateMystery(crownTile, config.crownMysteryDistance, config.crownMysteryGap, config.mysteryTiles);
+            board.UpdateMystery(crownTile, config.crownMysteryDistance, config.crownMysteryGap, config.mysteryTiles, config.diceMax + 1);
 
         /// <summary>Always this many teams play: the first ones from GameConfig.</summary>
         public const int TeamCount = 2;
@@ -191,6 +193,7 @@ namespace PartyGame
                 cameFrom.Add(-1);
                 turnOrder.Add(i);
             }
+            stats = new GameStats(TeamCount, config.startChips, Time.realtimeSinceStartup);
             if (config.randomizeTurnOrder) Shuffle(turnOrder);
             LayoutPawns(snap: true);
 
@@ -220,6 +223,9 @@ namespace PartyGame
         {
             if (Notice != null && Time.time > noticeUntil) { Notice = null; Notify(); }
             if (Phase == TurnPhase.Timing && Time.time >= timerEnd) StopTimer();
+            if (Phase != TurnPhase.Settled || config.turnEndSeconds <= 0f) turnEndAt = -1f;
+            else if (turnEndAt < 0f) turnEndAt = Time.time + config.turnEndSeconds;
+            else if (Time.time >= turnEndAt) { turnEndAt = -1f; EndTurn(); }
             if (FloorDuel != null && FloorDuel.Tick(Time.deltaTime))
             {
                 if (FloorDuel.Stage == FloorStage.Done) SelectAwardTeam(FloorDuel.Winner);
@@ -229,9 +235,60 @@ namespace PartyGame
             if (Roulette != null && Roulette.Stage == RouletteStage.Spinning && Time.time >= Roulette.SpinStart + config.rouletteSpinSeconds)
             {
                 Roulette.Settle(teams);
+                foreach (int t in Roulette.Players)
+                {
+                    stats.Score(t, (CommonCategory ?? LandedCategory).name, teams[t].lastGain);
+                    stats.Teams[t].maxChips = Mathf.Max(stats.Teams[t].maxChips, teams[t].chips);
+                }
                 Debug.Log($"[TurnManager] Ruletka: {Roulette.Result} ({RouletteTable.ColorName(Roulette.Result)})");
                 Notify();
             }
+        }
+
+        float turnEndAt = -1f; // when the shown result gives way to the next team, -1 = not counting
+        /// <summary>Whole seconds until the next team plays, or 0 when the host has to go on.</summary>
+        public int TurnEndsIn => turnEndAt < 0f ? 0 : Mathf.Max(1, Mathf.CeilToInt(turnEndAt - Time.time));
+
+        // Statistics and the end of the game
+
+        GameStats stats = new(TeamCount, 0, 0f);
+        GameStats shownStats; // opened from the console during the game
+        /// <summary>The team that got the last crown, or -1 while the game goes on.</summary>
+        public int Winner { get; private set; } = -1;
+        /// <summary>Statistics to show over the whole screen, or null.</summary>
+        public GameStats Summary => shownStats ?? (Phase == TurnPhase.GameOver ? stats : null);
+
+        /// <summary>Price of the next crown, the same for every team. Theft only moves crowns, so it does not change it.</summary>
+        public int CrownPrice
+        {
+            get
+            {
+                int bought = 0;
+                foreach (var t in teams) bought += t.crowns;
+                return config.CrownPrice(bought);
+            }
+        }
+
+        public bool CloseSummary()
+        {
+            if (shownStats == null) return false;
+            shownStats = null;
+            Notify();
+            return true;
+        }
+
+        // Ends the game when the active team has all the crowns
+        bool FinishIfWon()
+        {
+            if (teams[ActiveTeam].crowns < config.crownsToWin) return false;
+            Winner = ActiveTeam;
+            StepsLeft = 0;
+            stats.EndRound(teams);
+            stats.Snapshot(teams, Round, Time.realtimeSinceStartup);
+            Phase = TurnPhase.GameOver;
+            Debug.Log($"[TurnManager] Koniec gry, runda {Round}: wygrywa {config.teams[Winner].name}");
+            Notify();
+            return true;
         }
 
         // Commands (keyboard and phones)
@@ -293,6 +350,21 @@ namespace PartyGame
         public string DebugCommand(string command)
         {
             command = command.Trim();
+            string plain = AnswerMatcher.Plain(command);
+            if (plain == "podsumowanie")
+            {
+                shownStats = GameStats.CreateExample(id => board.Data.GetCategory(id)?.name ?? id);
+                Notify();
+                return null;
+            }
+            if (plain == "statystyki")
+            {
+                if (teams.Count == 0) return "Statystyki będą po starcie gry (przykład: podsumowanie)";
+                if (Phase != TurnPhase.GameOver) stats.Snapshot(teams, Round, Time.realtimeSinceStartup);
+                shownStats = Phase == TurnPhase.GameOver ? null : stats;
+                Notify();
+                return null;
+            }
             if (int.TryParse(command, out int steps))
                 return DebugMove(steps) ? null : "Ruch działa tylko przed rzutem kostką (liczba większa od 0)";
 
@@ -342,11 +414,16 @@ namespace PartyGame
 
         void AbortCurrentStage()
         {
+            stats.DropCategory();
+            shownStats = null;
+            Winner = -1;
             StopAllCoroutines(); // a move waiting for a decision (path, shop, casino, crown)
             board.SetHighlighted(null);
             PathOptions = null;
             StepsLeft = 0;
             LayoutPawns(snap: true);
+            ClearTheft();
+            GiveBackEnglish();
             InCasino = false;
             InShop = false;
             LandedCategory = null;
@@ -409,12 +486,20 @@ namespace PartyGame
             return true;
         }
 
+        /// <summary>A reusable item is bought once.</summary>
+        public bool AlreadyOwns(int team, int index) => config.shopItems[index].reusable && teams[team].items[index] > 0;
+
         public bool BuyItem(int index, int team = HostTeam)
         {
             if (Phase != TurnPhase.Shop || !IsAllowed(team)) return false;
             if (index < 0 || index >= config.shopItems.Length) return false;
             var item = config.shopItems[index];
             var st = teams[ActiveTeam];
+            if (AlreadyOwns(ActiveTeam, index))
+            {
+                ShowNotice($"{item.name}: już to macie, przedmiot jest wielorazowy", 2.5f);
+                return false;
+            }
             if (st.chips < item.price)
             {
                 ShowNotice($"Za mało żetonów na: {item.name} ({st.chips}/{item.price})", 2.5f);
@@ -422,6 +507,8 @@ namespace PartyGame
             }
             st.chips -= item.price;
             st.items[index]++;
+            stats.Teams[ActiveTeam].itemsBought++;
+            stats.Teams[ActiveTeam].spentInShop += item.price;
             Say(config.shopLinesBuy, ShopTile);
             Debug.Log($"[TurnManager] {config.teams[ActiveTeam].name} kupuje {item.name} za {item.price} (zostało {st.chips})");
             Notify();
@@ -432,7 +519,13 @@ namespace PartyGame
         public bool CanUseItem(int index)
         {
             if (index < 0 || index >= config.shopItems.Length || teams[ActiveTeam].items[index] <= 0) return false;
-            return config.shopItems[index].effect == ItemEffect.SwapCategory ? CanSwapCategory : Phase == TurnPhase.WaitingForRoll;
+            return config.shopItems[index].effect switch
+            {
+                ItemEffect.SwapCategory => CanSwapCategory,
+                ItemEffect.StealChips or ItemEffect.StealCrown => false, // offered while passing an opponent
+                ItemEffect.SwapPlaces => Phase == TurnPhase.WaitingForRoll && pawns.Exists(p => p.TileId != pawns[ActiveTeam].TileId),
+                _ => Phase == TurnPhase.WaitingForRoll,
+            };
         }
 
         /// <summary>The active team landed on a category and has not started playing it yet.</summary>
@@ -443,9 +536,9 @@ namespace PartyGame
                 if (LandedCategory == null || LandedCategory.Kind == TileKind.Start || InCasino || InShop) return false;
                 return Phase switch
                 {
-                    TurnPhase.Landed or TurnPhase.Challenge => true,
+                    TurnPhase.Landed => drawnWords.Count == 0, // not after seeing the words
+                    TurnPhase.Challenge => true,
                     TurnPhase.PointsEntry => true,
-                    TurnPhase.Hitster => HitsterSongsPlayed == 0,
                     TurnPhase.Quiz => Quiz.Stage == QuizStage.Intro,
                     // Categories without a timer wait for the score right after landing
                     TurnPhase.Scoring => ActiveRule != null && ActiveRule.timeSeconds <= 0 && drawnWords.Count == 0,
@@ -466,6 +559,7 @@ namespace PartyGame
 
             string from = LandedCategory.name;
             teams[ActiveTeam].items[index]--;
+            stats.Teams[ActiveTeam].itemsUsed++;
             LandedCategory = pool[UnityEngine.Random.Range(0, pool.Count)];
             LandedViaMystery = false;
             LandedViaItem = true;
@@ -492,10 +586,16 @@ namespace PartyGame
                 case ItemEffect.SpeedUp: t.speedTurns += item.turns; t.speedAmount = item.amount; break;
                 case ItemEffect.OnlyOneStep: t.oneStepTurns += item.turns; break;
                 case ItemEffect.ForceCategory: t.forcedCategory = true; break;
+                case ItemEffect.SpeakEnglish: t.english++; break;
+                case ItemEffect.SwapPlaces:
+                    if (pawns[user].TileId == pawns[target].TileId) return false; // nothing to trade
+                    SwapPlaces(user, target);
+                    break;
             }
             st.items[index]--;
+            stats.Teams[user].itemsUsed++;
             string who = config.teams[user].name;
-            ShowNotice(target == user ? $"{who} używa: {item.name}!" : $"{who} rzuca {item.name} na: {config.teams[target].name}!", 3.5f);
+            ShowNotice(target == user ? $"{who} używa: {item.name}!" : $"{who} {(item.effect == ItemEffect.SwapPlaces ? "używa" : "rzuca")}: {item.name} → {config.teams[target].name}!", 3.5f);
             Debug.Log($"[TurnManager] {who} używa {item.name} na {config.teams[target].name}");
             Notify();
             return true;
@@ -511,7 +611,130 @@ namespace PartyGame
             if (t.slowTurns > 0) parts.Add($"{Name(ItemEffect.SlowDown)} −{t.slowAmount} ({t.slowTurns} {Tury(t.slowTurns)})");
             if (t.speedTurns > 0) parts.Add($"{Name(ItemEffect.SpeedUp)} +{t.speedAmount} ({t.speedTurns} {Tury(t.speedTurns)})");
             if (t.forcedCategory) parts.Add(Name(ItemEffect.ForceCategory));
+            if (t.english > 0) parts.Add(Name(ItemEffect.SpeakEnglish) + (t.english > 1 ? $" ×{t.english}" : ""));
             return string.Join(", ", parts);
+        }
+
+        // Each pawn also takes over the direction the other one was going in
+        void SwapPlaces(int a, int b)
+        {
+            (pawns[a].TileId, pawns[b].TileId) = (pawns[b].TileId, pawns[a].TileId);
+            (pawns[a].Offset, pawns[b].Offset) = (pawns[b].Offset, pawns[a].Offset);
+            (cameFrom[a], cameFrom[b]) = (cameFrom[b], cameFrom[a]);
+            foreach (int i in new[] { a, b })
+                StartCoroutine(pawns[i].HopTo(board.GetTileTop(pawns[i].TileId) + pawns[i].Offset, 0.8f, 3f));
+        }
+
+        // Theft while passing an opponent: the team decides on its phone, the host says whether it worked
+
+        /// <summary>The team being robbed, or -1.</summary>
+        public int TheftVictim { get; private set; } = -1;
+        /// <summary>Shop item picked for the theft, -1 = still choosing.</summary>
+        public int TheftItem { get; private set; } = -1;
+        const int NoTheft = -2;
+        int theftChoice = -1, theftVerdict = -1;
+
+        /// <summary>The active team owns this theft item and the victim has something to take.</summary>
+        public bool CanSteal(int index)
+        {
+            if (TheftVictim < 0 || index < 0 || index >= config.shopItems.Length || teams[ActiveTeam].items[index] <= 0) return false;
+            return config.shopItems[index].effect switch
+            {
+                ItemEffect.StealChips => teams[TheftVictim].chips > 0,
+                ItemEffect.StealCrown => teams[TheftVictim].crowns > 0,
+                _ => false,
+            };
+        }
+
+        /// <summary>What a theft with this item takes, e.g. "50 żetonów".</summary>
+        public string TheftLoot(int index) => config.shopItems[index].effect == ItemEffect.StealCrown
+            ? "koronę" : $"żetony: {Mathf.Min(config.shopItems[index].amount, teams[TheftVictim].chips)}";
+
+        /// <summary>index: shop item to use, or a negative number to go on without stealing.</summary>
+        public bool ChooseTheft(int index, int team = HostTeam)
+        {
+            if (Phase != TurnPhase.TheftOffer || !IsAllowed(team) || theftChoice != -1) return false;
+            if (index >= 0 && !CanSteal(index)) return false;
+            theftChoice = index < 0 ? NoTheft : index;
+            return true;
+        }
+
+        public bool JudgeTheft(bool success, int team = HostTeam)
+        {
+            if (Phase != TurnPhase.TheftJudge || team != HostTeam || theftVerdict >= 0) return false;
+            theftVerdict = success ? 1 : 0;
+            return true;
+        }
+
+        void ClearTheft()
+        {
+            TheftVictim = -1;
+            TheftItem = -1;
+            theftChoice = -1;
+            theftVerdict = -1;
+        }
+
+        IEnumerator TheftRoutine(int victim)
+        {
+            ClearTheft();
+            TheftVictim = victim;
+            bool any = false;
+            for (int i = 0; i < config.shopItems.Length; i++) any |= CanSteal(i);
+            if (!any) { ClearTheft(); yield break; }
+
+            LayoutPawns(snap: false); // side by side
+            Phase = TurnPhase.TheftOffer;
+            Notify();
+            while (theftChoice == -1) yield return null;
+            if (theftChoice >= 0)
+            {
+                TheftItem = theftChoice;
+                Phase = TurnPhase.TheftJudge;
+                Notify();
+                while (theftVerdict < 0) yield return null;
+                ApplyTheft(theftVerdict == 1);
+                Phase = TurnPhase.Moving;
+                ClearTheft();
+                Notify();
+                yield return new WaitForSeconds(1.5f);
+            }
+            Phase = TurnPhase.Moving;
+            ClearTheft();
+            Notify();
+        }
+
+        // Unless it is reusable, the item is used up also when the theft fails
+        void ApplyTheft(bool success)
+        {
+            var item = config.shopItems[TheftItem];
+            var thief = teams[ActiveTeam];
+            var victim = teams[TheftVictim];
+            string who = config.teams[ActiveTeam].name, whom = config.teams[TheftVictim].name;
+            var counted = stats.Teams[ActiveTeam];
+            counted.theftsTried++;
+            if (success) counted.theftsDone++;
+            if (!item.reusable)
+            {
+                thief.items[TheftItem]--;
+                counted.itemsUsed++;
+            }
+            if (!success) ShowNotice($"{item.name}: kradzież się nie udała!", 3f);
+            else if (item.effect == ItemEffect.StealCrown)
+            {
+                victim.crowns--;
+                thief.crowns++;
+                counted.crownsStolen++;
+                ShowNotice($"{who} kradną KORONĘ! ({whom} mają teraz: {victim.crowns})", 3.5f);
+            }
+            else
+            {
+                int loot = Mathf.Min(item.amount, victim.chips);
+                AddChips(TheftVictim, -loot);
+                AddChips(ActiveTeam, loot);
+                counted.chipsStolen += loot;
+                ShowNotice($"{who} kradną żetony: {loot} ({whom} mają teraz: {victim.chips})", 3.5f);
+            }
+            Debug.Log($"[TurnManager] {who} → {whom}, {item.name}: {(success ? "udane" : "nieudane")}");
         }
 
         static string Tury(int n) => n == 1 ? "tura" : n % 10 is >= 2 and <= 4 && (n % 100 < 12 || n % 100 > 14) ? "tury" : "tur";
@@ -670,7 +893,7 @@ namespace PartyGame
         {
             if (Phase != TurnPhase.Challenge || team != HostTeam) return false;
             int before = teams[ActiveTeam].chips;
-            AddChips(ActiveTeam, success ? config.challengePoints : -config.challengePoints);
+            AddChips(ActiveTeam, success ? config.challengePoints : -config.challengePoints, LandedCategory);
             teams[ActiveTeam].lastGain = teams[ActiveTeam].chips - before;
             Phase = TurnPhase.Settled;
             Debug.Log($"[TurnManager] Wyzwanie '{CurrentChallenge}': {(success ? "podołali" : "nie podołali")} → {teams[ActiveTeam].lastGain}");
@@ -691,59 +914,12 @@ namespace PartyGame
         {
             if (Phase != TurnPhase.PointsEntry || team != HostTeam) return false;
             int before = teams[ActiveTeam].chips;
-            AddChips(ActiveTeam, delta);
+            AddChips(ActiveTeam, delta, LandedCategory);
             teams[ActiveTeam].lastGain = teams[ActiveTeam].chips - before;
             Phase = TurnPhase.Settled;
             Debug.Log($"[TurnManager] {config.teams[ActiveTeam].name}: {LandedCategory?.name} {delta:+#;-#;0} żetonów (razem {teams[ActiveTeam].chips})");
             Notify();
             return true;
-        }
-
-        public IReadOnlyList<int> HitsterYears => hitsterYears;
-        public int HitsterLastAdded { get; private set; } = -1;
-        public int HitsterSongsPlayed { get; private set; }
-        public int HitsterCorrect { get; private set; }
-
-        // year > 0: correct placement, year is added; year <= 0: wrong answer
-        public bool HitsterAnswer(int year, int team = HostTeam)
-        {
-            if (Phase != TurnPhase.Hitster || team != HostTeam) return false;
-            if (year > 0)
-            {
-                int i = 0;
-                while (i < hitsterYears.Count && hitsterYears[i] <= year) i++;
-                hitsterYears.Insert(i, year);
-                HitsterLastAdded = i;
-                HitsterCorrect++;
-            }
-            else HitsterLastAdded = -1;
-            HitsterSongsPlayed++;
-            Debug.Log($"[TurnManager] Hitster: piosenka {HitsterSongsPlayed}/{config.hitsterSongs} " + (year > 0 ? $"dobrze ({year})" : "źle"));
-            if (HitsterSongsPlayed >= config.hitsterSongs)
-            {
-                int gain = HitsterCorrect * config.hitsterPointsPerSong;
-                AddChips(ActiveTeam, gain);
-                teams[ActiveTeam].lastGain = gain;
-                Phase = TurnPhase.Settled;
-            }
-            Notify();
-            return true;
-        }
-
-        void StartHitster()
-        {
-            hitsterYears.Clear();
-            int min = config.hitsterYearMin, max = config.hitsterYearMax;
-            int count = Mathf.Min(config.hitsterStartYears, max - min + 1);
-            while (hitsterYears.Count < count)
-            {
-                int y = UnityEngine.Random.Range(min, max + 1);
-                if (!hitsterYears.Contains(y)) hitsterYears.Add(y);
-            }
-            hitsterYears.Sort();
-            HitsterLastAdded = -1;
-            HitsterSongsPlayed = 0;
-            HitsterCorrect = 0;
         }
 
         // Quiz 2026: the active team puts photos on a timeline
@@ -799,7 +975,7 @@ namespace PartyGame
             if (Phase != TurnPhase.Quiz || !IsAllowed(team) || number != Quiz.Number || !Quiz.Place(slot)) return false;
             if (Quiz.LastCorrect)
             {
-                AddChips(ActiveTeam, config.quizPoints);
+                AddChips(ActiveTeam, config.quizPoints, LandedCategory);
                 teams[ActiveTeam].lastGain = Quiz.Correct * config.quizPoints;
             }
             if (Quiz.Stage == QuizStage.Done) Phase = TurnPhase.Settled;
@@ -896,35 +1072,32 @@ namespace PartyGame
             Words = offerChoice ? WordSource.Choosing : WordSource.None;
         }
 
-        /// <summary>Can be changed until the words are drawn, e.g. when the phone stops working.</summary>
-        public bool ChooseWordSource(bool drawn, int team = HostTeam)
+        /// <summary>Points for one answer in the category being played; words drawn by the game give fewer than the card.</summary>
+        public int PointsPerAnswer => ActiveRule == null ? config.chipsPerCorrectAnswer
+            : Words == WordSource.Drawn ? config.drawnWordsPoints : ActiveRule.pointsPerAnswer;
+
+        /// <summary>
+        /// Drawn words show up at once on the phone that chose them; the timer waits for StartTimer.
+        /// Can be changed to the card until then, e.g. when the phone stops working.
+        /// </summary>
+        public bool ChooseWordSource(bool drawn, int team = HostTeam, string device = "")
         {
             if (Phase != TurnPhase.Landed || Words == WordSource.None || !IsAllowed(team)) return false;
+            if (drawn && Words == WordSource.Drawn) return false;
             Words = drawn ? WordSource.Drawn : WordSource.Card;
-            if (Words == WordSource.Card && ActiveRule.timeSeconds <= 0) Phase = TurnPhase.Scoring;
+            drawnWords.Clear();
+            WordsDevice = drawn ? device : "";
+            if (drawn) DrawWords(ActiveRule.maxAnswers);
+            else if (ActiveRule.timeSeconds <= 0) Phase = TurnPhase.Scoring;
             Notify();
             return true;
         }
 
-        /// <summary>From the phone of the player who explains: draws the words, shows them there and starts the timer.</summary>
-        public bool WordsReady(string device, int team)
+        /// <summary>Moves the drawn words to the phone of the player who explains.</summary>
+        public bool ShowWordsOn(string device, int team)
         {
             if (Words != WordSource.Drawn || team != ActiveTeam || string.IsNullOrEmpty(device)) return false;
-            if (drawnWords.Count > 0)
-            {
-                WordsDevice = device; // same words, moved to another phone
-                Notify();
-                return true;
-            }
-            if (Phase != TurnPhase.Landed) return false;
-            DrawWords(ActiveRule.maxAnswers);
             WordsDevice = device;
-            if (ActiveRule.timeSeconds > 0)
-            {
-                timerEnd = Time.time + ActiveRule.timeSeconds;
-                Phase = TurnPhase.Timing;
-            }
-            else Phase = TurnPhase.Scoring;
             Notify();
             return true;
         }
@@ -946,10 +1119,15 @@ namespace PartyGame
 
         public bool StartTimer(int team = HostTeam)
         {
-            if (Words is WordSource.Choosing or WordSource.Drawn) return false;
-            if (Phase != TurnPhase.Landed || ActiveRule == null || ActiveRule.timeSeconds <= 0 || NeedsTopic || team != HostTeam) return false;
+            if (Phase != TurnPhase.Landed || ActiveRule == null || NeedsTopic || Words == WordSource.Choosing) return false;
+            if (Words == WordSource.Drawn)
+            {
+                // The explaining player starts from the phone, but only once the words are visible somewhere
+                if (!IsAllowed(team) || WordsDevice.Length == 0) return false;
+            }
+            else if (team != HostTeam || ActiveRule.timeSeconds <= 0) return false;
             timerEnd = Time.time + ActiveRule.timeSeconds;
-            Phase = TurnPhase.Timing;
+            Phase = ActiveRule.timeSeconds > 0 ? TurnPhase.Timing : TurnPhase.Scoring;
             Notify();
             return true;
         }
@@ -968,10 +1146,10 @@ namespace PartyGame
             if (team != HostTeam) return false;
             if (ActiveRule != null ? Phase != TurnPhase.Scoring : Phase != TurnPhase.Landed) return false;
             int max = ActiveRule?.maxAnswers ?? config.maxCorrectAnswersPlaceholder;
-            int perAnswer = ActiveRule?.pointsPerAnswer ?? config.chipsPerCorrectAnswer;
+            int perAnswer = PointsPerAnswer;
             correctAnswers = Mathf.Clamp(correctAnswers, 0, max);
             int gain = correctAnswers * perAnswer;
-            AddChips(ActiveTeam, gain);
+            AddChips(ActiveTeam, gain, LandedCategory);
             teams[ActiveTeam].lastGain = gain;
             Phase = TurnPhase.Settled;
             Debug.Log($"[TurnManager] {config.teams[ActiveTeam].name}: {correctAnswers} poprawnych → +{gain} żetonów (razem {teams[ActiveTeam].chips})");
@@ -982,7 +1160,10 @@ namespace PartyGame
         public void AdjustChips(int teamIndex, int delta)
         {
             if (teamIndex < 0 || teamIndex >= teams.Count) return;
+            int before = teams[teamIndex].chips;
             AddChips(teamIndex, delta);
+            stats.Teams[teamIndex].corrections += teams[teamIndex].chips - before;
+            turnEndAt = -1f; // time to see the correction
             ShowNotice($"Mistrz gry: {config.teams[teamIndex].name} {(delta >= 0 ? "+" : "")}{delta} żetonów", 1.5f);
         }
 
@@ -990,7 +1171,10 @@ namespace PartyGame
         {
             bool canEnd = Phase == TurnPhase.Settled || (Phase == TurnPhase.Landed && !LandedNeedsResult);
             if (!canEnd || !IsAllowed(team)) return false;
+            if (Phase == TurnPhase.Settled && LandedCategory != null && LandedCategory != ShopCategory)
+                stats.EndCategory(LandedCategory.name, new[] { ActiveTeam }, common: false);
             LandedCategory = null;
+            InEnglish = false;
             ActiveRule = null;
             LandedViaMystery = false;
             ChosenTopic = null;
@@ -1047,6 +1231,7 @@ namespace PartyGame
             if (IsKtoWiecej && KwStage != KtoWiecejStage.Done) return false;
             if (CommonAward != null && !AwardDone) return false;
             if (CommonItems != null && !ItemsDone) return false;
+            stats.EndCategory(CommonCategory.name, turnOrder, common: true);
             foreach (var t in teams) t.lastGain = 0;
             Familiada = null;
             FloorDuel = null;
@@ -1057,6 +1242,7 @@ namespace PartyGame
             CommonChooser = -1;
             if (!debugCategory)
             {
+                stats.EndRound(teams);
                 turnPos = 0;
                 Round++;
             }
@@ -1085,7 +1271,7 @@ namespace PartyGame
             if (!IsCommonPoints || CommonPointsTeam < 0) return false;
             int t = CommonPointsTeam;
             int before = teams[t].chips;
-            AddChips(t, delta);
+            AddChips(t, delta, CommonCategory);
             teams[t].lastGain += teams[t].chips - before;
             Debug.Log($"[TurnManager] {CommonCategory.name}: {config.teams[t].name} {delta:+#;-#;0} (razem {teams[t].chips})");
             CommonPointsTeam = -1;
@@ -1106,7 +1292,7 @@ namespace PartyGame
             if (rule == null || ItemsDone || teamIndex >= teams.Count) return false;
             if (teamIndex >= 0)
             {
-                AddChips(teamIndex, rule.pointsPerItem);
+                AddChips(teamIndex, rule.pointsPerItem, CommonCategory);
                 teams[teamIndex].lastGain += rule.pointsPerItem;
             }
             ItemIndex++;
@@ -1233,7 +1419,7 @@ namespace PartyGame
             if (Familiada == null || Familiada.Stage != FamiliadaStage.Done || AwardDone || teamIndex >= teams.Count) return false;
             if (teamIndex < 0) return SkipAward();
             AwardTeam = teamIndex;
-            AddChips(teamIndex, config.familiadaPoints);
+            AddChips(teamIndex, config.familiadaPoints, CommonCategory);
             teams[teamIndex].lastGain = config.familiadaPoints;
             AwardDone = true;
             Debug.Log($"[TurnManager] Familiada: {config.teams[teamIndex].name} +{config.familiadaPoints}");
@@ -1266,7 +1452,7 @@ namespace PartyGame
             var rule = CommonAward;
             if (rule == null || AwardDone || AwardTeam < 0) return false;
             int gain = Mathf.Clamp(correctAnswers, 0, rule.maxAnswers) * rule.pointsPerAnswer;
-            AddChips(AwardTeam, gain);
+            AddChips(AwardTeam, gain, CommonCategory);
             teams[AwardTeam].lastGain = gain;
             AwardDone = true;
             Debug.Log($"[TurnManager] {CommonCategory.name}: {config.teams[AwardTeam].name} +{gain}");
@@ -1326,7 +1512,7 @@ namespace PartyGame
         {
             if (!IsKtoWiecej || KwStage != KtoWiecejStage.Result) return false;
             int before = teams[KwTeam].chips;
-            AddChips(KwTeam, success ? config.ktoWiecejPoints : -config.ktoWiecejPoints);
+            AddChips(KwTeam, success ? config.ktoWiecejPoints : -config.ktoWiecejPoints, CommonCategory);
             teams[KwTeam].lastGain = teams[KwTeam].chips - before;
             KwStage = KtoWiecejStage.Done;
             Debug.Log($"[TurnManager] Kto więcej '{KwTopic}': {config.teams[KwTeam].name} {(success ? "wykonali" : "nie wykonali")} → {teams[KwTeam].lastGain}");
@@ -1360,6 +1546,10 @@ namespace PartyGame
             }
             else
             {
+                var counted = stats.Teams[ActiveTeam];
+                counted.rolls++;
+                counted.rollSum += DiceValue;
+                if (DiceValue == config.diceMax) counted.topRolls++;
                 StepsLeft = ModifiedSteps(ActiveTeam, DiceValue, out string why);
                 if (why != null) ShowNotice(why, 3f);
             }
@@ -1396,11 +1586,19 @@ namespace PartyGame
                 cameFrom[ActiveTeam] = pawn.TileId;
                 pawn.TileId = nextId;
                 StepsLeft--;
+                stats.Teams[ActiveTeam].tiles++;
                 Notify();
+
+                for (int other = 0; other < pawns.Count; other++)
+                    if (other != ActiveTeam && pawns[other].TileId == nextId) yield return TheftRoutine(other);
+                if (FinishIfWon()) yield break; // stole the last crown
 
                 bool onCrown = Crown != null && Crown.gameObject.activeSelf && Crown.TileId == nextId;
                 if (onCrown && (StepsLeft == 0 || config.buyCrownWhenPassing))
+                {
                     yield return CrownOfferRoutine();
+                    if (FinishIfWon()) yield break;
+                }
 
                 if (board.GetTile(nextId).casino)
                 {
@@ -1425,6 +1623,7 @@ namespace PartyGame
                 ChosenTopic = null;
                 topics = null;
                 Phase = TurnPhase.Shop;
+                stats.Teams[ActiveTeam].shopVisits++;
                 Say(config.shopLinesEnter, ShopTile);
                 Debug.Log($"[TurnManager] Runda {Round}: {config.teams[ActiveTeam].name} wchodzi do sklepu na polu {pawn.TileId}");
                 Landed?.Invoke(ActiveTeam, pawn.TileId, LandedCategory);
@@ -1433,6 +1632,7 @@ namespace PartyGame
             }
             if (InCasino)
             {
+                stats.Teams[ActiveTeam].casinoVisits++;
                 StartCasino();
                 yield break;
             }
@@ -1503,11 +1703,26 @@ namespace PartyGame
             Notify();
         }
 
+        /// <summary>The active team has to explain the current category in English.</summary>
+        public bool InEnglish { get; private set; }
+
+        void GiveBackEnglish()
+        {
+            if (InEnglish) teams[ActiveTeam].english++;
+            InEnglish = false;
+        }
+
         // Starts LandedCategory for the active team
         void StartLandedCategory()
         {
             int tile = pawns[ActiveTeam].TileId;
             ActiveRule = config.GetRule(LandedCategory?.id);
+            GiveBackEnglish(); // swapped away from the category it was used on
+            if (LandedCategory != null && teams[ActiveTeam].english > 0 && Array.IndexOf(config.englishCategoryIds, LandedCategory.id) >= 0)
+            {
+                teams[ActiveTeam].english--;
+                InEnglish = true;
+            }
             ChosenTopic = null;
             topics = ActiveRule?.topics;
             ClearFilms();
@@ -1515,12 +1730,7 @@ namespace PartyGame
             if (ActiveRule != null && LandedCategory.id == config.filmCategoryId) DrawFilms(ActiveRule.maxAnswers);
             ResetWords(ActiveRule != null && LandedCategory.id == config.drawnWordsCategoryId && config.drawnWords.Length > 0);
             Phase = ActiveRule != null && !NeedsTopic && Words == WordSource.None && ActiveRule.timeSeconds <= 0 ? TurnPhase.Scoring : TurnPhase.Landed;
-            if (LandedCategory != null && LandedCategory.id == config.hitsterCategoryId)
-            {
-                StartHitster();
-                Phase = TurnPhase.Hitster;
-            }
-            else if (LandedCategory != null && LandedCategory.id == config.quizCategoryId)
+            if (LandedCategory != null && LandedCategory.id == config.quizCategoryId)
                 StartQuiz();
             else if (LandedCategory != null && config.IsPointsEntry(LandedCategory.id))
                 Phase = TurnPhase.PointsEntry;
@@ -1577,9 +1787,10 @@ namespace PartyGame
         {
             int team = ActiveTeam;
             var state = teams[team];
-            if (state.chips < config.crownPrice)
+            int price = CrownPrice;
+            if (state.chips < price)
             {
-                ShowNotice($"Korona! Za mało żetonów: {state.chips}/{config.crownPrice}", 2f);
+                ShowNotice($"Korona! Za mało żetonów: {state.chips}/{price}", 2f);
                 yield return new WaitForSeconds(1.2f);
                 yield break;
             }
@@ -1592,12 +1803,19 @@ namespace PartyGame
 
             if (crownDecision == 1)
             {
-                state.chips -= config.crownPrice;
+                state.chips -= price;
                 state.crowns++;
+                stats.Teams[team].crownsBought++;
+                stats.Teams[team].spentOnCrowns += price;
                 Debug.Log($"[TurnManager] {config.teams[team].name} kupuje koronę! Korony: {state.crowns}, żetony: {state.chips}");
-                ShowNotice($"{config.teams[team].name} zdobywa KORONĘ! ({state.crowns})", 2.5f);
+                ShowNotice($"{config.teams[team].name} zdobywa KORONĘ! ({state.crowns}/{config.crownsToWin})", 2.5f);
                 CrownBought?.Invoke(team);
                 Notify();
+                if (state.crowns >= config.crownsToWin)
+                {
+                    yield return new WaitForSeconds(2.5f); // the summary comes next
+                    yield break;
+                }
 
                 int newSpot = PickCrownSpot(fromTile: pawns[team].TileId, exclude: Crown.TileId);
                 if (newSpot >= 0)
@@ -1682,9 +1900,13 @@ namespace PartyGame
             return board.Data.categories.FindAll(c => used.Contains(c.id) && c.Kind is not (TileKind.Start or TileKind.Mystery));
         }
 
-        void AddChips(int team, int delta)
+        // category: where the chips come from, for the statistics
+        void AddChips(int team, int delta, CategoryDef category = null)
         {
-            teams[team].chips = Mathf.Max(0, teams[team].chips + delta);
+            int before = teams[team].chips;
+            teams[team].chips = Mathf.Max(0, before + delta);
+            stats.Teams[team].maxChips = Mathf.Max(stats.Teams[team].maxChips, teams[team].chips);
+            if (category != null) stats.Score(team, category.name, teams[team].chips - before);
             Notify();
         }
 

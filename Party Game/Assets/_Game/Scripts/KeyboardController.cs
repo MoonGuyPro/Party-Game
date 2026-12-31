@@ -24,6 +24,11 @@ namespace PartyGame
             var kb = Keyboard.current;
             if (kb == null || turns == null) return;
             if (DebugConsole.Blocked) return;
+            if (turns.Summary != null)
+            {
+                if (Pressed(kb, Key.Escape)) turns.CloseSummary();
+                return;
+            }
 
             if (cameraRig != null && turns.Phase != TurnPhase.Setup)
             {
@@ -50,7 +55,7 @@ namespace PartyGame
             }
 
             // Text entry phases use the keyboard for typing
-            bool typing = turns.Phase is TurnPhase.PointsEntry or TurnPhase.Hitster || turns.IsCommonPoints || turns.Familiada?.Stage == FamiliadaStage.Playing;
+            bool typing = turns.Phase is TurnPhase.PointsEntry || turns.IsCommonPoints || turns.Familiada?.Stage == FamiliadaStage.Playing;
             if (typing) return;
 
             if (kb.qKey.wasPressedThisFrame)
@@ -114,6 +119,17 @@ namespace PartyGame
                     if (Pressed(kb, Key.Space, Key.Enter, Key.NumpadEnter)) turns.AdvanceRoulette();
                     break;
 
+                case TurnPhase.TheftOffer:
+                    if (Pressed(kb, Key.N, Key.Escape)) turns.ChooseTheft(-1);
+                    for (int i = 0; i < turns.Config.shopItems.Length && i + 1 < DigitKeys.Length; i++)
+                        if (Pressed(kb, DigitKeys[i + 1], NumpadKeys[i + 1])) { turns.ChooseTheft(i); break; }
+                    break;
+
+                case TurnPhase.TheftJudge:
+                    if (Pressed(kb, Key.T, Key.Y)) turns.JudgeTheft(true);
+                    if (Pressed(kb, Key.N)) turns.JudgeTheft(false);
+                    break;
+
                 case TurnPhase.CrownOffer:
                     if (Pressed(kb, Key.T, Key.Y, Key.Enter, Key.NumpadEnter)) turns.BuyCrown(true);
                     if (Pressed(kb, Key.N, Key.Escape)) turns.BuyCrown(false);
@@ -130,6 +146,7 @@ namespace PartyGame
                     {
                         if (Pressed(kb, Key.Digit1, Key.Numpad1)) turns.ChooseWordSource(true);
                         if (Pressed(kb, Key.Digit2, Key.Numpad2)) turns.ChooseWordSource(false);
+                        if (Pressed(kb, Key.Space, Key.Enter, Key.NumpadEnter)) turns.StartTimer();
                     }
                     else if (turns.ActiveRule != null)
                     {

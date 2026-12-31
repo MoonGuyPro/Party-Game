@@ -39,7 +39,7 @@ namespace PartyGame
                 GUI.Label(new Rect(20 * s, 20 * s, Screen.width - 40 * s, 200 * s), "<color=red>" + turns.LastError + "</color>", label);
                 return;
             }
-            if (turns.Phase == TurnPhase.Setup) return; // MenuView draws the start menu
+            if (turns.Phase is TurnPhase.Setup or TurnPhase.GameOver) return; // MenuView and SummaryView draw these
             if (turns.Board == null || turns.Board.Data == null || turns.Pawns.Count == 0) return;
             if (turns.Roulette != null || turns.Familiada != null || turns.FloorDuel != null || turns.Quiz != null) return; // their own views cover the whole screen
 
@@ -56,12 +56,12 @@ namespace PartyGame
             int d = CrownDistance(turns.Pawns[active].TileId);
             if (d >= 0)
             {
-                GUI.Label(new Rect(32 * s, 108 * s, 540 * s, 32 * s), $"<color=#FFD24A>♛ Do korony: {d} pól</color>  (cena {cfg.crownPrice} żetonów)", small);
+                GUI.Label(new Rect(32 * s, 108 * s, 540 * s, 32 * s), $"<color=#FFD24A>♛ Do korony: {d} pól</color>  (cena {turns.CrownPrice} żetonów)", small);
             }
             GUI.Label(new Rect(32 * s, 142 * s, 540 * s, 70 * s), Instruction(), small);
 
             // Dice
-            if (turns.Phase is TurnPhase.Rolling or TurnPhase.Moving or TurnPhase.ChoosingPath or TurnPhase.CrownOffer or TurnPhase.CasinoOffer or TurnPhase.ShopOffer)
+            if (turns.Phase is TurnPhase.Rolling or TurnPhase.Moving or TurnPhase.ChoosingPath or TurnPhase.CrownOffer or TurnPhase.CasinoOffer or TurnPhase.ShopOffer or TurnPhase.TheftOffer or TurnPhase.TheftJudge)
             {
                 var r = new Rect(Screen.width - 196 * s, 16 * s, 180 * s, 180 * s);
                 Box(r);
@@ -86,7 +86,7 @@ namespace PartyGame
                 GUI.Label(new Rect(px + 48 * s, y, 330 * s, 34 * s), name, label);
                 string gain = st.lastGain != 0 ? "  " + Gain(st.lastGain) : "";
                 GUI.Label(new Rect(px + 48 * s, y + 30 * s, 330 * s, 30 * s),
-                    $"<color=#9FD3FF>● {st.chips} żetonów</color>{gain}    <color=#FFD24A>♛ {st.crowns}</color>", small);
+                    $"<color=#9FD3FF>● {st.chips} żetonów</color>{gain}    <color=#FFD24A>♛ {st.crowns}/{cfg.crownsToWin}</color>", small);
                 string fx = turns.EffectsSummary(t);
                 int owned = turns.ItemCount(t);
                 string line3 = (owned > 0 ? $"<color=#CCCCCC>Przedmioty: {owned}</color>" : "") + (fx.Length > 0 ? $"{(owned > 0 ? "   " : "")}<color=#FF9F43>{fx}</color>" : "");
@@ -128,9 +128,11 @@ namespace PartyGame
                 Swatch(new Rect(r.x, r.y, r.width, 16 * s), new Color(1f, 0.78f, 0.2f));
                 GUI.Label(new Rect(r.x, r.y + 26 * s, r.width, 90 * s), "<color=#FFD24A>♛ KORONA ♛</color>", new GUIStyle(big) { fontSize = Mathf.RoundToInt(60 * s) });
                 GUI.Label(new Rect(r.x, r.y + 112 * s, r.width, 40 * s),
-                    $"<color=#{Hex(team.color)}>{team.name}</color>: kupić za {cfg.crownPrice} żetonów? (masz {turns.Teams[active].chips})", center);
+                    $"<color=#{Hex(team.color)}>{team.name}</color>: kupić za {turns.CrownPrice} żetonów? (masz {turns.Teams[active].chips})", center);
                 GUI.Label(new Rect(r.x, r.yMax - 56 * s, r.width, 36 * s), "<b>T / Enter</b> — kupuję     <b>N / Esc</b> — nie teraz", center);
             }
+
+            if (turns.Phase is TurnPhase.TheftOffer or TurnPhase.TheftJudge) DrawTheft(team);
 
             // Shopkeeper speech bubble
             if (turns.SpeechVisible && Camera.main != null)
@@ -170,22 +172,24 @@ namespace PartyGame
             {
                 var items = cfg.shopItems;
                 var st = turns.Teams[active];
-                float itemH = 84 * s;
-                var r = CenterPanel(1100, 200 + items.Length * 84);
+                const int cols = 2;
+                int rows = (items.Length + cols - 1) / cols;
+                float itemH = 116 * s, colW = 830 * s;
+                var r = CenterPanel(1660, 180 + rows * 116);
                 Swatch(new Rect(r.x, r.y, r.width, 16 * s), new Color(0.18f, 0.45f, 0.75f));
                 GUI.Label(new Rect(r.x, r.y + 22 * s, r.width, 36 * s),
                     $"<b><color=#6FB7FF>{cfg.shopSignText.ToUpper()}</color></b>   ·   <color=#{Hex(team.color)}>{team.name}</color> ma <color=#9FD3FF>{st.chips} żetonów</color>", center);
-                float iy = r.y + 70 * s;
+                float itemsY = r.y + 74 * s;
                 for (int i = 0; i < items.Length; i++)
                 {
                     var it = items[i];
-                    bool afford = st.chips >= it.price;
+                    float ix = r.x + i / rows * colW, iy = itemsY + i % rows * itemH;
+                    bool have = turns.AlreadyOwns(active, i), afford = !have && st.chips >= it.price;
                     string owned = st.items[i] > 0 ? $"  <color=#9FFF9F>(macie: {st.items[i]})</color>" : "";
-                    GUI.Label(new Rect(r.x + 30 * s, iy, r.width - 330 * s, 36 * s), $"<b>{i + 1}. {it.name}</b>  <color=#FFD24A>{it.price} żetonów</color>{owned}", label);
-                    GUI.Label(new Rect(r.x + 30 * s, iy + 34 * s, r.width - 330 * s, 40 * s), $"<color=#BBBBBB>{it.description}</color>", new GUIStyle(small) { wordWrap = true, fontSize = Mathf.RoundToInt(17 * s) });
-                    if (BigButton(new Rect(r.xMax - 280 * s, iy + 8 * s, 250 * s, 60 * s), afford ? "KUP" : "ZA MAŁO", afford ? new Color(0.2f, 0.62f, 0.3f) : new Color(0.3f, 0.3f, 0.3f), 24) && afford)
+                    GUI.Label(new Rect(ix + 30 * s, iy, colW - 230 * s, 36 * s), $"<b>{i + 1}. {it.name}</b>  <color=#FFD24A>{it.price} żetonów</color>{owned}", label);
+                    GUI.Label(new Rect(ix + 30 * s, iy + 36 * s, colW - 230 * s, 72 * s), $"<color=#BBBBBB>{it.description}</color>", new GUIStyle(small) { wordWrap = true, fontSize = Mathf.RoundToInt(17 * s) });
+                    if (BigButton(new Rect(ix + colW - 180 * s, iy + 16 * s, 160 * s, 60 * s), have ? "MACIE" : afford ? "KUP" : "ZA MAŁO", afford ? new Color(0.2f, 0.62f, 0.3f) : new Color(0.3f, 0.3f, 0.3f), 24) && afford)
                         turns.BuyItem(i);
-                    iy += itemH;
                 }
                 if (BigButton(new Rect(r.center.x - 200 * s, r.yMax - 84 * s, 400 * s, 64 * s), "WYJDŹ ZE SKLEPU (Spacja)", new Color(0.3f, 0.3f, 0.36f), 24))
                     turns.LeaveShop();
@@ -245,8 +249,6 @@ namespace PartyGame
                 DrawChallenge(team, turns.LandedCategory);
             else if (turns.Phase == TurnPhase.PointsEntry && turns.LandedCategory != null)
                 DrawPointsEntry(team, turns.LandedCategory);
-            else if (turns.Phase == TurnPhase.Hitster && turns.LandedCategory != null)
-                DrawHitster(team, turns.LandedCategory);
             else if (landedPhase && turns.LandedCategory != null && turns.ActiveRule != null)
                 DrawRuledCategory(team, turns.LandedCategory, turns.ActiveRule);
             else if (landedPhase && turns.LandedCategory != null)
@@ -260,7 +262,7 @@ namespace PartyGame
 
                 string footer;
                 if (turns.Phase == TurnPhase.Settled)
-                    footer = $"{Gain(turns.Teams[active].lastGain)} żetonów   ·   Spacja / Enter — następna drużyna";
+                    footer = $"{Gain(turns.Teams[active].lastGain)} żetonów   ·   {NextTeamHint()}";
                 else if (turns.LandedNeedsResult)
                     footer = $"Mistrz gry: ile poprawnych odpowiedzi? <b>0–{cfg.maxCorrectAnswersPlaceholder}</b>  (×{cfg.chipsPerCorrectAnswer} żetonów)";
                 else if (c.Kind == TileKind.Gambling)
@@ -274,7 +276,7 @@ namespace PartyGame
             int swap = turns.UsableSwapItem;
             if (swap >= 0)
             {
-                string key = turns.Phase is TurnPhase.Hitster or TurnPhase.PointsEntry ? "" : " (X)";
+                string key = turns.Phase == TurnPhase.PointsEntry ? "" : " (X)";
                 var sr = new Rect(Screen.width * 0.5f - 330 * s, panelTop - 78 * s, 660 * s, 64 * s);
                 if (BigButton(sr, $"{cfg.shopItems[swap].name.ToUpper()}{key} — inna losowa kategoria  ·  macie: {turns.Teams[active].items[swap]}", new Color(0.18f, 0.45f, 0.75f), 24))
                     turns.UseItem(swap, active);
@@ -348,20 +350,23 @@ namespace PartyGame
             var r = CenterPanel(900, topicCount > 0 ? 206 + rows * 66 + 50 : 370);
             Swatch(new Rect(r.x, r.y, r.width, 16 * s), c.UnityColor);
             GUI.Label(new Rect(r.x, r.y + 22 * s, r.width, 36 * s), LandedIntro(team), center);
-            GUI.Label(new Rect(r.x, r.y + 54 * s, r.width, 80 * s), $"<color=#{Hex(c.UnityColor)}>{c.name.ToUpper()}</color>", new GUIStyle(big) { fontSize = Mathf.RoundToInt(56 * s) });
+            GUI.Label(new Rect(r.x, r.y + 54 * s, r.width, 80 * s), $"<color=#{Hex(c.UnityColor)}>{c.name.ToUpper()}</color>" + (turns.InEnglish ? $"  <color=#FFD24A><size={Mathf.RoundToInt(34 * s)}>PO ANGIELSKU!</size></color>" : ""), new GUIStyle(big) { fontSize = Mathf.RoundToInt(56 * s) });
 
             bool films = turns.DrawnFilms.Count > 0;
+            bool hitster = c.id == turns.Config.hitsterCategoryId;
             string info = films && turns.Phase == TurnPhase.Settled ? $"Filmy: <b><color=#FFD24A>{string.Join("  ·  ", turns.DrawnFilms)}</color></b>"
                 : films ? $"Filmy puszcza <color=#{Hex(turns.Config.teams[turns.FilmHost].color)}><b>{turns.Config.teams[turns.FilmHost].name}</b></color> — tytuły są na ich telefonie"
+                : hitster ? $"Połóżcie {turns.Config.hitsterStartCards} kart Hitstera według dat, a potem dołóżcie piosenki: {rule.maxAnswers}"
                 : turns.Words == WordSource.Drawn ? "Hasła losuje gra — widać je na telefonie drużyny"
                 : turns.Words == WordSource.Choosing ? ""
                 : !string.IsNullOrEmpty(rule.cardSource) ? $"Karta {rule.cardSource} – {c.name}"
                 : turns.ChosenTopic != null ? $"Kategoria pytań: <b><color=#FFD24A>{turns.ChosenTopic}</color></b>" : "";
             GUI.Label(new Rect(r.x, r.y + 132 * s, r.width, 34 * s), info, center);
             string timeInfo = rule.timeSeconds > 0 ? $"   ·   {rule.timeSeconds} s" : "";
-            string unit = films ? "film" : string.IsNullOrEmpty(rule.cardSource) ? "odpowiedź" : "hasło";
+            string unit = films ? "film" : hitster ? "piosenkę" : string.IsNullOrEmpty(rule.cardSource) ? "odpowiedź" : "hasło";
             GUI.Label(new Rect(r.x, r.y + 166 * s, r.width, 30 * s),
-                $"{rule.pointsPerAnswer} pkt za {unit}   ·   max {rule.MaxPoints} pkt ({rule.maxAnswers}){timeInfo}",
+                turns.Words == WordSource.Choosing ? $"Hasła: {rule.maxAnswers}{timeInfo}   ·   za hasła z karty jest więcej punktów"
+                    : $"{turns.PointsPerAnswer} pkt za {unit}   ·   max {turns.PointsPerAnswer * rule.maxAnswers} pkt ({rule.maxAnswers}){timeInfo}",
                 new GUIStyle(small) { alignment = TextAnchor.MiddleCenter });
 
             var area = new Rect(r.x, r.y + 206 * s, r.width, r.height - 206 * s);
@@ -381,13 +386,17 @@ namespace PartyGame
 
                 case TurnPhase.Landed when turns.Words == WordSource.Choosing:
                     GUI.Label(new Rect(r.x, area.y - 6 * s, r.width, 34 * s), $"<color=#{Hex(team.color)}>{team.name}</color> wybiera hasła (telefon, kliknij albo cyfra)", center);
-                    if (BigButton(new Rect(r.center.x - 370 * s, area.y + 40 * s, 360 * s, 80 * s), "1. Losowane hasła", new Color(0.5f, 0.25f, 0.7f), 28)) turns.ChooseWordSource(true);
-                    if (BigButton(new Rect(r.center.x + 10 * s, area.y + 40 * s, 360 * s, 80 * s), $"2. Karta {rule.cardSource}", new Color(0.22f, 0.3f, 0.45f), 28)) turns.ChooseWordSource(false);
+                    if (BigButton(new Rect(r.center.x - 370 * s, area.y + 40 * s, 360 * s, 80 * s), $"1. Losowane hasła\n<size={Mathf.RoundToInt(20 * s)}>{turns.Config.drawnWordsPoints} pkt za hasło</size>", new Color(0.5f, 0.25f, 0.7f), 28)) turns.ChooseWordSource(true);
+                    if (BigButton(new Rect(r.center.x + 10 * s, area.y + 40 * s, 360 * s, 80 * s), $"2. Karta {rule.cardSource}\n<size={Mathf.RoundToInt(20 * s)}>{rule.pointsPerAnswer} pkt za hasło</size>", new Color(0.22f, 0.3f, 0.45f), 28)) turns.ChooseWordSource(false);
                     break;
 
                 case TurnPhase.Landed when turns.Words == WordSource.Drawn:
-                    GUI.Label(new Rect(r.x, area.y, r.width, 40 * s), "Osoba, która tłumaczy hasła, klika <b>GOTOWI</b> na telefonie — czas rusza od razu", center);
-                    if (BigButton(new Rect(r.center.x - 210 * s, area.y + 60 * s, 420 * s, 56 * s), $"2. Jednak karta {rule.cardSource}", new Color(0.3f, 0.3f, 0.3f), 22)) turns.ChooseWordSource(false);
+                    bool shown = turns.WordsDevice.Length > 0;
+                    GUI.Label(new Rect(r.x, area.y - 6 * s, r.width, 36 * s), shown
+                        ? "Hasła są już na telefonie. Czas ruszy po <b>START</b> (telefon albo Spacja)"
+                        : "Osoba, która tłumaczy, klika na telefonie <b>Tłumaczę ja, pokaż tutaj</b>", center);
+                    if (shown && BigButton(new Rect(r.center.x - 370 * s, area.y + 44 * s, 360 * s, 70 * s), "START", new Color(0.2f, 0.65f, 0.3f), 32)) turns.StartTimer();
+                    if (BigButton(new Rect(shown ? r.center.x + 10 * s : r.center.x - 180 * s, area.y + 44 * s, 360 * s, 70 * s), $"2. Jednak karta {rule.cardSource}", new Color(0.3f, 0.3f, 0.3f), 22)) turns.ChooseWordSource(false);
                     break;
 
                 case TurnPhase.Landed:
@@ -410,6 +419,7 @@ namespace PartyGame
                     GUI.Label(new Rect(r.x + 20 * s, area.y - 8 * s, r.width - 40 * s, 58 * s), rule.timeSeconds > 0
                         ? "<b>Czas minął!</b>\nIle punktów dostaje drużyna? (kliknij albo cyfra = liczba haseł)"
                         : films ? $"<b><color=#{Hex(team.color)}>{team.name}</color>: podajcie minutę i sekundę, a potem tytuł.</b>\nIle filmów zgadli? (kliknij albo cyfra)"
+                        : hitster ? "<b>Karty i piosenki obsługujecie sami.</b>\nIle piosenek drużyna ułożyła dobrze? (kliknij albo cyfra)"
                         : "<b>MG czyta pytania.</b>\nIle punktów dostaje drużyna? (kliknij albo cyfra = liczba poprawnych)",
                         new GUIStyle(center) { wordWrap = true });
                     int n = rule.maxAnswers + 1;
@@ -418,14 +428,14 @@ namespace PartyGame
                     for (int i = 0; i < n; i++)
                     {
                         var br = new Rect(bx + i * (bw + 6 * s), area.y + 56 * s, bw, bh);
-                        if (BigButton(br, $"{i * rule.pointsPerAnswer}\n<size={Mathf.RoundToInt(16 * s)}>pkt ({i})</size>", new Color(0.25f, 0.25f, 0.3f), 30))
+                        if (BigButton(br, $"{i * turns.PointsPerAnswer}\n<size={Mathf.RoundToInt(16 * s)}>pkt ({i})</size>", new Color(0.25f, 0.25f, 0.3f), 30))
                             turns.SubmitCategoryResult(i);
                     }
                     break;
 
                 case TurnPhase.Settled:
                     GUI.Label(new Rect(r.x, area.y + 10 * s, r.width, 50 * s), $"{Gain(turns.Teams[turns.ActiveTeam].lastGain)} pkt", new GUIStyle(big) { fontSize = Mathf.RoundToInt(44 * s) });
-                    GUI.Label(new Rect(r.x, area.y + 66 * s, r.width, 30 * s), "Spacja / Enter — następna drużyna", center);
+                    GUI.Label(new Rect(r.x, area.y + 66 * s, r.width, 30 * s), NextTeamHint(), center);
                     break;
             }
         }
@@ -714,52 +724,7 @@ namespace PartyGame
             GUI.Label(new Rect(r.x, y + 74 * s, r.width, 28 * s), "np. 30 albo -20", new GUIStyle(small) { alignment = TextAnchor.MiddleCenter });
         }
 
-        string hitsterInput = "";
-        int hitsterInputSong = -1;
-
-        // Year timeline: host types the song's year when placed correctly
-        void DrawHitster(TeamDef team, CategoryDef c)
-        {
-            float s = scale;
-            var cfg = turns.Config;
-            if (hitsterInputSong != turns.HitsterSongsPlayed) { hitsterInput = ""; hitsterInputSong = turns.HitsterSongsPlayed; }
-
-            var r = CenterPanel(1260, 400);
-            Swatch(new Rect(r.x, r.y, r.width, 16 * s), c.UnityColor);
-            GUI.Label(new Rect(r.x, r.y + 22 * s, r.width, 36 * s), LandedIntro(team), center);
-            GUI.Label(new Rect(r.x, r.y + 52 * s, r.width, 70 * s), $"<color=#{Hex(c.UnityColor)}>{c.name.ToUpper()}</color>", new GUIStyle(big) { fontSize = Mathf.RoundToInt(52 * s) });
-            GUI.Label(new Rect(r.x, r.y + 118 * s, r.width, 30 * s),
-                $"Piosenka <b>{Mathf.Min(turns.HitsterSongsPlayed + 1, cfg.hitsterSongs)}/{cfg.hitsterSongs}</b>   ·   dobrze: <b>{turns.HitsterCorrect}</b> ({turns.HitsterCorrect * cfg.hitsterPointsPerSong} pkt)   ·   {cfg.hitsterPointsPerSong} pkt za piosenkę",
-                new GUIStyle(small) { alignment = TextAnchor.MiddleCenter });
-
-            var years = turns.HitsterYears;
-            float bw = 108 * s, gap = 12 * s;
-            float bx = r.center.x - (years.Count * bw + (years.Count - 1) * gap) * 0.5f;
-            for (int i = 0; i < years.Count; i++)
-            {
-                var br = new Rect(bx + i * (bw + gap), r.y + 160 * s, bw, bw);
-                bool fresh = i == turns.HitsterLastAdded;
-                Swatch(br, fresh ? new Color(0.95f, 0.75f, 0.15f) : c.UnityColor);
-                GUI.Label(br, $"<b>{years[i]}</b>", new GUIStyle(big) { fontSize = Mathf.RoundToInt(32 * s), normal = { textColor = fresh ? Color.black : Color.white } });
-            }
-
-            float y = r.y + 160 * s + bw + 22 * s;
-            GUI.Label(new Rect(r.x + 40 * s, y, 380 * s, 56 * s), "Dobrze? Wpisz rok piosenki:", label);
-            bool enter = Event.current.type == EventType.KeyDown && (Event.current.keyCode == KeyCode.Return || Event.current.keyCode == KeyCode.KeypadEnter);
-            GUI.SetNextControlName("hitsterYear");
-            var field = new GUIStyle(GUI.skin.textField) { fontSize = Mathf.RoundToInt(32 * s), alignment = TextAnchor.MiddleCenter };
-            string typed = GUI.TextField(new Rect(r.x + 420 * s, y, 170 * s, 56 * s), hitsterInput, 4, field);
-            hitsterInput = new string(System.Array.FindAll(typed.ToCharArray(), char.IsDigit));
-            GUI.FocusControl("hitsterYear");
-
-            bool valid = int.TryParse(hitsterInput, out int year) && year >= 1000 && year <= 2100;
-            var ok = new Rect(r.x + 610 * s, y, 280 * s, 56 * s);
-            if ((BigButton(ok, "DOBRZE (Enter)", valid ? new Color(0.2f, 0.65f, 0.3f) : new Color(0.3f, 0.3f, 0.3f), 24) || enter) && valid)
-                turns.HitsterAnswer(year);
-            var bad = new Rect(r.x + 910 * s, y, 300 * s, 56 * s);
-            if (BigButton(bad, "ŹLE", new Color(0.75f, 0.2f, 0.2f), 24))
-                turns.HitsterAnswer(0);
-        }
+        string NextTeamHint() => turns.TurnEndsIn > 0 ? $"Następna drużyna za {turns.TurnEndsIn} s   ·   Spacja — od razu" : "Spacja / Enter — następna drużyna";
 
         string LandedIntro(TeamDef team) =>
             turns.LandedViaItem ? $"<color=#{Hex(team.color)}>{team.name}</color> trafia na pole, ale przez przedmiot gra:"
@@ -794,6 +759,40 @@ namespace PartyGame
 
         float panelTop; // top of the last panel drawn
 
+        void DrawTheft(TeamDef team)
+        {
+            float s = scale;
+            var cfg = turns.Config;
+            var victim = cfg.teams[turns.TheftVictim];
+            string thief = $"<color=#{Hex(team.color)}>{team.name}</color>", robbed = $"<color=#{Hex(victim.color)}>{victim.name}</color>";
+            var red = new Color(0.72f, 0.2f, 0.25f);
+            var r = CenterPanel(960, 290);
+            Swatch(new Rect(r.x, r.y, r.width, 16 * s), red);
+            GUI.Label(new Rect(r.x, r.y + 24 * s, r.width, 80 * s), "<color=#FF7A7A>KRADZIEŻ</color>", new GUIStyle(big) { fontSize = Mathf.RoundToInt(54 * s) });
+            var hint = new GUIStyle(small) { alignment = TextAnchor.MiddleCenter };
+
+            if (turns.Phase == TurnPhase.TheftJudge)
+            {
+                GUI.Label(new Rect(r.x, r.y + 104 * s, r.width, 40 * s), $"{thief} kradną: <b>{turns.TheftLoot(turns.TheftItem)}</b>   ·   ofiara: {robbed}", center);
+                if (BigButton(new Rect(r.center.x - 370 * s, r.y + 158 * s, 360 * s, 74 * s), "UDANA (T)", new Color(0.2f, 0.62f, 0.3f), 30)) turns.JudgeTheft(true);
+                else if (BigButton(new Rect(r.center.x + 10 * s, r.y + 158 * s, 360 * s, 74 * s), "NIEUDANA (N)", red, 30)) turns.JudgeTheft(false);
+                GUI.Label(new Rect(r.x, r.y + 244 * s, r.width, 30 * s), "Obie drużyny rzucają kośćmi. Złodzieje muszą wygrać. Wynik klika mistrz gry.", hint);
+                return;
+            }
+
+            GUI.Label(new Rect(r.x, r.y + 104 * s, r.width, 40 * s), $"{thief} mijają drużynę {robbed}. Kradniecie?", center);
+            var usable = new System.Collections.Generic.List<int>();
+            for (int i = 0; i < cfg.shopItems.Length; i++) if (turns.CanSteal(i)) usable.Add(i);
+            float gap = 14 * s, bw = (r.width - gap * (usable.Count + 2)) / (usable.Count + 1), bx = r.x + gap;
+            foreach (int i in usable)
+            {
+                if (BigButton(new Rect(bx, r.y + 158 * s, bw, 74 * s), $"{i + 1}. {cfg.shopItems[i].name}\n<size={Mathf.RoundToInt(18 * s)}>{turns.TheftLoot(i)}</size>", red, 26)) { turns.ChooseTheft(i); return; }
+                bx += bw + gap;
+            }
+            if (BigButton(new Rect(bx, r.y + 158 * s, bw, 74 * s), "Idziemy dalej (N)", new Color(0.3f, 0.3f, 0.36f), 26)) turns.ChooseTheft(-1);
+            GUI.Label(new Rect(r.x, r.y + 244 * s, r.width, 30 * s), "Drużyna wybiera na telefonie", hint);
+        }
+
         Rect CenterPanel(float w, float h)
         {
             float s = scale;
@@ -810,13 +809,15 @@ namespace PartyGame
             TurnPhase.Moving => "Ruch pionka...",
             TurnPhase.ChoosingPath => "Rozwidlenie! Wybierz ścieżkę strzałką na klawiaturze",
             TurnPhase.CrownOffer => "Korona! T — kup, N — idź dalej",
+            TurnPhase.TheftOffer => "Mijacie przeciwnika! Kradniecie? (telefon)",
+            TurnPhase.TheftJudge => "Kradzież! MG decyduje: T — udana, N — nieudana",
             TurnPhase.CasinoOffer => "Kasyno! T — wejdź, N — idź dalej",
             TurnPhase.CasinoGame => "Kasyno! Wybierzcie grę",
             TurnPhase.ShopOffer => "Sklep! T — wejdź, N — idź dalej",
-            TurnPhase.Shop => "W sklepie: 1–5 lub KUP — zakup, Spacja — wyjście",
+            TurnPhase.Shop => $"W sklepie: 1–{turns.Config.shopItems.Length} lub KUP — zakup, Spacja — wyjście",
             TurnPhase.Landed => turns.NeedsTopic ? "Wybierzcie kategorię pytań"
                 : turns.Words == WordSource.Choosing ? "Wybierzcie: losowane hasła czy karta"
-                : turns.Words == WordSource.Drawn ? "Kliknijcie GOTOWI na telefonie"
+                : turns.Words == WordSource.Drawn ? "Przeczytajcie hasła na telefonie i kliknijcie START"
                 : turns.ActiveRule != null ? "Weźcie kartę i kliknijcie START"
                 : turns.LandedNeedsResult ? "Zagrajcie kategorię, potem MG wpisuje wynik 0–5" : "Spacja — dalej",
             TurnPhase.Timing => "Czas leci!",
@@ -824,8 +825,7 @@ namespace PartyGame
             TurnPhase.Challenge => "Wyzwanie! T — podołali, N — nie, R — wymiana za kieliszek",
             TurnPhase.MysteryChoice => "Pole ? — kategorię wybiera drużyna przeciwna",
             TurnPhase.PointsEntry => "MG wpisuje, ile punktów drużyna zyskała lub straciła",
-            TurnPhase.Hitster => "MG puszcza piosenkę, drużyna wskazuje miejsce na osi lat",
-            TurnPhase.Settled => "Spacja / Enter — następna drużyna",
+            TurnPhase.Settled => NextTeamHint(),
             TurnPhase.CommonChoice => "Wybór kategorii wspólnej — kliknij przycisk albo wybierz na telefonie",
             TurnPhase.CommonRound => "Grają wszystkie drużyny",
             _ => "",

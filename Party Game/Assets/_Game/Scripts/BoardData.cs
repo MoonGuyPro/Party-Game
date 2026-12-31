@@ -114,6 +114,48 @@ namespace PartyGame
             return dist;
         }
 
+        /// <summary>
+        /// Pairs of tiles a team can choose between: reached with the same number of steps (up to maxSteps) by going
+        /// different ways from the start or a fork. The weight is 1 when these are the only two tiles for that number,
+        /// less when later forks give more of them.
+        /// </summary>
+        public Dictionary<(int a, int b), float> ChoicePairs(int maxSteps)
+        {
+            var pairs = new Dictionary<(int a, int b), float>();
+            foreach (var fork in tiles)
+            {
+                var ways = Neighbours(fork.id);
+                if (ways.Count < 3 && GetCategory(fork.type)?.Kind != TileKind.Start) continue;
+                var at = new List<HashSet<(int tile, int from)>>(); // per way: where the pawn can be now
+                foreach (int n in ways) at.Add(new HashSet<(int, int)> { (n, fork.id) });
+                for (int step = 1; step <= maxSteps; step++)
+                {
+                    var ends = at.ConvertAll(states => { var set = new HashSet<int>(); foreach (var s in states) set.Add(s.tile); return set; });
+                    for (int i = 0; i < ends.Count; i++)
+                        for (int j = i + 1; j < ends.Count; j++)
+                            foreach (int a in ends[i])
+                                foreach (int b in ends[j])
+                                {
+                                    if (a == b) continue;
+                                    var key = a < b ? (a, b) : (b, a);
+                                    float w = 1f / (ends[i].Count * ends[j].Count);
+                                    if (!pairs.TryGetValue(key, out float old) || w > old) pairs[key] = w;
+                                }
+                    for (int i = 0; i < at.Count; i++)
+                    {
+                        var next = new HashSet<(int, int)>();
+                        foreach (var (tile, from) in at[i])
+                        {
+                            var links = Neighbours(tile);
+                            foreach (int n in links) if (n != from || links.Count == 1) next.Add((n, tile));
+                        }
+                        at[i] = next;
+                    }
+                }
+            }
+            return pairs;
+        }
+
         void Validate()
         {
             for (int i = 0; i < tiles.Count; i++)

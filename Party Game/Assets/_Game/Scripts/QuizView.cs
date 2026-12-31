@@ -73,7 +73,7 @@ namespace PartyGame
             {
                 FitLabel(new Rect(w - 420, 330, 380, 50), $"Dobrze: {q.Correct}/{q.Photos}", 40, TextAnchor.MiddleCenter);
                 FitLabel(new Rect(w - 420, 380, 380, 50), $"Razem +{q.Correct * points} pkt", 40, TextAnchor.MiddleCenter);
-                if (Button(button, "KONIEC TURY (Spacja)", Green, 34)) turns.EndTurn();
+                if (Button(button, turns.TurnEndsIn > 0 ? $"DALEJ za {turns.TurnEndsIn} s" : "KONIEC TURY (Spacja)", Green, 34)) turns.EndTurn();
             }
             if (q.Stage == QuizStage.Intro && turns.UsableSwapItem >= 0
                 && Button(new Rect(40, 440, 380, 100), $"{turns.Config.shopItems[turns.UsableSwapItem].name} (X)", SlotColor, 32))

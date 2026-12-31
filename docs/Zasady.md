@@ -2,19 +2,21 @@
 
 ## Punkty
 
-Punkty zdobyte w kategoriach to żetony drużyny: 1 pkt = 1 żeton. Za żetony drużyny kupują korony.
+Punkty zdobyte w kategoriach to żetony drużyny: 1 pkt = 1 żeton. Za żetony drużyny kupują korony. **Wygrywa drużyna, która pierwsza ma 3 korony.**
 
-Drużyna zaczyna z **50 żetonami**, a **korona kosztuje 150**. Cenę zmienisz w menu → **USTAWIENIA** → Punktacja → „Korona”.
+Drużyna zaczyna z **50 żetonami**, a cena korony rośnie w trakcie gry: **pierwsza 150, druga 200, trzecia 250, czwarta i piąta po 300**. Cena jest **wspólna dla obu drużyn**: liczy się, ile koron kupiono w całej grze, a nie kto je kupił. Kradzież korony nie zmienia ceny. Ceny zmienisz w menu → **USTAWIENIA** → Punktacja → „Korony”, a liczbę koron potrzebnych do wygranej w `GameConfig` → **Crowns To Win**.
+
+Gra kończy się od razu, gdy drużyna zdobędzie trzecią koronę (kupioną albo ukradzioną). Pojawia się ekran podsumowania ze statystykami i przyciskiem **NOWA GRA**. W konsoli (~) komenda `podsumowanie` pokazuje ten ekran z przykładowymi danymi, a `statystyki` z danymi trwającej gry.
 
 | Za co | Punkty | Najwięcej |
 |---|---|---|
 | **Kalambury** | 7 za hasło | 56 |
-| **Znane osoby** | 7 za hasło | 56 |
+| **Znane osoby** | 8 za hasło z karty Party Time, 5 za hasło losowane przez grę | 64 / 40 |
 | **Quiz 2026** | 10 za dobrze ułożone zdjęcie | 30 |
-| **Hitster** | 5 za piosenkę | 25 |
+| **Hitster** | 6 za piosenkę | 24 |
 | **Film** | 12 za film | 24 |
 | **Tabu** | 2 za hasło | 16 |
-| **Pole „?”** | jak kategoria, którą wybiorą przeciwnicy | 56 |
+| **Pole „?”** | jak kategoria, którą wybiorą przeciwnicy | 64 |
 | **Familiada** (wspólna) | 30 dla jednej drużyny | 30 |
 | **The Floor** (wspólna) | 30 dla zwycięzcy | 30 |
 | **Piosenki** (wspólna) | 9 za piosenkę | 36 |
@@ -27,7 +29,7 @@ Część kategorii korzysta z fizycznych kart z gry **Party Time**. Karty nie s�
 
 ## Ustawienia w menu
 
-Punkty, liczbę pytań i czasy każdej kategorii oraz procentowy udział kategorii na planszy zmienisz w grze: menu → **USTAWIENIA**. Domyślnie Quiz 2026 ma 25%, Kalambury, Znane osoby i Hitster po 17%, a Film i Tabu po 12%. Część tych pól zakrywa „?”, więc Quizu widać około 20. Wartości z menu mają pierwszeństwo przed `GameConfig`. Listy (tematy, wyzwania, kategorie wspólne) dalej edytuje się w `GameConfig`.
+Punkty, liczbę pytań i czasy każdej kategorii oraz procentowy udział kategorii na planszy zmienisz w grze: menu → **USTAWIENIA**. Domyślnie Quiz 2026 ma 22%, Kalambury, Znane osoby i Hitster po 17%, Tabu 15%, a Film 12%. Część tych pól zakrywa „?”, więc Quizu widać około 18. Wartości z menu mają pierwszeństwo przed `GameConfig`. Listy (tematy, wyzwania, kategorie wspólne) dalej edytuje się w `GameConfig`.
 
 ## Ruch
 
@@ -39,7 +41,7 @@ Pionki chodzą w obie strony. Na początku gry każda drużyna przy pierwszym rz
 |---|---|---|---|---|
 | Kalambury | Party Time – pokazywanie | 60 s | 7 pkt | 56 pkt (8 haseł) |
 | Tabu | Party Time – tabu (8 haseł na karcie) | 45 s | 2 pkt | 16 pkt (8 haseł) |
-| Znane osoby | Party Time – znane osoby | 60 s | 7 pkt | 56 pkt (8 haseł) |
+| Znane osoby | Party Time – znane osoby albo hasła z gry | 60 s | 8 pkt (z gry 5 pkt) | 64 pkt (z gry 40 pkt) |
 
 ### Pub quiz
 
@@ -54,13 +56,13 @@ Kategorie pytań wpisuje się w Unity: `Assets/_Game/Config/GameConfig` → Insp
 
 ### Hitster
 
-1. Pionek staje na polu Hitster. Na ekranie pojawia się 5 kwadratów z losowymi, różnymi latami z zakresu 1950–2025, ułożonymi chronologicznie od lewej do prawej.
-2. MG puszcza piosenkę ręcznie, poza grą. Drużyna wskazuje, między którymi latami powstała.
-3. Jeśli drużyna ma rację, MG wpisuje rok piosenki i zatwierdza (**DOBRZE** albo Enter). Gra wstawia nowy kwadrat w odpowiednie miejsce osi, wyróżniony na złoto.
-4. Jeśli drużyna się myli, MG klika **ŹLE** i rok nie trafia na oś.
-5. Gra trwa 5 piosenek, więc na osi może być najwyżej 10 kwadratów. Za każdą dobrą odpowiedź drużyna dostaje 5 pkt, max 25 pkt.
+Karty i piosenki obsługujecie sami przy stole, gra tylko liczy punkty.
 
-Zakres lat, liczbę piosenek i punkty zmienisz w `GameConfig` → **Hitster**.
+1. Losujecie 5 kart Hitstera i układacie je według dat.
+2. Losujecie 4 piosenki. MG puszcza je po kolei, a drużyna wskazuje, w którym miejscu między kartami powinna leżeć każda z nich.
+3. Na koniec MG klika, ile piosenek drużyna ułożyła dobrze (0–4), albo wciska cyfrę: 6 pkt za piosenkę, max 24 pkt.
+
+Punkty i liczbę piosenek zmienisz w menu → **USTAWIENIA** → Punktacja → Hitster.
 
 ### Quiz 2026
 
@@ -112,27 +114,38 @@ Na głównej pętli stoją 4 sklepy (pola 13, 27, 45 i 63), podpisane na ziemi �
 
 1. Gdy pionek przechodzi przez pole sklepu albo na nim staje, sklepikarz rzuca tekstem, a drużyna decyduje: **wchodzimy** albo **idziemy dalej** (T / N albo telefon).
 2. Po wejściu pionek zostaje przy sklepie, reszta oczek przepada, kategorii pola się nie gra. Sklepikarz wita drużynę.
-3. W sklepie drużyna kupuje przedmioty za żetony (przyciski **KUP** na ekranie, klawisze 1–5 albo telefon). W jednej wizycie można kupić kilka.
+3. W sklepie drużyna kupuje przedmioty za żetony (przyciski **KUP** na ekranie, klawisze 1–9 albo telefon). W jednej wizycie można kupić kilka.
 4. **Wyjdź ze sklepu** (Spacja albo telefon): sklepikarz żegna drużynę i tura przechodzi dalej.
 
 ### Przedmioty
 
 | Przedmiot | Cena | Na kogo | Działanie |
 |---|---|---|---|
-| Gówno | 10 | przeciwnik | przez 3 tury rusza się o 1 pole mniej, niż wyrzuci (z 1 oczka robi się 0) |
-| Dzik | 20 | wy | przez 3 tury ruszacie się o 1 pole więcej, niż wyrzucicie |
+| Gówno | 20 | przeciwnik | przez 3 tury rusza się o 1 pole mniej, niż wyrzuci (z 1 oczka robi się 0) |
+| Dzik | 30 | wy | przez 3 tury ruszacie się o 1 pole więcej, niż wyrzucicie |
 | Brzezin | 30 | przeciwnik | przy najbliższym wylądowaniu na polu gra Kalambury (pokazywanie), niezależnie od pola |
 | Kac Morderca | 100 | przeciwnik | przez 2 tury rusza się tylko o 1 pole (ważniejsze niż Gówno i Dzik) |
 | Wymiana | 10 | wy | po wylądowaniu na polu zamienia kategorię na inną, losową |
+| Zamiana miejscami | 100 | przeciwnik | wasze pionki zamieniają się miejscami, potem normalnie rzucacie kostką |
+| Płaszcz Cygana | 50 | przeciwnik | **wielorazowy**: 40 żetonów przeciwnika przechodzi do was, gdy przechodzicie obok niego |
+| Złodziej korony | 200 | przeciwnik | **jednorazowy**: kradzież 1 korony, gdy przechodzicie obok przeciwnika |
+| Po angielsku | 20 | przeciwnik | tłumaczy po angielsku, gdy następnym razem trafi na Tabu albo Znane osoby |
 
 - Kupione przedmioty trafiają do **Skrzynki** drużyny (przycisk ze skrzynką obok mapy na telefonie, z licznikiem).
 - Przedmiotu używa się w swojej turze, **przed rzutem kostką**. Na przeciwnika wybiera się drużynę na telefonie.
-- **Wymiany** używa się po wylądowaniu, zanim drużyna zacznie grać (przed startem czasu, przed pierwszą piosenką w Hitsterze, przed START w Quizie 2026, przed wynikiem w Filmie, wtedy filmy przepadają). Przycisk jest na telefonie i na ekranie (klawisz X). Losuje się spośród kategorii, które są na planszy, oprócz obecnej. Działa też na kategorię z pola „?” i na Kalambury po Brzezinie, ale nie w kasynie, sklepie ani w rundzie wspólnej. Mając kilka sztuk, można wymieniać kilka razy.
+- **Wymiany** używa się po wylądowaniu, zanim drużyna zacznie grać (przed startem czasu, przed wpisaniem wyniku w Hitsterze, przed START w Quizie 2026, przed wynikiem w Filmie, wtedy filmy przepadają). Przycisk jest na telefonie i na ekranie (klawisz X). Losuje się spośród kategorii, które są na planszy, oprócz obecnej. Działa też na kategorię z pola „?” i na Kalambury po Brzezinie, ale nie w kasynie, sklepie ani w rundzie wspólnej. Mając kilka sztuk, można wymieniać kilka razy.
+- **Kradzież (Płaszcz Cygana, Złodziej korony):** gdy pionek wejdzie na pole, na którym stoi przeciwnik (także na koniec ruchu), zatrzymuje się obok niego, a na telefonie pojawia się wybór: kraść albo iść dalej. Przy próbie kradzieży obie drużyny rzucają kośćmi i złodzieje muszą wygrać z drużyną, którą okradają. MG klika, czy się udało (**T** / **N** albo przyciski), i pionek idzie dalej tyle pól, ile mu zostało. Złodziej korony zużywa się także po nieudanej próbie. Płaszcz Cygana nie zużywa się nigdy, więc kupuje się go raz. Przy jednym spotkaniu można spróbować raz. Gdy przeciwnik nie ma żetonów albo koron, gra nie proponuje kradzieży. Jeśli ma mniej żetonów, niż kradnie Płaszcz Cygana, traci wszystkie.
+- **Zamiana miejscami** nie uruchamia pola, na które trafia pionek. Każdy pionek idzie dalej w tę stronę, w którą szedł ten, którego miejsce zajął. Nie można jej użyć, gdy obie drużyny stoją na tym samym polu.
+- **Po angielsku** czeka, aż przeciwnik trafi na Tabu albo Znane osoby (w Kalamburach się nie mówi). Listę zmienisz w `GameConfig` → **English Category Ids**.
 - „Tura” efektu to jeden rzut drużyny, na którą działa. Ten sam przedmiot użyty drugi raz dodaje tury. Gówno i Dzik naraz się znoszą.
 - Na ekranie przy drużynach widać liczbę przedmiotów i co na nie działa. Po rzucie pojawia się np. „Wyrzucone 4 → 3 pola (Gówno −1)”.
 - Ceny zmienisz w menu → **USTAWIENIA** → Punktacja → „Sklep — ceny przedmiotów”. Nazwy, opisy, długość działania i kategorię Brzezina (`forcedCategoryId`) w `GameConfig` → **Shop Items**.
 
 Imię sklepikarza, napis przy sklepie (`shopSignText`), jego teksty (przy przejściu, wejściu, zakupie i wyjściu) oraz czas wyświetlania dymka zmienisz w `GameConfig` → **Shop**. Tekst losuje się z puli przy każdej akcji.
+
+### Rozstawienie pól
+
+Kategorie losują się na polach od nowa przy każdym uruchomieniu gry i po **NOWA GRA**. Na starcie i na każdym rozwidleniu ta sama liczba kroków w różne strony prowadzi do różnych kategorii (do 7 kroków, czyli szóstka z Dzikiem). Takie same pola nie stoją też obok siebie. Ile jest pól każdej kategorii, zmienisz w menu → **USTAWIENIA**.
 
 ### Znak zapytania (?)
 
@@ -155,14 +168,18 @@ Gdy drużyna stanie na „?”, kategorię wybiera jej **drużyna przeciwna na s
 
 **Znane osoby — skąd hasła:** drużyna najpierw wybiera (na telefonie, kliknięciem albo cyfrą 1 / 2):
 
-- **Losowane hasła:** na telefonie pojawia się przycisk **GOTOWI**. Klika go osoba, która tłumaczy. Na jej telefonie pokazuje się 8 wylosowanych haseł i od razu rusza czas. Na innych telefonach i na ekranie haseł nie widać. Hasła nie powtarzają się, dopóki nie wypadną wszystkie z listy.
-- **Karta Party Time:** jak wyżej, z kartą i przyciskiem START.
+- **Losowane hasła (5 pkt za hasło):** wybiera je na telefonie osoba, która tłumaczy. Od razu widzi na nim 8 wylosowanych haseł i może je spokojnie przeczytać. Czas rusza dopiero po **START** na telefonie (albo Spacja MG). Na innych telefonach i na ekranie haseł nie widać. Jeśli hasła wybrał MG na ekranie, osoba tłumacząca klika na telefonie **Tłumaczę ja, pokaż tutaj**. Hasła nie powtarzają się, dopóki nie wypadną wszystkie z listy.
+- **Karta Party Time (8 pkt za hasło):** jak wyżej, z kartą i przyciskiem START.
 
 Po czasie MG w obu przypadkach wpisuje liczbę odgadniętych haseł. Listę haseł zmienisz w `GameConfig` → **Drawn Words**.
 
+### Koniec tury
+
+Wynik tury widać przez 5 sekund, potem gra sama przechodzi do następnej drużyny. Spacja przechodzi od razu, a korekta żetonów (+/−) liczy 5 sekund od nowa. Czas zmienisz w `GameConfig` → **Turn End Seconds** (0 = czekaj na MG).
+
 ## Kategorie wspólne (między rundami)
 
-Po ruchu wszystkich drużyn losują się 2 z kategorii: Kto więcej, Familiada, Piosenki, Black Jack, Poker, The Floor, Ruletka. Black Jack i Poker nigdy nie wypadają razem w jednym wyborze (lista takich kategorii: `GameConfig` → `commonExclusiveIds`). Wybiera drużyna z najmniejszą liczbą żetonów. Przy remisie wybiera ta, której pionek jest najbliżej startu, a przy dalszym remisie losowo. Kategoria z poprzedniej rundy nie wypada w losowaniu.
+Po ruchu wszystkich drużyn losują się 2 z kategorii: Kto więcej, Familiada, Piosenki, Black Jack, Poker, The Floor, Ruletka. Z gier hazardowych (Black Jack, Poker, Ruletka) w jednym wyborze jest najwyżej jedna, a może nie być żadnej (lista takich kategorii: `GameConfig` → `commonExclusiveIds`). Wybiera drużyna z najmniejszą liczbą żetonów. Przy remisie wybiera ta, której pionek jest najbliżej startu, a przy dalszym remisie losowo. Kategoria z poprzedniej rundy nie wypada w losowaniu.
 
 ### Kto więcej
 

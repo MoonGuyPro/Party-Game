@@ -25,7 +25,7 @@ CATEGORIES = [
 ]
 # Tiles per category (100 without the start); the menu shows them as default percentages.
 # The game covers up to 20 of them with "?" (around the crown and at random), so about 80% stay visible
-TILE_COUNTS = {"quiz2026": 25, "kalambury": 17, "znaneOsoby": 17, "hitster": 17, "film": 12, "tabu": 12}
+TILE_COUNTS = {"quiz2026": 22, "kalambury": 17, "znaneOsoby": 17, "hitster": 17, "film": 12, "tabu": 15}
 CAT_IDS = [c[0] for c in CATEGORIES if c[3] == "category"]
 
 

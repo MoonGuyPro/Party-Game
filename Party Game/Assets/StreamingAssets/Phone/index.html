@@ -179,7 +179,7 @@
     body.innerHTML = '';
     var me = s.teams[s.team];
     if (me && me.fx) body.appendChild(el('div', 'fx', 'Działa na was: ' + me.fx));
-    body.appendChild(el('div', 'note', s.canUse ? 'Możecie użyć przedmiotu teraz, przed rzutem kostką.' : s.swap >= 0 ? 'Możecie teraz zamienić kategorię.' : 'Przedmiotów używa się w swojej turze, przed rzutem kostką.'));
+    body.appendChild(el('div', 'note', s.canUse ? 'Możecie użyć przedmiotu teraz, przed rzutem kostką.' : s.swap >= 0 ? 'Możecie teraz zamienić kategorię.' : 'Większości przedmiotów używa się w swojej turze, przed rzutem kostką.'));
     if (owned === 0) { body.appendChild(el('div', 'note', 'Skrzynka jest pusta. Przedmioty kupicie w sklepie.')); return; }
 
     s.items.forEach(function (it, i) {
@@ -188,8 +188,8 @@
       var t = el('div', 't'); t.appendChild(el('span', null, it.name)); t.appendChild(el('span', null, '×' + it.count));
       card.appendChild(t);
       card.appendChild(el('div', 'd', it.desc));
-      if (!it.opp) {
-        var b = el('button', null, it.later ? (it.use ? 'Użyj teraz' : 'Użyjecie po wylądowaniu na polu') : 'Użyj na siebie'); b.disabled = !it.use;
+      if (!it.opp || it.later) {
+        var b = el('button', null, it.later ? (it.use ? 'Użyj teraz' : it.later) : 'Użyj na siebie'); b.disabled = !it.use;
         b.onclick = function () { send('use:' + i + ':' + s.team); };
         card.appendChild(b);
       } else if (chestPick !== i) {
@@ -607,7 +607,7 @@
     drawChest();
     document.getElementById('hdr').style.background = s.color;
     document.getElementById('tname').textContent = s.name;
-    document.getElementById('stats').innerHTML = s.chips + ' żet.<br>♛ ' + s.crowns;
+    document.getElementById('stats').innerHTML = s.chips + ' żet.<br>♛ ' + s.crowns + '/' + s.crownsToWin;
     document.title = s.name;
 
     var active = s.mine || !!s.films;
@@ -618,7 +618,7 @@
     else if (s.quiz.number !== quizStep) { quizStep = s.quiz.number; quizPick = -1; }
 
     // Rebuild the screen only when what it shows changes
-    var key = [s.mine, s.phase, s.dice, s.steps, s.info, s.activeName, JSON.stringify(s.options), s.chips >= s.crownPrice, s.speech, s.phase === 'shop' ? s.chips + JSON.stringify(s.items) : '', s.roulette ? s.chips + JSON.stringify(s.roulette) : '', s.words ? s.wordsDevice + JSON.stringify(s.words) : '', s.photo, s.passing, s.answer, s.quiz ? JSON.stringify(s.quiz) + quizPick : '', s.swap, s.guess, s.films ? s.platform + JSON.stringify(s.films) : ''].join('|');
+    var key = [s.mine, s.phase, s.dice, s.steps, s.info, s.activeName, JSON.stringify(s.options), s.chips >= s.crownPrice, s.speech, s.phase === 'shop' ? s.chips + JSON.stringify(s.items) : '', s.roulette ? s.chips + JSON.stringify(s.roulette) : '', s.words ? s.waiting + s.wordsDevice + JSON.stringify(s.words) : '', s.photo, s.passing, s.answer, s.quiz ? JSON.stringify(s.quiz) + quizPick : '', s.swap, s.english, s.phase === 'theft' ? JSON.stringify(s.items) : '', s.guess, s.films ? s.platform + JSON.stringify(s.films) : ''].join('|');
     updateClock(s);
     if (key === lastKey) return;
     lastKey = key;
@@ -627,7 +627,15 @@
     var scroll = tableOpen && main.classList.contains('table') ? main.scrollTop : 0; // keep the place on the table after each bet
     main.className = tableOpen ? 'table' : '';
     main.innerHTML = '';
-    main.style.justifyContent = s.phase === 'quiz' || s.mine && (s.phase === 'shop' || s.phase === 'roulette') ? 'flex-start' : '';
+    main.style.justifyContent = s.phase === 'quiz' || s.mine && (s.phase === 'shop' || s.phase === 'roulette') ? 'flex-start' : 'safe center';
+
+    if (s.phase === 'gameOver') {
+      var cr = el('div', 'headline', '♛'); cr.style.cssText = 'color:#FFD24A;font-size:110px;line-height:1';
+      main.appendChild(cr);
+      main.appendChild(el('div', 'headline', s.won ? 'WYGRALIŚCIE!' : 'Wygrywają ' + s.winner));
+      main.appendChild(el('div', 'label', 'Koniec gry. Statystyki są na ekranie.'));
+      return;
+    }
 
     if (s.films) {
       main.appendChild(el('div', 'headline', '🎬 Puszczacie film'));
@@ -681,6 +689,7 @@
         w.appendChild(document.createTextNode('Teraz gra'));
         var b = el('b', null, s.activeName); b.style.color = s.activeColor; w.appendChild(b);
         if (s.info) main.appendChild(el('div', 'label', s.info));
+        if (s.english) main.appendChild(el('div', 'label', 'Muszą tłumaczyć po angielsku!'));
       }
       main.insertBefore(w, main.firstChild);
       if (s.speech) main.appendChild(el('div', 'speech', '💬 ' + s.speech));
@@ -688,6 +697,8 @@
     }
 
     if (s.phase === 'roulette') { drawRoulette(s); main.scrollTop = scroll; return; }
+
+    if (s.english) { var eng = el('div', 'label', 'Tłumaczycie PO ANGIELSKU!'); eng.style.cssText = 'color:#FFD24A;font-weight:800'; main.appendChild(eng); }
 
     switch (s.phase) {
       case 'roll':
@@ -774,8 +785,8 @@
           var t = el('div', 't'); t.appendChild(el('span', null, it.name)); t.appendChild(el('span', null, it.price + ' żet.'));
           card.appendChild(t);
           card.appendChild(el('div', 'd', it.desc + (it.count > 0 ? ' (macie: ' + it.count + ')' : '')));
-          var b = el('button', null, s.chips >= it.price ? 'Kup' : 'Za mało żetonów');
-          b.disabled = s.chips < it.price;
+          var b = el('button', null, it.reusable && it.count > 0 ? 'Już macie' : s.chips >= it.price ? 'Kup' : 'Za mało żetonów');
+          b.disabled = s.chips < it.price || it.reusable && it.count > 0;
           b.onclick = function () { send('buy:' + i); };
           card.appendChild(b);
           list.appendChild(card);
@@ -801,24 +812,24 @@
         main.appendChild(el('div', 'headline', s.info));
         main.appendChild(el('div', 'label', 'Jakimi hasłami gracie?'));
         var wbox = el('div', 'options');
-        var w1 = el('button', 'opt', 'Losowane hasła'); w1.style.background = '#7d3fb0'; w1.onclick = function () { send('wordSource:1'); };
+        var w1 = el('button', 'opt', 'Losowane hasła'); w1.style.background = '#7d3fb0'; w1.onclick = function () { send('wordSource:1:' + device); };
         var w2 = el('button', 'opt', 'Karta ' + s.cardSource); w2.style.background = '#384d73'; w2.onclick = function () { send('wordSource:0'); };
+        [[w1, s.drawnPoints], [w2, s.cardPoints]].forEach(function (o) {
+          var pt = el('div', null, o[1] + ' pkt za hasło'); pt.style.cssText = 'font-size:18px;font-weight:600;opacity:.85';
+          o[0].style.flexDirection = 'column'; o[0].style.justifyContent = 'center'; o[0].style.gap = '0';
+          o[0].appendChild(pt);
+        });
         wbox.appendChild(w1); wbox.appendChild(w2);
         main.appendChild(wbox);
         break;
 
-      case 'wordReady':
-        main.appendChild(el('div', 'headline', 'Gotowi?'));
-        main.appendChild(el('div', 'label', 'Telefon bierze osoba, która tłumaczy. Po kliknięciu pokaże się ' + s.wordCount + ' haseł' + (s.wordTime > 0 ? ' i ruszy czas: ' + s.wordTime + ' s.' : '.')));
-        var rd = el('button', 'roll', 'GOTOWI'); rd.style.background = '#2e9e4f';
-        rd.onclick = function () { send('wordsReady:' + device); };
-        main.appendChild(rd);
-        break;
-
       case 'words':
-        var clock = el('div', 'clock'); clock.id = 'clock';
-        main.appendChild(clock);
-        updateClock(s);
+        if (s.waiting) main.appendChild(el('div', 'label', 'Przeczytajcie hasła. Czas (' + s.wordTime + ' s) ruszy po kliknięciu START.'));
+        else {
+          var clock = el('div', 'clock'); clock.id = 'clock';
+          main.appendChild(clock);
+          updateClock(s);
+        }
         if (s.wordsDevice === device) {
           var wl = el('div', 'words');
           s.words.forEach(function (o, i) {
@@ -826,13 +837,39 @@
             wl.appendChild(row);
           });
           main.appendChild(wl);
+          if (s.waiting) {
+            var go = el('button', 'yes', 'START');
+            go.style.cssText = 'min-height:76px;width:100%;max-width:480px;border-radius:20px;font-size:28px;font-weight:800;flex:none';
+            go.onclick = function () { go.disabled = true; send('wordsStart'); };
+            main.appendChild(go);
+          }
         } else {
           main.appendChild(el('div', 'label', 'Hasła są na telefonie osoby, która tłumaczy.'));
           var here = el('button', 'no', 'Tłumaczę ja, pokaż tutaj');
           here.style.cssText = 'min-height:70px;padding:0 24px;border-radius:18px;font-size:20px;font-weight:800';
-          here.onclick = function () { send('wordsReady:' + device); };
+          here.onclick = function () { send('wordsHere:' + device); };
           main.appendChild(here);
         }
+        break;
+
+      case 'theft':
+        main.appendChild(el('div', 'headline', 'Kradzież?'));
+        main.appendChild(el('div', 'label', 'Mijacie przeciwnika. O tym, czy się uda, decyduje mistrz gry.'));
+        var tbox = el('div', 'options');
+        s.items.forEach(function (it, i) {
+          if (!it.loot) return;
+          var tb = el('button', 'opt', it.name + ' (' + it.loot + ')' + (it.reusable ? '' : ' – jednorazowy')); tb.style.background = '#b8333f';
+          tb.onclick = function () { send('steal:' + i); };
+          tbox.appendChild(tb);
+        });
+        var skip = el('button', 'opt', 'Idziemy dalej'); skip.style.background = '#444'; skip.onclick = function () { send('steal:-1'); };
+        tbox.appendChild(skip);
+        main.appendChild(tbox);
+        break;
+
+      case 'theftJudge':
+        main.appendChild(el('div', 'headline', 'Kradniecie!'));
+        main.appendChild(el('div', 'label', 'Mistrz gry decyduje, czy się udało.'));
         break;
 
       case 'crown':

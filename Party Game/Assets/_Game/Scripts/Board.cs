@@ -97,7 +97,7 @@ namespace PartyGame
         /// from the crown, then random ones until there are total of them. The gap tiles right behind the crown's
         /// ones are never "?". crown -1 = no crown on the board.
         /// </summary>
-        public void UpdateMystery(int crown, int distance, int gap, int total)
+        public void UpdateMystery(int crown, int distance, int gap, int total, int maxSteps)
         {
             string mystery = Data.categories.Find(c => c.Kind == TileKind.Mystery)?.id;
             if (mystery == null) return;
@@ -116,12 +116,23 @@ namespace PartyGame
                 int j = Random.Range(0, i + 1);
                 (others[i], others[j]) = (others[j], others[i]);
             }
-            // Not next to each other as long as there is room
+            // Not next to each other, and not both ways from a fork, as long as there is room
+            var rivals = new Dictionary<int, List<int>>();
+            foreach (var pair in Data.ChoicePairs(maxSteps))
+            {
+                if (pair.Value < 0.5f) continue;
+                foreach (var (a, b) in new[] { (pair.Key.a, pair.Key.b), (pair.Key.b, pair.Key.a) })
+                {
+                    if (!rivals.TryGetValue(a, out var list)) rivals[a] = list = new List<int>();
+                    list.Add(b);
+                }
+            }
             foreach (bool spread in new[] { true, false })
                 foreach (int id in others)
                 {
                     if (chosen.Count >= total) break;
                     if (spread && System.Linq.Enumerable.Any(Data.Neighbours(id), chosen.Contains)) continue;
+                    if (spread && rivals.TryGetValue(id, out var same) && same.Exists(chosen.Contains)) continue;
                     chosen.Add(id);
                 }
 
