@@ -15,7 +15,7 @@ Gra kończy się od razu, gdy drużyna zdobędzie trzecią koronę (kupioną alb
 | **Quiz 2026** | 10 za dobrze ułożone zdjęcie | 30 |
 | **Hitster** | 6 za piosenkę | 24 |
 | **Film** | 12 za film | 24 |
-| **Tabu** | 2 za hasło | 16 |
+| **Tabu** | 3 za hasło | 24 |
 | **Pole „?”** | jak kategoria, którą wybiorą przeciwnicy | 64 |
 | **Familiada** (wspólna) | 30 dla jednej drużyny | 30 |
 | **The Floor** (wspólna) | 30 dla zwycięzcy | 30 |
@@ -33,14 +33,18 @@ Punkty, liczbę pytań i czasy każdej kategorii oraz procentowy udział kategor
 
 ## Ruch
 
-Pionki chodzą w obie strony. Na początku gry każda drużyna przy pierwszym rzucie wybiera kierunek ze startu. Na każdym rozwidleniu drużyna wybiera dowolną drogę oprócz tej, z której przyszła, a na zwykłych polach idzie dalej przed siebie. Pionek nigdy nie zawraca. Kierunek zostaje między turami.
+Pionki chodzą w obie strony. Na początku gry każda drużyna przy pierwszym rzucie wybiera kierunek ze startu. Na każdym rozwidleniu drużyna wybiera dowolną drogę oprócz tej, z której przyszła, a na zwykłych polach idzie dalej przed siebie. Na telefonie przy każdej drodze widać kategorię pola, na którym pionek się zatrzyma (przy drugim rozwidleniu po drodze: obie możliwości). Pionek nigdy nie zawraca. Kierunek zostaje między turami.
+
+### Bez powtórek
+
+Pytania w Familiadzie, zdjęcia w Quizie 2026 i The Floor, losowane hasła w Znanych osobach, filmy i tematy Kto więcej nie powtarzają się, dopóki nie przejdzie cała lista. Gra pamięta je także po wyłączeniu. W konsoli (~) `pytania` pokazuje, ile czego zostało, a `nowe pytania` przywraca wszystko do puli (np. po testach albo dla nowej ekipy).
 
 ## Kategorie na planszy
 
 | Kategoria | Karta | Czas | Punkty za hasło | Max |
 |---|---|---|---|---|
 | Kalambury | Party Time – pokazywanie | 60 s | 7 pkt | 56 pkt (8 haseł) |
-| Tabu | Party Time – tabu (8 haseł na karcie) | 45 s | 2 pkt | 16 pkt (8 haseł) |
+| Tabu | Party Time – tabu (8 haseł na karcie) | 45 s | 3 pkt | 24 pkt (8 haseł) |
 | Znane osoby | Party Time – znane osoby albo hasła z gry | 60 s | 8 pkt (z gry 5 pkt) | 64 pkt (z gry 40 pkt) |
 
 ### Pub quiz
@@ -74,7 +78,7 @@ Gra tylko drużyna, która stanęła na polu. Układa na osi czasu wydarzenia z 
 4. Zła odpowiedź: gra pokazuje miesiąc, zdjęcie odpada i nie ma za nie punktów (nic się też nie traci).
 5. Drużyna dostaje tylko 3 zdjęcia do ułożenia, więc maksymalnie 30 pkt. Na koniec na osi pokazują się miesiące.
 
-W jednej grze z każdego miesiąca jest najwyżej jedno zdjęcie. Zdjęcia nie powtarzają się, dopóki nie przejdą wszystkie z danego miesiąca. MG może klikać za drużynę: Spacja = dalej, cyfry = miejsce na osi.
+W jednej grze z każdego miesiąca jest najwyżej jedno zdjęcie. Zdjęcia nie powtarzają się, dopóki nie przejdą wszystkie. MG może klikać za drużynę: Spacja = dalej, cyfry = miejsce na osi.
 
 Wydarzenia (podpis, miesiąc, plik) zmienisz w `GameConfig` → **Quiz Events**, a zdjęcia leżą w `Assets/StreamingAssets/Quiz2026/`. Punkty i liczbę zdjęć zmienisz w menu → **USTAWIENIA**. Miesiące w trakcie gry włącza **Quiz Show Months**.
 
@@ -86,7 +90,7 @@ Wydarzenia (podpis, miesiąc, plik) zmienisz w `GameConfig` → **Quiz Events**,
 4. Tak samo z drugim filmem. MG klika, ile filmów drużyna zgadła (0–2): 12 pkt za film, max 24 pkt.
 5. Po przyznaniu punktów tytuły pokazują się na ekranie.
 
-Filmy nie powtarzają się, dopóki da się wylosować nową parę. Gdy filmu nie ma już na platformie, przeciwnicy klikają na telefonie **Losuj inne**. Listę filmów i platform zmienisz w `GameConfig` → **Films** (dostępność w Polsce sprawdzona 23.12.2026).
+Filmy nie powtarzają się, dopóki nie przejdzie cała lista. Gdy filmu nie ma już na platformie, przeciwnicy klikają na telefonie **Losuj inne**. Listę filmów i platform zmienisz w `GameConfig` → **Films** (dostępność w Polsce sprawdzona 23.12.2026).
 
 ### Wyzwanie
 
@@ -129,14 +133,14 @@ Na głównej pętli stoją 4 sklepy (pola 13, 27, 45 i 63), podpisane na ziemi �
 | Zamiana miejscami | 100 | przeciwnik | wasze pionki zamieniają się miejscami, potem normalnie rzucacie kostką |
 | Płaszcz Cygana | 50 | przeciwnik | **wielorazowy**: 40 żetonów przeciwnika przechodzi do was, gdy przechodzicie obok niego |
 | Złodziej korony | 200 | przeciwnik | **jednorazowy**: kradzież 1 korony, gdy przechodzicie obok przeciwnika |
-| Po angielsku | 20 | przeciwnik | tłumaczy po angielsku, gdy następnym razem trafi na Tabu albo Znane osoby |
+| Po angielsku | 20 | przeciwnik | w kategorii, którą ma zacząć, mówi tylko po angielsku; start zablokowany na 10 s |
 
 - Kupione przedmioty trafiają do **Skrzynki** drużyny (przycisk ze skrzynką obok mapy na telefonie, z licznikiem).
-- Przedmiotu używa się w swojej turze, **przed rzutem kostką**. Na przeciwnika wybiera się drużynę na telefonie.
+- Przedmiotu używa się w swojej turze, **przed rzutem kostką** (wyjątki: Wymiana, kradzieże i Po angielsku). Na przeciwnika wybiera się drużynę na telefonie.
 - **Wymiany** używa się po wylądowaniu, zanim drużyna zacznie grać (przed startem czasu, przed wpisaniem wyniku w Hitsterze, przed START w Quizie 2026, przed wynikiem w Filmie, wtedy filmy przepadają). Przycisk jest na telefonie i na ekranie (klawisz X). Losuje się spośród kategorii, które są na planszy, oprócz obecnej. Działa też na kategorię z pola „?” i na Kalambury po Brzezinie, ale nie w kasynie, sklepie ani w rundzie wspólnej. Mając kilka sztuk, można wymieniać kilka razy.
 - **Kradzież (Płaszcz Cygana, Złodziej korony):** gdy pionek wejdzie na pole, na którym stoi przeciwnik (także na koniec ruchu), zatrzymuje się obok niego, a na telefonie pojawia się wybór: kraść albo iść dalej. Przy próbie kradzieży obie drużyny rzucają kośćmi i złodzieje muszą wygrać z drużyną, którą okradają. MG klika, czy się udało (**T** / **N** albo przyciski), i pionek idzie dalej tyle pól, ile mu zostało. Złodziej korony zużywa się także po nieudanej próbie. Płaszcz Cygana nie zużywa się nigdy, więc kupuje się go raz. Przy jednym spotkaniu można spróbować raz. Gdy przeciwnik nie ma żetonów albo koron, gra nie proponuje kradzieży. Jeśli ma mniej żetonów, niż kradnie Płaszcz Cygana, traci wszystkie.
 - **Zamiana miejscami** nie uruchamia pola, na które trafia pionek. Każdy pionek idzie dalej w tę stronę, w którą szedł ten, którego miejsce zajął. Nie można jej użyć, gdy obie drużyny stoją na tym samym polu.
-- **Po angielsku** czeka, aż przeciwnik trafi na Tabu albo Znane osoby (w Kalamburach się nie mówi). Listę zmienisz w `GameConfig` → **English Category Ids**.
+- **Po angielsku** można rzucić **w dowolnym momencie**, także w turze przeciwnika, dopóki nie zaczął on swojej kategorii. Jeśli przeciwnik stoi już na kategorii, działa od razu. Jeśli nie, czeka na jego najbliższą kategorię z planszy (każdą, bez sklepu, kasyna i rund wspólnych). Na ekranie pojawia się wtedy duży komunikat i przez **10 sekund** nie da się wystartować (w Filmie i Hitsterze: wpisać wyniku). W tej kategorii drużyna mówi tylko po angielsku, także gdy użyje Wymiany. Na jedną kategorię działa jeden taki przedmiot. Czas blokady zmienisz w `GameConfig` → **English Lock Seconds**.
 - „Tura” efektu to jeden rzut drużyny, na którą działa. Ten sam przedmiot użyty drugi raz dodaje tury. Gówno i Dzik naraz się znoszą.
 - Na ekranie przy drużynach widać liczbę przedmiotów i co na nie działa. Po rzucie pojawia się np. „Wyrzucone 4 → 3 pola (Gówno −1)”.
 - Ceny zmienisz w menu → **USTAWIENIA** → Punktacja → „Sklep — ceny przedmiotów”. Nazwy, opisy, długość działania i kategorię Brzezina (`forcedCategoryId`) w `GameConfig` → **Shop Items**.
@@ -179,7 +183,7 @@ Wynik tury widać przez 5 sekund, potem gra sama przechodzi do następnej druży
 
 ## Kategorie wspólne (między rundami)
 
-Po ruchu wszystkich drużyn losują się 2 z kategorii: Kto więcej, Familiada, Piosenki, Black Jack, Poker, The Floor, Ruletka. Z gier hazardowych (Black Jack, Poker, Ruletka) w jednym wyborze jest najwyżej jedna, a może nie być żadnej (lista takich kategorii: `GameConfig` → `commonExclusiveIds`). Wybiera drużyna z najmniejszą liczbą żetonów. Przy remisie wybiera ta, której pionek jest najbliżej startu, a przy dalszym remisie losowo. Kategoria z poprzedniej rundy nie wypada w losowaniu.
+Po ruchu wszystkich drużyn losują się 3 z kategorii: Kto więcej, Familiada, Piosenki, Black Jack, Poker, The Floor, Ruletka. Z gier hazardowych (Black Jack, Poker, Ruletka) w jednym wyborze jest najwyżej jedna, a może nie być żadnej (lista takich kategorii: `GameConfig` → `commonExclusiveIds`). Wybiera drużyna z najmniejszą liczbą żetonów. Przy remisie wybiera ta, której pionek jest najbliżej startu, a przy dalszym remisie losowo. Kategoria z poprzedniej rundy nie wypada w losowaniu.
 
 ### Kto więcej
 
@@ -248,9 +252,9 @@ Liczbę losowań w jednej grze (domyślnie 1) zmienisz w menu → **USTAWIENIA**
 
 ### The Floor
 
-Po wybraniu The Floor ta sama drużyna (najmniej żetonów) wybiera 1 z 2 losowych kategorii: E-sportowcy, Gry, Aktorzy, Bajki, Postacie z bajek, Miasta, Wiedźmin (na telefonie, kliknięciem albo cyfrą). Listę kategorii zmienisz w `GameConfig` → **Floor Topics**.
+Po wybraniu The Floor ta sama drużyna (najmniej żetonów) wybiera 1 z 2 losowych kategorii: Aktorzy, Postacie z bajek, YouTuberzy, Makijaż (na telefonie, kliknięciem albo cyfrą). Listę kategorii zmienisz w `GameConfig` → **Floor Topics**.
 
-**Kategorie ze zdjęciami (na razie Aktorzy i Postacie z bajek):**
+**Kategorie ze zdjęciami (wszystkie obecne):**
 
 1. Zaczyna drużyna, która wybrała kategorię. MG klika **START** (Spacja) i pokazuje się pierwsze zdjęcie.
 2. Każda drużyna ma własny zegar 30 sekund. Czas leci tylko tej, która zgaduje.

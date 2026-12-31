@@ -76,7 +76,7 @@ namespace PartyGame
         SwapPlaces,   // both pawns trade tiles
         StealChips,   // used when passing an opponent: takes `amount` chips if the host says it worked
         StealCrown,   // the same, for one crown
-        SpeakEnglish, // target explains its next englishCategoryIds category in English
+        SpeakEnglish, // target speaks only English in the category it is about to start, or in its next one
     }
 
     [Serializable]
@@ -129,7 +129,7 @@ namespace PartyGame
         public CategoryRule[] categoryRules =
         {
             new() { categoryId = "kalambury",  pointsPerAnswer = 7, maxAnswers = 8, timeSeconds = 60 },
-            new() { categoryId = "tabu",       pointsPerAnswer = 2, maxAnswers = 8, timeSeconds = 45 },
+            new() { categoryId = "tabu",       pointsPerAnswer = 3, maxAnswers = 8, timeSeconds = 45 },
             new() { categoryId = "znaneOsoby", pointsPerAnswer = 8, maxAnswers = 8, timeSeconds = 60 },
             new() { categoryId = "pubQuiz",    pointsPerAnswer = 5, maxAnswers = 5, timeSeconds = 0, cardSource = "", topics = new[] { "Historia", "Geografia", "Sport" } },
             new() { categoryId = "film",       pointsPerAnswer = 12, maxAnswers = 2, timeSeconds = 0, cardSource = "" },
@@ -279,12 +279,12 @@ namespace PartyGame
             new() { id = "zamiana", name = "Zamiana miejscami", description = "Zamieniacie się miejscami z przeciwną drużyną, a potem normalnie rzucacie kostką.", price = 100, effect = ItemEffect.SwapPlaces, targetsOpponent = true },
             new() { id = "wytrych", name = "Płaszcz Cygana", description = "Gdy przechodzicie obok przeciwnika, możecie przelać jego żetony do siebie. Żeby kradzież się udała, musicie wygrać rzut kośćmi z drużyną, którą okradacie. Wielorazowy.", price = 50, effect = ItemEffect.StealChips, amount = 40, targetsOpponent = true, reusable = true },
             new() { id = "zlodziejKorony", name = "Złodziej korony", description = "Gdy przechodzicie obok przeciwnika, możecie ukraść mu koronę. Żeby kradzież się udała, musicie wygrać rzut kośćmi z drużyną, którą okradacie. Jednorazowy.", price = 200, effect = ItemEffect.StealCrown, targetsOpponent = true },
-            new() { id = "poAngielsku", name = "Po angielsku", description = "Przeciwnik musi tłumaczyć po angielsku, gdy następnym razem trafi na Tabu albo Znane osoby.", price = 20, effect = ItemEffect.SpeakEnglish, targetsOpponent = true },
+            new() { id = "poAngielsku", name = "Po angielsku", description = "Użyjecie w dowolnym momencie, zanim przeciwnik zacznie kategorię. W tej kategorii może on mówić tylko po angielsku. Start jest zablokowany na 10 sekund.", price = 20, effect = ItemEffect.SpeakEnglish, targetsOpponent = true },
         };
         [Tooltip("Category played by a team hit with a ForceCategory item.")]
         public string forcedCategoryId = "kalambury";
-        [Tooltip("Categories where someone explains with words. A SpeakEnglish item waits for the first of them.")]
-        public string[] englishCategoryIds = { "tabu", "znaneOsoby" };
+        [Tooltip("After a SpeakEnglish item the category cannot be started for this many seconds.")]
+        public float englishLockSeconds = 10f;
 
         public int ShopItemIndex(string id) => Array.FindIndex(shopItems, i => i.id == id);
 
@@ -310,7 +310,7 @@ namespace PartyGame
         public string[] commonCategoryIds = { "ktoWiecej", "familiada", "piosenki", "gambling", "poker", "theFloor", "ruletka" };
         [Tooltip("At most one of these is offered in the same common choice.")]
         public string[] commonExclusiveIds = { "gambling", "poker", "ruletka" };
-        public int commonChoiceCount = 2;
+        public int commonChoiceCount = 3;
         public bool avoidRepeatCommonCategory = true;
 
         [Header("Kto więcej (common)")]
@@ -378,7 +378,7 @@ namespace PartyGame
         [Header("The Floor (common)")]
         public string floorCategoryId = "theFloor";
         [Tooltip("Topics for The Floor; the choosing team picks one of floorTopicChoices random ones.")]
-        public string[] floorTopics = { "E-sportowcy", "Gry", "Aktorzy", "Bajki", "Postacie z bajek", "Miasta", "Wiedźmin" };
+        public string[] floorTopics = { "Aktorzy", "Postacie z bajek", "YouTuberzy", "Makijaż" };
         public int floorTopicChoices = 2;
         [Tooltip("Clock of each team in topics that have photos (StreamingAssets/TheFloor/topic name).")]
         public int floorSeconds = 30;

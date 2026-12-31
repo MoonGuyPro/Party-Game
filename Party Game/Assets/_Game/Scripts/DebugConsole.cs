@@ -76,8 +76,8 @@ namespace PartyGame
             Fill(new Rect(0, 210, w, 4), new Color(0.8f, 0.2f, 0.2f));
             string shown = line.Replace("<", "").Replace(">", "");
             Label(new Rect(30, 10, w - 60, 60), $"<color=#FF7C7C>DEBUG ></color> {shown}_", 38, TextAnchor.MiddleLeft, true);
-            Label(new Rect(30, 70, w - 60, 34), string.IsNullOrEmpty(message)
-                ? "<color=#99A0C0>Enter — wykonaj   ·   ↑ — poprzednia komenda   ·   ~ / Esc — zamknij   ·   liczba — ruch o tyle pól   ·   podsumowanie   ·   statystyki</color>"
+            FitLabel(new Rect(30, 70, w - 60, 34), string.IsNullOrEmpty(message)
+                ? "<color=#99A0C0>Enter — wykonaj   ·   ↑ — poprzednia komenda   ·   ~ / Esc — zamknij   ·   liczba — ruch o tyle pól   ·   podsumowanie   ·   statystyki   ·   pytania   ·   nowe pytania</color>"
                 : $"<color=#FFD24A>{message}</color>", 22, TextAnchor.MiddleLeft);
             FitLabel(new Rect(30, 112, w - 60, 40), "Wspólne: " + string.Join(", ", turns.DebugCommonNames()), 24, TextAnchor.MiddleLeft);
             FitLabel(new Rect(30, 158, w - 60, 40), "Drużyny: " + string.Join(", ", turns.DebugTeamNames()), 24, TextAnchor.MiddleLeft);

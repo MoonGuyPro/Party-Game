@@ -39,7 +39,7 @@ MonoBehaviour:
     cardSource: Party Time
     topics: []
   - categoryId: tabu
-    pointsPerAnswer: 2
+    pointsPerAnswer: 3
     maxAnswers: 8
     timeSeconds: 45
     cardSource: Party Time
@@ -622,8 +622,9 @@ MonoBehaviour:
     reusable: 0
   - id: poAngielsku
     name: Po angielsku
-    description: "Przeciwnik musi t\u0142umaczy\u0107 po angielsku, gdy nast\u0119pnym
-      razem trafi na Tabu albo Znane osoby."
+    description: "U\u017Cyjecie w dowolnym momencie, zanim przeciwnik zacznie kategori\u0119.
+      W tej kategorii mo\u017Ce on m\xF3wi\u0107 tylko po angielsku. Start jest zablokowany
+      na 10 sekund."
     price: 20
     effect: 8
     turns: 1
@@ -631,9 +632,7 @@ MonoBehaviour:
     targetsOpponent: 1
     reusable: 0
   forcedCategoryId: kalambury
-  englishCategoryIds:
-  - tabu
-  - znaneOsoby
+  englishLockSeconds: 10
   crownPrices: 96000000c8000000fa0000002c0100002c010000
   crownsToWin: 3
   buyCrownWhenPassing: 1
@@ -653,7 +652,7 @@ MonoBehaviour:
   - gambling
   - poker
   - ruletka
-  commonChoiceCount: 2
+  commonChoiceCount: 3
   avoidRepeatCommonCategory: 1
   ktoWiecejCategoryId: ktoWiecej
   ktoWiecejSeconds: 30
@@ -1503,13 +1502,10 @@ MonoBehaviour:
       - "\u015Bmierdzi"
   floorCategoryId: theFloor
   floorTopics:
-  - E-sportowcy
-  - Gry
   - Aktorzy
-  - Bajki
   - Postacie z bajek
-  - Miasta
-  - "Wied\u017Amin"
+  - YouTuberzy
+  - "Makija\u017C"
   floorTopicChoices: 2
   floorSeconds: 30
   floorPassSeconds: 3

@@ -42,7 +42,7 @@ namespace PartyGame
             Fill(new Rect(0, 0, w, 1080), new Color(0.05f, 0.07f, 0.12f));
             Fill(new Rect(0, 0, w, 90), new Color(0, 0, 0, 0.45f));
             Label(new Rect(40, 12, 500, 66), $"<color=#FFD24A>{(turns.LandedCategory?.name ?? "").ToUpperInvariant()}</color>", 50, TextAnchor.MiddleLeft, true);
-            FitLabel(new Rect(w / 2 - 300, 12, 600, 66), $"<color=#{ColorUtility.ToHtmlStringRGB(team.color)}>{team.name}</color>", 46, TextAnchor.MiddleCenter);
+            FitLabel(new Rect(w / 2 - 300, 12, 600, 66), $"<color=#{ColorUtility.ToHtmlStringRGB(team.color)}>{team.name}</color>" + (turns.InEnglish ? "  <color=#FFD24A>PO ANGIELSKU!</color>" : ""), 46, TextAnchor.MiddleCenter);
             Label(new Rect(w - 640, 12, 600, 66), $"Zdjęcie {Mathf.Min(q.Placed + (q.Stage == QuizStage.Placing ? 1 : 0), q.Photos)}/{q.Photos}   ·   +{q.Correct * points} pkt", 38, TextAnchor.MiddleRight, true);
 
             // The photo to place
@@ -67,7 +67,7 @@ namespace PartyGame
             DrawTimeline(q, w, answered);
 
             var button = new Rect(w - 420, 440, 380, 100);
-            if (q.Stage == QuizStage.Intro && Button(button, "START (Spacja)", Green, 36)) turns.QuizNext(q.Number);
+            if (q.Stage == QuizStage.Intro && Button(button, "START (Spacja)", turns.EnglishLock > 0 ? new Color(0.3f, 0.3f, 0.33f) : Green, 36)) turns.QuizNext(q.Number);
             else if (q.Stage == QuizStage.Result && Button(button, "DALEJ (Spacja)", Green, 36)) turns.QuizNext(q.Number);
             else if (q.Stage == QuizStage.Done)
             {

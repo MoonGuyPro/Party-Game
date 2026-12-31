@@ -307,6 +307,7 @@ namespace PartyGame
             Prop(sb, "canUse", mine && turns.Phase == TurnPhase.WaitingForRoll); sb.Append(',');
             Prop(sb, "guess", turns.FilmsRunning && mine); sb.Append(',');
             Prop(sb, "english", turns.InEnglish); sb.Append(',');
+            Prop(sb, "lock", turns.EnglishLock); sb.Append(',');
             if (turns.FilmsRunning && turns.FilmHost == team)
             {
                 Prop(sb, "platform", turns.FilmPlatform); sb.Append(',');
@@ -332,7 +333,7 @@ namespace PartyGame
                 Prop(sb, "price", it.price); sb.Append(',');
                 Prop(sb, "reusable", it.reusable); sb.Append(',');
                 Prop(sb, "count", ts.items.Length > i ? ts.items[i] : 0); sb.Append(',');
-                Prop(sb, "use", mine && !common && turns.CanUseItem(i)); sb.Append(',');
+                Prop(sb, "use", turns.CanUseItem(i, team)); sb.Append(',');
                 Prop(sb, "later", it.effect switch
                 {
                     ItemEffect.SwapCategory => "Użyjecie po wylądowaniu na polu",
@@ -386,11 +387,14 @@ namespace PartyGame
                 for (int i = 0; i < turns.PathOptions.Length; i++)
                 {
                     if (i > 0) sb.Append(',');
-                    var cat = turns.Board.GetCategoryOf(turns.PathOptions[i]);
+                    // Where the pawn stops when it goes this way, not the first tile
+                    var ends = new List<CategoryDef>();
+                    foreach (int tile in turns.Board.Data.Landings(turns.Pawns[active].TileId, turns.PathOptions[i], turns.StepsLeft))
+                        if (turns.Board.GetCategoryOf(tile) is { } end && !ends.Contains(end)) ends.Add(end);
                     sb.Append('{');
                     Prop(sb, "arrow", arrows != null && i < arrows.Length ? PathArrows.ToSymbol(arrows[i]) : (i + 1).ToString()); sb.Append(',');
-                    Prop(sb, "name", cat?.name ?? "?"); sb.Append(',');
-                    Prop(sb, "color", cat?.color ?? "#888888");
+                    Prop(sb, "name", string.Join(" albo ", ends.ConvertAll(c => c.name))); sb.Append(',');
+                    Prop(sb, "color", ends.Count == 1 ? ends[0].color : $"linear-gradient(90deg, {string.Join(", ", ends.ConvertAll(c => c.color))})");
                     sb.Append('}');
                 }
             }

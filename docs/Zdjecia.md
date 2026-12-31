@@ -1,6 +1,6 @@
 # Źródła zdjęć (The Floor)
 
-Zdjęcia pochodzą z Wikimedia Commons. Zostały zmniejszone. Kaczor Donald, Pikachu, Świnka Peppa i Muminek są też przycięte.
+Zdjęcia pochodzą z Wikimedia Commons (dwa w kategorii Makijaż z Flickra). Zostały zmniejszone. Kaczor Donald, Pikachu, Świnka Peppa, Muminek, Blowek, Boxdel, reZigiusz, Łukasz Jakóbiak, Mini Majk, Jaok, Konturówka do ust i Bronzer są też przycięte.
 
 ## Aktorzy
 
@@ -71,3 +71,73 @@ Zdjęcia pochodzą z Wikimedia Commons. Zostały zmniejszone. Kaczor Donald, Pik
 | Smerf | Vikiçizer | CC BY-SA 4.0 | [Commons](https://commons.wikimedia.org/wiki/File:Samsun_76.JPG) |
 | Po (Kung Fu Panda) | Liuxingy | CC BY-SA 4.0 | [Commons](https://commons.wikimedia.org/wiki/File:%E5%8C%97%E4%BA%AC%E7%8E%AF%E7%90%83%E5%BD%B1%E5%9F%8E%E9%98%BF%E5%AE%9D_02.jpg) |
 | Muminek | JIP | CC BY-SA 3.0 | [Commons](https://commons.wikimedia.org/wiki/File:Moomintroll_at_Tove_Jansson%27s_Park_in_Katajanokka.jpg) |
+
+## YouTuberzy
+
+| Zdjęcie | Autor | Licencja | Źródło |
+|---|---|---|---|
+| Friz | Hi_5 | CC BY 3.0 | [Commons](https://commons.wikimedia.org/wiki/File:KarolFrizWisniewski.png) |
+| Wersow | Magdalena Pieczonka | CC BY 3.0 | [Commons](https://commons.wikimedia.org/wiki/File:WERSOW.png) |
+| Blowek | Kamil Jasieński | CC BY-SA 4.0 | [Commons](https://commons.wikimedia.org/wiki/File:Blowek_i_Kuba_Marcinowicz_w_Czw%C3%B3rce.jpg) |
+| reZigiusz | Hi_5 | CC BY 3.0 | [Commons](https://commons.wikimedia.org/wiki/File:Rezi....Rezigiusz.jpg) |
+| Sylwester Wardęga | Ja Fryta | CC BY-SA 2.0 | [Commons](https://commons.wikimedia.org/wiki/File:Sylwester_Ward%C4%99ga_%28cropped2%29.JPG) |
+| Gimper | Maria Pańczyk | CC BY 3.0 | [Commons](https://commons.wikimedia.org/wiki/File:Gimpson_portret.jpg) |
+| Krzysztof Stanowski | Tony Montana | CC0 | [Commons](https://commons.wikimedia.org/wiki/File:Krzysztof_Stanowski_%282025%29_%28cropped%29.jpg) |
+| Krzysztof Gonciarz | LonginusKapadocki | CC BY-SA 4.0 | [Commons](https://commons.wikimedia.org/wiki/File:K._Gonciarz.jpg) |
+| Boxdel | Aferki | CC BY 3.0 | [Commons](https://commons.wikimedia.org/wiki/File:Boxdel.png) |
+| Fagata | Gary Muvaut | CC BY 3.0 | [Commons](https://commons.wikimedia.org/wiki/File:FAGATA.png) |
+| Lexy Chaplin | Fomo Pødcast. | CC BY 3.0 | [Commons](https://commons.wikimedia.org/wiki/File:LexyChaplinFomoPodcast2025.jpg) |
+| Young Multi | Kamil Jasieński | CC BY-SA 4.0 | [Commons](https://commons.wikimedia.org/wiki/File:Young_Multi_w_Czw%C3%B3rce_%28cropped%29.jpg) |
+| Red Lipstick Monster | Wojciech Kostoglu | CC BY-SA 4.0 | [Commons](https://commons.wikimedia.org/wiki/File:RedLipstickMonster5.jpg) |
+| Łatwogang | Power of Dreams | CC BY 4.0 | [Commons](https://commons.wikimedia.org/wiki/File:Latwogang_26_Kwietnia_2026.png) |
+| Radosław Kotarski | Ralf Lotys (Sicherlich) | CC BY 4.0 | [Commons](https://commons.wikimedia.org/wiki/File:2021_Pol%E2%80%99and%E2%80%99Rock_-_Rados%C5%82aw_Kotarski_%2806%29.jpg) |
+| MrBeast | Tyren Redd | CC BY 4.0 | [Commons](https://commons.wikimedia.org/wiki/File:MrBeast_in_2026_%28cropped_4%29.png) |
+| PewDiePie | Cold Ones Clips | CC BY 3.0 | [Commons](https://commons.wikimedia.org/wiki/File:Pewdiepie_head_shot_%283x4_cropped%29.jpg) |
+| IShowSpeed | Chin Yu Chu | CC BY-SA 2.0 | [Commons](https://commons.wikimedia.org/wiki/File:IShowSpeed_at_Chinatown_%28Portrait%29_04.jpg) |
+| KSI | MILLION DOLLAZ WORTH OF GAME | CC BY 3.0 | [Commons](https://commons.wikimedia.org/wiki/File:KSI_in_2024_%282%29.png) |
+| Logan Paul | U.S. Air Force Staff Sgt. Eugene Oliver | Public domain | [Commons](https://commons.wikimedia.org/wiki/File:Logan_Paul_in_2026_%28crop%29.jpg) |
+| Karol Paciorek | Paweł Brześciński | CC BY-SA 4.0 | [Commons](https://commons.wikimedia.org/wiki/File:Karol-Paciorek-2016-02-01-0008_%28cropped%29.jpg) |
+| Robert Makłowicz | Bieniecki Piotr | CC BY-SA 4.0 | [Commons](https://commons.wikimedia.org/wiki/File:Robert_Maklowicz_2014.jpg) |
+| Tomasz Rożek | Krzysztof Popławski | CC BY-SA 4.0 | [Commons](https://commons.wikimedia.org/wiki/File:8th_Silesian_Science_Festival,_Tomasz_Ro%C5%BCek,_09.12.2024.jpg) |
+| Dawid Myśliwiec | Adrian Tync | CC BY-SA 4.0 | [Commons](https://commons.wikimedia.org/wiki/File:Dawid_My%C5%9Bliwiec_2023.jpg) |
+| Łukasz Jakóbiak | Milagros aal | CC BY-SA 4.0 | [Commons](https://commons.wikimedia.org/wiki/File:%C5%81ukasz_Jak%C3%B3biak_in_2019.jpg) |
+| Mini Majk | Gorzej Być Nie Może | CC BY 3.0 | [Commons](https://commons.wikimedia.org/wiki/File:MiniMajk.png) |
+| Jaok (Mikołaj Janusz) | Tomasz Molina | CC BY-SA 4.0 | [Commons](https://commons.wikimedia.org/wiki/File:Antyfaszystowskie_streetparty_2021_-_Mikolaj_Janusz.jpg) |
+| Markiplier | Ethan Nestor | CC BY 3.0 | [Commons](https://commons.wikimedia.org/wiki/File:Markiplier_in_Markiplier_Covered_Me_In_His_Glue_at_01_15.png) |
+| Jake Paul | The White House | Public domain | [Commons](https://commons.wikimedia.org/wiki/File:Jake_Paul_March_2026_%283x4_cropped%29.jpg) |
+| Kai Cenat | FreeTrash | CC BY-SA 4.0 | [Commons](https://commons.wikimedia.org/wiki/File:Kai_Cenat_in_2026.jpg) |
+
+## Makijaż
+
+| Zdjęcie | Autor | Licencja | Źródło |
+|---|---|---|---|
+| Szminka | Sjr | Public domain | [Commons](https://commons.wikimedia.org/wiki/File:DiorLippenstift.jpg) |
+| Tusz do rzęs | Jorge Barrios | Public domain | [Commons](https://commons.wikimedia.org/wiki/File:Mascara_de_pesta%C3%B1as.jpg) |
+| Zalotka | Macador at German Wikipedia | CC BY-SA 3.0 | [Commons](https://commons.wikimedia.org/wiki/File:Wimpernzange.jpg) |
+| Błyszczyk | Liwe-photos Photography | CC BY-SA 3.0 de | [Commons](https://commons.wikimedia.org/wiki/File:Lipgloss.jpg) |
+| Podkład | Aoong1006 | CC BY-SA 4.0 | [Commons](https://commons.wikimedia.org/wiki/File:%EC%8B%9C%EA%B7%B8%EB%84%88%EC%B2%98_%ED%8C%8C%EC%9A%B4%EB%8D%B0%EC%9D%B4%EC%85%98.jpg) |
+| Korektor | Köttbulleledaren | CC BY-SA 4.0 | [Commons](https://commons.wikimedia.org/wiki/File:FitMeConcealer.jpg) |
+| Płatki kosmetyczne (waciki) | joho345 | CC BY-SA 3.0 | [Commons](https://commons.wikimedia.org/wiki/File:Watte_Pad.jpg) |
+| Pęseta | Wah lao eh... | CC BY-SA 4.0 | [Commons](https://commons.wikimedia.org/wiki/File:A_pair_of_modern_day_round-tipped_tweezers.jpg) |
+| Puderniczka | Charles J. Sharp | CC BY-SA 4.0 | [Commons](https://commons.wikimedia.org/wiki/File:Rowenta_enamel_rhinestone_compact.jpg) |
+| Puder sypki | Evi Michailidou | CC BY-SA 3.0 | [Commons](https://commons.wikimedia.org/wiki/File:Loose_powder_in_three_shades_-_%CE%95%CE%BB%CE%B5%CF%8D%CE%B8%CE%B5%CF%81%CE%B5%CF%82_%CF%80%CE%BF%CF%8D%CE%B4%CF%81%CE%B5%CF%82_%CF%83%CE%B5_%CF%84%CF%81%CE%B5%CE%B9%CF%82_%CE%B1%CF%80%CE%BF%CF%87%CF%81%CF%8E%CF%83%CE%B5%CE%B9%CF%82.JPG) |
+| Puder prasowany | Loyna | CC BY-SA 2.5 | [Commons](https://commons.wikimedia.org/wiki/File:Pudra-2.jpg) |
+| Puszek do pudru | Evi Michailidou | CC BY-SA 3.0 | [Commons](https://commons.wikimedia.org/wiki/File:Makeup_Powder_Puffs_-_%CE%A0%CE%BF%CE%BC_%CF%80%CE%BF%CE%BD_%CE%BC%CE%B1%CE%BA%CE%B9%CE%B3%CE%B9%CE%B1%CE%B6.JPG) |
+| Konturówka do ust | Jen | CC BY-SA 3.0 | [Commons](https://commons.wikimedia.org/wiki/File:Lipliner.jpg) |
+| Kredka do oczu | Liwe-photos Photography | CC BY-SA 3.0 de | [Commons](https://commons.wikimedia.org/wiki/File:Kajalstifte.jpg) |
+| Patyczki kosmetyczne | Aney | CC BY-SA 3.0 | [Commons](https://commons.wikimedia.org/wiki/File:White_menbo.jpg) |
+| Pomadka ochronna | Dirk Schneider (ds-foto) | CC BY-SA 3.0 | [Commons](https://commons.wikimedia.org/wiki/File:Lippenpflegestift.jpg) |
+| Temperówka | Alexander Klink | CC BY 3.0 | [Commons](https://commons.wikimedia.org/wiki/File:Sharpener_with_Pencil.jpg) |
+| Brokat | Inkwina | CC BY-SA 3.0 | [Commons](https://commons.wikimedia.org/wiki/File:Glitter_close_up.jpg) |
+| Tipsy | Bvasilev1 | CC BY 4.0 | [Commons](https://commons.wikimedia.org/wiki/File:%D0%9F%D1%80%D0%BE%D1%84%D0%B5%D1%81%D0%B8%D0%BE%D0%BD%D0%B0%D0%BB%D0%BD%D0%B0_%D0%9D%D0%BE%D0%BA%D1%82%D0%BE%D0%BF%D0%BB%D0%B0%D1%81%D1%82%D0%B8%D0%BA%D0%B0.JPG) |
+| Sztuczne rzęsy | Liz Bustamante | CC BY 2.0 | [Commons](https://commons.wikimedia.org/wiki/File:False_eyelash.jpg) |
+| Maseczka | Sérgio (Savaman) Savarese | CC BY 2.0 | [Commons](https://commons.wikimedia.org/wiki/File:Facial_mask.jpg) |
+| Henna | Bjørn Christian Tørrissen | CC BY-SA 3.0 | [Commons](https://commons.wikimedia.org/wiki/File:Henna_on_foot_in_Morocco.jpg) |
+| Obcinacz do paznokci | Evan-Amos | Public domain | [Commons](https://commons.wikimedia.org/wiki/File:Nail-clippers-variety.jpg) |
+| Wsuwka | Larry D. Moore | CC BY 4.0 | [Commons](https://commons.wikimedia.org/wiki/File:Bobby_pin.jpg) |
+| Wałki do włosów | nieznany | CC BY-SA 3.0 | [Commons](https://commons.wikimedia.org/wiki/File:Curler_2005.jpg) |
+| Lakier do paznokci | Ralf Roletschek | GFDL 1.2 | [Commons](https://commons.wikimedia.org/wiki/File:Fingern%C3%A4gel-lackieren-IMG_2027.jpg) |
+| Pilnik do paznokci | Philsacor | CC0 | [Commons](https://commons.wikimedia.org/wiki/File:Nail_file_with_pink_handle.jpg) |
+| Bronzer | geehairimages | CC BY 2.0 | [Commons](https://commons.wikimedia.org/wiki/File:Bronzer_%26_Bronzing_Brushes_-_50888164882.jpg) |
+| Paleta cieni do powiek | crown65 | CC BY 2.0 | [Flickr](https://www.flickr.com/photos/183111158@N06/48430234987) |
+| Pędzle do makijażu | freestocks.org | CC0 | [Flickr](https://www.flickr.com/photos/135396164@N05/35675834556) |

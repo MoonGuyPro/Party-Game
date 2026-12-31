@@ -114,6 +114,25 @@ namespace PartyGame
             return dist;
         }
 
+        /// <summary>Tiles where a pawn going from a tile to its neighbour can end after this many steps; more than one when another fork is on the way.</summary>
+        public List<int> Landings(int from, int to, int steps)
+        {
+            var at = new HashSet<(int tile, int from)> { (to, from) };
+            for (int step = 1; step < steps; step++)
+            {
+                var next = new HashSet<(int, int)>();
+                foreach (var (tile, last) in at)
+                {
+                    var links = Neighbours(tile);
+                    foreach (int n in links) if (n != last || links.Count == 1) next.Add((n, tile));
+                }
+                at = next;
+            }
+            var result = new List<int>();
+            foreach (var (tile, _) in at) if (!result.Contains(tile)) result.Add(tile);
+            return result;
+        }
+
         /// <summary>
         /// Pairs of tiles a team can choose between: reached with the same number of steps (up to maxSteps) by going
         /// different ways from the start or a fork. The weight is 1 when these are the only two tiles for that number,

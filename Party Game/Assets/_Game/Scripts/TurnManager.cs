@@ -25,7 +25,7 @@ namespace PartyGame
         public int speedTurns, speedAmount;
         public int oneStepTurns;
         public bool forcedCategory;
-        public int english; // categories still to be explained in English
+        public int english; // categories still to be played in English
     }
 
     public class TurnManager : MonoBehaviour
@@ -100,6 +100,7 @@ namespace PartyGame
             Application.runInBackground = true; // phones have to work also when the window is not focused
             // Work on a copy so menu settings never overwrite the asset
             boardSeed = Environment.TickCount;
+            used.Load(UsedContent.DefaultPath);
             defaultConfig = config;
             config = Instantiate(defaultConfig);
             if (board == null) board = FindAnyObjectByType<Board>();
@@ -108,6 +109,7 @@ namespace PartyGame
             if (FindAnyObjectByType<FamiliadaView>() == null) gameObject.AddComponent<FamiliadaView>();
             if (FindAnyObjectByType<FloorView>() == null) gameObject.AddComponent<FloorView>();
             if (FindAnyObjectByType<QuizView>() == null) gameObject.AddComponent<QuizView>();
+            if (FindAnyObjectByType<EnglishView>() == null) gameObject.AddComponent<EnglishView>();
             if (FindAnyObjectByType<SummaryView>() == null) gameObject.AddComponent<SummaryView>();
             if (FindAnyObjectByType<DebugConsole>() == null) gameObject.AddComponent<DebugConsole>();
             if (FindAnyObjectByType<MenuView>() == null) gameObject.AddComponent<MenuView>();
@@ -221,6 +223,7 @@ namespace PartyGame
 
         void Update()
         {
+            used.SaveIfChanged(UsedContent.DefaultPath);
             if (Notice != null && Time.time > noticeUntil) { Notice = null; Notify(); }
             if (Phase == TurnPhase.Timing && Time.time >= timerEnd) StopTimer();
             if (Phase != TurnPhase.Settled || config.turnEndSeconds <= 0f) turnEndAt = -1f;
@@ -248,6 +251,37 @@ namespace PartyGame
         float turnEndAt = -1f; // when the shown result gives way to the next team, -1 = not counting
         /// <summary>Whole seconds until the next team plays, or 0 when the host has to go on.</summary>
         public int TurnEndsIn => turnEndAt < 0f ? 0 : Mathf.Max(1, Mathf.CeilToInt(turnEndAt - Time.time));
+
+        // Questions, words and photos that were already drawn, also in earlier games
+
+        readonly UsedContent used = new();
+
+        /// <summary>How much of each list is still left before it starts again.</summary>
+        string ContentLeft()
+        {
+            string Left(string name, UsedPool pool, IEnumerable<string> keys)
+            {
+                int all = 0, left = 0;
+                foreach (var k in new HashSet<string>(keys)) { all++; if (!pool.Contains(k)) left++; }
+                return $"{name} {left}/{all}";
+            }
+            var parts = new List<string>
+            {
+                Left("Familiada", used.Familiada, Array.ConvertAll(config.familiadaQuestions, q => q.question)),
+                Left("Quiz", used.Quiz, Array.ConvertAll(config.quizEvents, e => e.image)),
+                Left("Znane osoby", used.Words, Array.ConvertAll(config.drawnWords, w => w.Trim())),
+                Left("Film", used.Films, Array.ConvertAll(config.films, f => f.title)),
+                Left("Kto więcej", used.KtoWiecej, Array.ConvertAll(config.ktoWiecejTopics, t => t.Trim())),
+            };
+            foreach (var topic in config.floorTopics)
+                if (FloorDuel.FindPhotos(topic) is { Count: > 0 } photos) parts.Add(Left(topic, used.Photos, photos.ConvertAll(PhotoKey)));
+            return "Zostało: " + string.Join(", ", parts);
+        }
+
+        void OnDestroy()
+        {
+            if (Application.isPlaying) used.SaveIfChanged(UsedContent.DefaultPath);
+        }
 
         // Statistics and the end of the game
 
@@ -356,6 +390,12 @@ namespace PartyGame
                 shownStats = GameStats.CreateExample(id => board.Data.GetCategory(id)?.name ?? id);
                 Notify();
                 return null;
+            }
+            if (plain == "pytania") return ContentLeft();
+            if (plain == "nowepytania")
+            {
+                used.Clear();
+                return "Wszystkie pytania wróciły do puli. " + ContentLeft();
             }
             if (plain == "statystyki")
             {
@@ -516,9 +556,18 @@ namespace PartyGame
         }
 
         /// <summary>The active team owns the item and this is the moment to use it.</summary>
-        public bool CanUseItem(int index)
+        public bool CanUseItem(int index) => CanUseItem(index, ActiveTeam);
+
+        /// <summary>This team owns the item and this is the moment to use it. Only SpeakEnglish works in the other team's turn.</summary>
+        public bool CanUseItem(int index, int team)
         {
-            if (index < 0 || index >= config.shopItems.Length || teams[ActiveTeam].items[index] <= 0) return false;
+            if (index < 0 || index >= config.shopItems.Length || teams[team].items[index] <= 0) return false;
+            if (config.shopItems[index].effect == ItemEffect.SpeakEnglish)
+            {
+                for (int i = 0; i < teams.Count; i++) if (i != team && CanSendEnglish(i)) return true;
+                return false;
+            }
+            if (team != ActiveTeam) return false;
             return config.shopItems[index].effect switch
             {
                 ItemEffect.SwapCategory => CanSwapCategory,
@@ -571,8 +620,8 @@ namespace PartyGame
         /// <summary>Uses an owned item: before rolling, or after landing for a category swap. Target is ignored for items used on yourself.</summary>
         public bool UseItem(int index, int target, int team = HostTeam)
         {
-            if (!IsAllowed(team) || !CanUseItem(index)) return false;
-            int user = ActiveTeam;
+            int user = team == HostTeam ? ActiveTeam : team;
+            if (!CanUseItem(index, user)) return false;
             var st = teams[user];
             var item = config.shopItems[index];
             if (item.effect == ItemEffect.SwapCategory) return SwapCategory(index);
@@ -586,7 +635,11 @@ namespace PartyGame
                 case ItemEffect.SpeedUp: t.speedTurns += item.turns; t.speedAmount = item.amount; break;
                 case ItemEffect.OnlyOneStep: t.oneStepTurns += item.turns; break;
                 case ItemEffect.ForceCategory: t.forcedCategory = true; break;
-                case ItemEffect.SpeakEnglish: t.english++; break;
+                case ItemEffect.SpeakEnglish:
+                    if (!CanSendEnglish(target)) return false;
+                    if (target == ActiveTeam && CategoryNotStarted) BeginEnglish();
+                    else t.english++; // waits for the next category
+                    break;
                 case ItemEffect.SwapPlaces:
                     if (pawns[user].TileId == pawns[target].TileId) return false; // nothing to trade
                     SwapPlaces(user, target);
@@ -891,7 +944,7 @@ namespace PartyGame
 
         public bool ResolveChallenge(bool success, int team = HostTeam)
         {
-            if (Phase != TurnPhase.Challenge || team != HostTeam) return false;
+            if (Phase != TurnPhase.Challenge || team != HostTeam || EnglishLock > 0) return false;
             int before = teams[ActiveTeam].chips;
             AddChips(ActiveTeam, success ? config.challengePoints : -config.challengePoints, LandedCategory);
             teams[ActiveTeam].lastGain = teams[ActiveTeam].chips - before;
@@ -912,7 +965,7 @@ namespace PartyGame
         // Free points entry: positive adds, negative subtracts
         public bool SubmitPoints(int delta, int team = HostTeam)
         {
-            if (Phase != TurnPhase.PointsEntry || team != HostTeam) return false;
+            if (Phase != TurnPhase.PointsEntry || team != HostTeam || EnglishLock > 0) return false;
             int before = teams[ActiveTeam].chips;
             AddChips(ActiveTeam, delta, LandedCategory);
             teams[ActiveTeam].lastGain = teams[ActiveTeam].chips - before;
@@ -927,7 +980,6 @@ namespace PartyGame
         /// <summary>The running quiz, or null. Stays until the end of the turn, so its result can be seen.</summary>
         public TimelineQuiz Quiz { get; private set; }
         public bool QuizMonthsVisible => Quiz != null && (config.quizShowMonths || Quiz.Stage == QuizStage.Done);
-        readonly HashSet<QuizEvent> usedQuizEvents = new();
 
         void StartQuiz()
         {
@@ -938,20 +990,17 @@ namespace PartyGame
 
             Quiz = new TimelineQuiz(config.quizPhotos, taken =>
             {
-                var months = new List<int>();
-                foreach (var e in events) if (!taken.Contains(e.month) && !months.Contains(e.month)) months.Add(e.month);
-                if (months.Count == 0) return null;
-                int month = months[UnityEngine.Random.Range(0, months.Count)];
-                // No repeats, also between turns, until every photo of the month has been shown
-                var inMonth = events.FindAll(e => e.month == month);
-                var free = inMonth.FindAll(e => !usedQuizEvents.Contains(e));
+                // No repeats until every photo has been shown; then only the months that ran out start again
+                var open = events.FindAll(e => !taken.Contains(e.month));
+                if (open.Count == 0) return null;
+                var free = open.FindAll(e => !used.Quiz.Contains(e.image));
                 if (free.Count == 0)
                 {
-                    foreach (var e in inMonth) usedQuizEvents.Remove(e);
-                    free = inMonth;
+                    foreach (var e in open) used.Quiz.Remove(e.image);
+                    free = open;
                 }
                 var picked = free[UnityEngine.Random.Range(0, free.Count)];
-                usedQuizEvents.Add(picked);
+                used.Quiz.Add(picked.image);
                 return new QuizCard { Event = picked, Path = System.IO.Path.Combine(folder, picked.image) };
             });
             if (Quiz.Stage != QuizStage.Done) { Phase = TurnPhase.Quiz; return; }
@@ -964,7 +1013,7 @@ namespace PartyGame
         /// <summary>Starts placing the next photo. number: Quiz.Number the tap was made for.</summary>
         public bool QuizNext(int number, int team = HostTeam)
         {
-            if (Phase != TurnPhase.Quiz || !IsAllowed(team) || number != Quiz.Number || !Quiz.Next()) return false;
+            if (Phase != TurnPhase.Quiz || !IsAllowed(team) || number != Quiz.Number || EnglishLock > 0 || !Quiz.Next()) return false;
             Notify();
             return true;
         }
@@ -998,7 +1047,6 @@ namespace PartyGame
         // Film: the opposing team gets two titles from one streaming service on its phone and plays them
 
         readonly List<string> drawnFilms = new();
-        readonly HashSet<string> usedFilms = new();
         /// <summary>Titles of this turn; secret for the guessing team until the points are given.</summary>
         public IReadOnlyList<string> DrawnFilms => drawnFilms;
         public string FilmPlatform { get; private set; } = "";
@@ -1027,7 +1075,7 @@ namespace PartyGame
         {
             ClearFilms();
             if (TryDrawFilms(count)) return;
-            usedFilms.Clear();
+            used.Films.Clear();
             TryDrawFilms(count);
         }
 
@@ -1035,9 +1083,18 @@ namespace PartyGame
         {
             var free = new List<FilmEntry>();
             foreach (var f in config.films)
-                if (!string.IsNullOrWhiteSpace(f.title) && f.platforms != null && !usedFilms.Contains(f.title)) free.Add(f);
+                if (!string.IsNullOrWhiteSpace(f.title) && f.platforms != null && !used.Films.Contains(f.title)) free.Add(f);
             Shuffle(free);
-            foreach (var first in free)
+            // Near the end of the list films with few possible partners go first, so that none is left alone
+            int Partners(FilmEntry film) => free.FindAll(f => f != film && Array.Exists(f.platforms, x => Array.IndexOf(film.platforms, x) >= 0)).Count;
+            var order = new List<FilmEntry>(free);
+            if (free.Count <= 20)
+            {
+                var partners = new Dictionary<FilmEntry, int>();
+                foreach (var f in free) partners[f] = Partners(f);
+                order.Sort((x, y) => partners[x].CompareTo(partners[y]));
+            }
+            foreach (var first in order)
             {
                 var platforms = new List<string>(first.platforms);
                 Shuffle(platforms);
@@ -1045,10 +1102,11 @@ namespace PartyGame
                 {
                     var same = free.FindAll(f => f != first && Array.IndexOf(f.platforms, platform) >= 0);
                     if (same.Count < count - 1) continue;
+                    if (free.Count <= 20) same.Sort((x, y) => Partners(x).CompareTo(Partners(y)));
                     FilmPlatform = platform;
                     drawnFilms.Add(first.title);
                     for (int i = 0; i < count - 1; i++) drawnFilms.Add(same[i].title);
-                    foreach (var title in drawnFilms) usedFilms.Add(title);
+                    foreach (var title in drawnFilms) used.Films.Add(title);
                     return true;
                 }
             }
@@ -1063,7 +1121,6 @@ namespace PartyGame
         /// <summary>Id of the phone that shows the words, so teammates' phones do not give them away.</summary>
         public string WordsDevice { get; private set; } = "";
         readonly List<string> drawnWords = new();
-        readonly HashSet<string> usedWords = new();
 
         void ResetWords(bool offerChoice)
         {
@@ -1110,16 +1167,16 @@ namespace PartyGame
                 if (!string.IsNullOrWhiteSpace(w) && !all.Contains(w.Trim())) all.Add(w.Trim());
             count = Mathf.Min(count, all.Count);
             Shuffle(all);
-            foreach (var w in all) if (drawnWords.Count < count && usedWords.Add(w)) drawnWords.Add(w);
+            foreach (var w in all) if (drawnWords.Count < count && used.Words.Add(w)) drawnWords.Add(w);
             if (drawnWords.Count == count) return;
-            usedWords.Clear();
-            foreach (var w in drawnWords) usedWords.Add(w);
-            foreach (var w in all) if (drawnWords.Count < count && usedWords.Add(w)) drawnWords.Add(w);
+            used.Words.Clear();
+            foreach (var w in drawnWords) used.Words.Add(w);
+            foreach (var w in all) if (drawnWords.Count < count && used.Words.Add(w)) drawnWords.Add(w);
         }
 
         public bool StartTimer(int team = HostTeam)
         {
-            if (Phase != TurnPhase.Landed || ActiveRule == null || NeedsTopic || Words == WordSource.Choosing) return false;
+            if (Phase != TurnPhase.Landed || ActiveRule == null || NeedsTopic || Words == WordSource.Choosing || EnglishLock > 0) return false;
             if (Words == WordSource.Drawn)
             {
                 // The explaining player starts from the phone, but only once the words are visible somewhere
@@ -1143,7 +1200,7 @@ namespace PartyGame
         // Ruled categories: answers counted after the timer; others: placeholder entry
         public bool SubmitCategoryResult(int correctAnswers, int team = HostTeam)
         {
-            if (team != HostTeam) return false;
+            if (team != HostTeam || EnglishLock > 0) return false;
             if (ActiveRule != null ? Phase != TurnPhase.Scoring : Phase != TurnPhase.Landed) return false;
             int max = ActiveRule?.maxAnswers ?? config.maxCorrectAnswersPlaceholder;
             int perAnswer = PointsPerAnswer;
@@ -1234,6 +1291,7 @@ namespace PartyGame
             stats.EndCategory(CommonCategory.name, turnOrder, common: true);
             foreach (var t in teams) t.lastGain = 0;
             Familiada = null;
+            if (FloorDuel?.Upcoming != null) used.Photos.Remove(PhotoKey(FloorDuel.Upcoming)); // loaded, but never shown
             FloorDuel = null;
             FloorTopic = null;
             floorOptions.Clear();
@@ -1342,7 +1400,8 @@ namespace PartyGame
 
         /// <summary>The running photo duel, or null.</summary>
         public FloorDuel FloorDuel { get; private set; }
-        readonly HashSet<string> usedPhotos = new();
+
+        static string PhotoKey(string path) => System.IO.Path.GetFileName(System.IO.Path.GetDirectoryName(path)) + "/" + System.IO.Path.GetFileName(path);
 
         void SetFloorTopic(string topic)
         {
@@ -1356,14 +1415,14 @@ namespace PartyGame
             FloorDuel = new FloorDuel(first, second, config.floorSeconds, config.floorPassSeconds, () =>
             {
                 // No repeats, also between rounds, until every photo has been shown
-                var free = photos.FindAll(p => !usedPhotos.Contains(p));
+                var free = photos.FindAll(p => !used.Photos.Contains(PhotoKey(p)));
                 if (free.Count == 0)
                 {
-                    foreach (var p in photos) usedPhotos.Remove(p);
+                    foreach (var p in photos) used.Photos.Remove(PhotoKey(p));
                     free = photos.FindAll(p => p != last && p != FloorDuel?.Photo);
                 }
                 last = free[UnityEngine.Random.Range(0, free.Count)];
-                usedPhotos.Add(last);
+                used.Photos.Add(PhotoKey(last));
                 return last;
             });
         }
@@ -1397,7 +1456,6 @@ namespace PartyGame
 
         /// <summary>The running Familiada question, or null (also when there are no questions in GameConfig).</summary>
         public FamiliadaGame Familiada { get; private set; }
-        readonly HashSet<string> usedFamiliada = new();
 
         // number: position in GameConfig from 1 (debug), 0 = random
         void StartFamiliada(int number)
@@ -1407,10 +1465,10 @@ namespace PartyGame
                 if (!string.IsNullOrWhiteSpace(q.question) && q.answers != null && q.answers.Length > 0) pool.Add(q);
             Familiada = null;
             if (pool.Count == 0) return;
-            if (pool.TrueForAll(q => usedFamiliada.Contains(q.question))) usedFamiliada.Clear();
-            pool.RemoveAll(q => usedFamiliada.Contains(q.question));
+            if (pool.TrueForAll(q => used.Familiada.Contains(q.question))) used.Familiada.Clear();
+            pool.RemoveAll(q => used.Familiada.Contains(q.question));
             var picked = number > 0 ? config.familiadaQuestions[number - 1] : pool[UnityEngine.Random.Range(0, pool.Count)];
-            usedFamiliada.Add(picked.question);
+            used.Familiada.Add(picked.question);
             Familiada = new FamiliadaGame(picked, turnOrder, config.familiadaErrors, config.familiadaNextTeamErrors, config.familiadaRows);
         }
 
@@ -1474,9 +1532,15 @@ namespace PartyGame
         {
             var list = new List<string>();
             foreach (var s in config.ktoWiecejTopics) if (!string.IsNullOrWhiteSpace(s)) list.Add(s.Trim());
-            if (list.Count > 1) list.Remove(lastKwTopic);
+            if (list.TrueForAll(used.KtoWiecej.Contains))
+            {
+                used.KtoWiecej.Clear();
+                if (list.Count > 1) list.Remove(lastKwTopic);
+            }
+            list.RemoveAll(used.KtoWiecej.Contains);
             KwTopic = list.Count > 0 ? list[UnityEngine.Random.Range(0, list.Count)] : "(brak kategorii w GameConfig)";
             lastKwTopic = KwTopic;
+            if (list.Count > 0) used.KtoWiecej.Add(KwTopic);
             KwTeam = -1;
             KwStage = KtoWiecejStage.PickTeam;
         }
@@ -1703,8 +1767,35 @@ namespace PartyGame
             Notify();
         }
 
-        /// <summary>The active team has to explain the current category in English.</summary>
+        /// <summary>The active team may speak only English in the current category.</summary>
         public bool InEnglish { get; private set; }
+        float englishLockUntil;
+        /// <summary>Whole seconds until the category can be started after a SpeakEnglish item, or 0.</summary>
+        public int EnglishLock => InEnglish && CategoryNotStarted ? Mathf.Max(0, Mathf.CeilToInt(englishLockUntil - Time.time)) : 0;
+
+        void BeginEnglish()
+        {
+            InEnglish = true;
+            englishLockUntil = Time.time + config.englishLockSeconds;
+        }
+
+        /// <summary>The active team stands on a category that nobody has started. Without a timer it counts until the result is given.</summary>
+        bool CategoryNotStarted => LandedCategory != null && LandedCategory.Kind != TileKind.Start && !InCasino && !InShop && Phase switch
+        {
+            TurnPhase.Landed or TurnPhase.Challenge or TurnPhase.PointsEntry => true,
+            TurnPhase.Quiz => Quiz.Stage == QuizStage.Intro,
+            TurnPhase.Scoring => ActiveRule != null && ActiveRule.timeSeconds <= 0 && drawnWords.Count == 0,
+            _ => false,
+        };
+
+        // Not a second time for the same category, and not when the team is already playing
+        bool CanSendEnglish(int target)
+        {
+            if (Phase is TurnPhase.Setup or TurnPhase.GameOver || teams[target].english > 0) return false;
+            if (target != ActiveTeam) return true;
+            if (CategoryNotStarted) return !InEnglish;
+            return Phase is not (TurnPhase.Timing or TurnPhase.Scoring or TurnPhase.Quiz);
+        }
 
         void GiveBackEnglish()
         {
@@ -1717,11 +1808,11 @@ namespace PartyGame
         {
             int tile = pawns[ActiveTeam].TileId;
             ActiveRule = config.GetRule(LandedCategory?.id);
-            GiveBackEnglish(); // swapped away from the category it was used on
-            if (LandedCategory != null && teams[ActiveTeam].english > 0 && Array.IndexOf(config.englishCategoryIds, LandedCategory.id) >= 0)
+            // A swapped category is still in English, without waiting again
+            if (!InEnglish && LandedCategory != null && LandedCategory.Kind != TileKind.Start && teams[ActiveTeam].english > 0)
             {
                 teams[ActiveTeam].english--;
-                InEnglish = true;
+                BeginEnglish();
             }
             ChosenTopic = null;
             topics = ActiveRule?.topics;

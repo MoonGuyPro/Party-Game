@@ -62,6 +62,7 @@
   button:active { transform: scale(.96); filter: brightness(.85); }
   .roll { width: 72vw; max-width: 340px; aspect-ratio: 1; border-radius: 50%; font-size: 44px; font-weight: 900;
     box-shadow: 0 10px 40px rgba(0,0,0,.6), inset 0 -8px 0 rgba(0,0,0,.25); }
+  .locked { opacity: .35; }
   .options { width: 100%; max-width: 480px; display: flex; flex-direction: column; gap: 14px; }
   .opt { width: 100%; min-height: 96px; border-radius: 20px; font-size: 26px; font-weight: 800;
     display: flex; align-items: center; gap: 18px; padding: 0 22px; text-shadow: 0 2px 4px rgba(0,0,0,.6); }
@@ -530,6 +531,8 @@
   }
 
   function updateClock(s) {
+    var l = document.getElementById('lock');
+    if (l) l.textContent = 'Start możliwy za ' + s.lock + ' s';
     var c = document.getElementById('clock');
     if (!c) return;
     c.textContent = s.timeLeft < 0 ? 'Koniec czasu!' : Math.floor(s.timeLeft / 60) + ':' + ('0' + s.timeLeft % 60).slice(-2);
@@ -583,7 +586,7 @@
     main.appendChild(line);
 
     if (s.mine && (q.stage === 'intro' || q.stage === 'result')) {
-      var go = el('button', 'yes', q.stage === 'intro' ? 'START' : 'DALEJ');
+      var go = el('button', 'yes', q.stage === 'intro' ? 'START' : 'DALEJ'); go.disabled = s.lock > 0; if (go.disabled) go.classList.add('locked');
       go.style.cssText = 'min-height:76px;width:100%;max-width:480px;border-radius:20px;font-size:28px;font-weight:800;flex:none';
       go.onclick = function () { go.disabled = true; send('quizNext:' + q.number); };
       main.appendChild(go);
@@ -618,7 +621,7 @@
     else if (s.quiz.number !== quizStep) { quizStep = s.quiz.number; quizPick = -1; }
 
     // Rebuild the screen only when what it shows changes
-    var key = [s.mine, s.phase, s.dice, s.steps, s.info, s.activeName, JSON.stringify(s.options), s.chips >= s.crownPrice, s.speech, s.phase === 'shop' ? s.chips + JSON.stringify(s.items) : '', s.roulette ? s.chips + JSON.stringify(s.roulette) : '', s.words ? s.waiting + s.wordsDevice + JSON.stringify(s.words) : '', s.photo, s.passing, s.answer, s.quiz ? JSON.stringify(s.quiz) + quizPick : '', s.swap, s.english, s.phase === 'theft' ? JSON.stringify(s.items) : '', s.guess, s.films ? s.platform + JSON.stringify(s.films) : ''].join('|');
+    var key = [s.mine, s.phase, s.dice, s.steps, s.info, s.activeName, JSON.stringify(s.options), s.chips >= s.crownPrice, s.speech, s.phase === 'shop' ? s.chips + JSON.stringify(s.items) : '', s.roulette ? s.chips + JSON.stringify(s.roulette) : '', s.words ? s.waiting + s.wordsDevice + JSON.stringify(s.words) : '', s.photo, s.passing, s.answer, s.quiz ? JSON.stringify(s.quiz) + quizPick : '', s.swap, s.english, s.lock > 0, s.phase === 'theft' ? JSON.stringify(s.items) : '', s.guess, s.films ? s.platform + JSON.stringify(s.films) : ''].join('|');
     updateClock(s);
     if (key === lastKey) return;
     lastKey = key;
@@ -656,6 +659,13 @@
       return;
     }
 
+    if (s.english) {
+      var eng = el('div', 'label', s.mine ? 'Mówicie TYLKO PO ANGIELSKU!' : s.activeName + ' mówią tylko po angielsku');
+      eng.style.cssText = 'color:#FFD24A;font-weight:800;font-size:22px';
+      main.appendChild(eng);
+      if (s.lock > 0) { var lk = el('div', 'label'); lk.id = 'lock'; main.appendChild(lk); updateClock(s); }
+    }
+
     if (s.phase === 'quiz') { quizScreen(s); return; }
 
     if (s.phase === 'floorDuel') {
@@ -689,7 +699,6 @@
         w.appendChild(document.createTextNode('Teraz gra'));
         var b = el('b', null, s.activeName); b.style.color = s.activeColor; w.appendChild(b);
         if (s.info) main.appendChild(el('div', 'label', s.info));
-        if (s.english) main.appendChild(el('div', 'label', 'Muszą tłumaczyć po angielsku!'));
       }
       main.insertBefore(w, main.firstChild);
       if (s.speech) main.appendChild(el('div', 'speech', '💬 ' + s.speech));
@@ -698,7 +707,6 @@
 
     if (s.phase === 'roulette') { drawRoulette(s); main.scrollTop = scroll; return; }
 
-    if (s.english) { var eng = el('div', 'label', 'Tłumaczycie PO ANGIELSKU!'); eng.style.cssText = 'color:#FFD24A;font-weight:800'; main.appendChild(eng); }
 
     switch (s.phase) {
       case 'roll':
@@ -723,7 +731,7 @@
 
       case 'path':
         main.appendChild(el('div', 'headline', 'Rozwidlenie!'));
-        main.appendChild(el('div', 'label', 'Wybierzcie drogę (strzałki jak na ekranie)'));
+        main.appendChild(el('div', 'label', 'Wybierzcie drogę. Na przycisku jest pole, na którym staniecie.'));
         // Lay buttons out the way the arrows point: up on top, left before right, down at the bottom
         var rank = { '↑': 0, '←': 1, '→': 2, '↓': 3 };
         var sorted = s.options.map(function (o, i) { return { o: o, i: i }; })
@@ -838,7 +846,7 @@
           });
           main.appendChild(wl);
           if (s.waiting) {
-            var go = el('button', 'yes', 'START');
+            var go = el('button', 'yes', 'START'); go.disabled = s.lock > 0; if (go.disabled) go.classList.add('locked');
             go.style.cssText = 'min-height:76px;width:100%;max-width:480px;border-radius:20px;font-size:28px;font-weight:800;flex:none';
             go.onclick = function () { go.disabled = true; send('wordsStart'); };
             main.appendChild(go);
