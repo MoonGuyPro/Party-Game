@@ -18,12 +18,13 @@ namespace PartyGame
     }
 
     /// <summary>
-    /// Settings menu values: category scoring and how many tiles of each category the board has.
+    /// Settings menu values: category scoring, which categories are on and how many tiles of each the board has.
     /// Saved to settings.json in the player's data folder and applied over GameConfig.
     /// </summary>
     public static class GameSettings
     {
         public const string TilePrefix = "tiles.";
+        public const string OnPrefix = "on.";
 
         [Serializable] class Pair { public string key; public int value; }
         [Serializable] class SaveFile { public List<Pair> values = new(); }
@@ -84,6 +85,9 @@ namespace PartyGame
             foreach (var item in cfg.shopItems)
                 if (item.effect == ItemEffect.StealChips)
                     list.Add(new SettingEntry { key = $"shop.{item.id}.amount", group = "Sklep — ceny przedmiotów", label = $"{item.name}: ile żetonów kradnie", value = item.amount, min = 5, max = 1000, step = 5 });
+            foreach (var item in cfg.shopItems)
+                if (item.effect == ItemEffect.StealChips)
+                    list.Add(new SettingEntry { key = $"shop.{item.id}.uses", group = "Sklep — ceny przedmiotów", label = $"{item.name}: ile razy można użyć", value = item.uses, min = 1, max = 20 });
 
             foreach (var r in cfg.commonItemsRules)
             {
@@ -141,7 +145,9 @@ namespace PartyGame
                     case "shop":
                         int idx = cfg.ShopItemIndex(k[1]);
                         if (idx < 0) break;
-                        if (k[2] == "amount") cfg.shopItems[idx].amount = v; else cfg.shopItems[idx].price = v;
+                        if (k[2] == "amount") cfg.shopItems[idx].amount = v;
+                        else if (k[2] == "uses") cfg.shopItems[idx].uses = v;
+                        else cfg.shopItems[idx].price = v;
                         break;
                     case "items":
                         var items = cfg.GetCommonItems(k[1]);
@@ -152,9 +158,61 @@ namespace PartyGame
             }
         }
 
+        // Categories on (1) and off (0)
+
+        public static List<SettingEntry> DescribeCategories(GameConfig cfg, BoardData data)
+        {
+            var list = new List<SettingEntry>();
+            foreach (var c in data.categories)
+            {
+                bool common = Array.IndexOf(cfg.commonCategoryIds, c.id) >= 0;
+                if (!common && !IsPlaced(c)) continue;
+                list.Add(new SettingEntry { key = OnPrefix + c.id, group = common ? CommonGroup : BoardGroup, label = c.name, value = cfg.IsOn(c.id) ? 1 : 0, min = 0, max = 1 });
+            }
+            return list;
+        }
+
+        public const string BoardGroup = "Na planszy", CommonGroup = "Wspólne (między rundami)";
+
+        public static void ApplyCategories(GameConfig cfg, List<SettingEntry> categories)
+        {
+            var off = new List<string>();
+            foreach (var e in categories) if (e.value == 0) off.Add(e.key.Substring(OnPrefix.Length));
+            cfg.disabledCategoryIds = off.ToArray();
+            // An item that leads to a category nobody plays is not sold
+            if (!cfg.IsOn(cfg.forcedCategoryId)) cfg.shopItems = Array.FindAll(cfg.shopItems, i => i.effect != ItemEffect.ForceCategory);
+        }
+
+        /// <summary>Tile shares of the categories that are on.</summary>
+        public static List<SettingEntry> OnlyOn(List<SettingEntry> tiles, List<SettingEntry> categories) =>
+            tiles.FindAll(t => categories.Find(c => c.key == OnPrefix + t.key.Substring(TilePrefix.Length)) is not { value: 0 });
+
+        /// <summary>
+        /// Turns a category on or off. The shares of the other board categories change in proportion, so they still add up to 100%.
+        /// One category of each group has to stay on, otherwise nothing changes and the result is false.
+        /// </summary>
+        public static bool Toggle(SettingEntry category, List<SettingEntry> categories, List<SettingEntry> tiles)
+        {
+            bool on = category.value == 0;
+            if (!on && !categories.Exists(c => c != category && c.group == category.group && c.value == 1)) return false;
+            category.value = on ? 1 : 0;
+            var own = tiles.Find(t => t.key == TilePrefix + category.key.Substring(OnPrefix.Length));
+            if (own == null) return true;
+
+            var others = OnlyOn(tiles, categories);
+            others.Remove(own);
+            if (on) own.value = own.value > 0 ? Mathf.Min(own.value, 90) : 10; // an off category remembers its share
+            var shares = TileCounts(others, on ? 100 - own.value : 100);
+            if (shares.Count > 0) foreach (var e in others) e.value = shares[e.key.Substring(TilePrefix.Length)];
+            else if (on) own.value = 100;
+            else others[0].value = 100;
+            return true;
+        }
+
         // Board distribution (percent of category tiles; start is not counted)
 
-        public static bool IsPlaced(CategoryDef c) => c.kind == "category";
+        /// <summary>Can have its own tiles ("off" in board.json: none by default).</summary>
+        public static bool IsPlaced(CategoryDef c) => c.kind is "category" or "off";
 
         public static List<SettingEntry> DescribeTiles(BoardData data)
         {

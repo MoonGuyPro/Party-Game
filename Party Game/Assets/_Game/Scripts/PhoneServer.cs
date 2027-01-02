@@ -329,10 +329,11 @@ namespace PartyGame
                 var it = cfg.shopItems[i];
                 sb.Append('{');
                 Prop(sb, "name", it.name); sb.Append(',');
-                Prop(sb, "desc", it.description); sb.Append(',');
+                Prop(sb, "desc", it.FullDescription); sb.Append(',');
                 Prop(sb, "price", it.price); sb.Append(',');
-                Prop(sb, "reusable", it.reusable); sb.Append(',');
-                Prop(sb, "count", ts.items.Length > i ? ts.items[i] : 0); sb.Append(',');
+                Prop(sb, "many", it.ManyUses); sb.Append(',');
+                Prop(sb, "left", ts.items.Length > i ? ts.items[i] : 0); sb.Append(',');
+                Prop(sb, "count", ts.items.Length > i ? turns.ItemCount(team, i) : 0); sb.Append(',');
                 Prop(sb, "use", turns.CanUseItem(i, team)); sb.Append(',');
                 Prop(sb, "later", it.effect switch
                 {

@@ -5,15 +5,15 @@ namespace PartyGame
 {
     public enum MenuScreen { Main, Settings }
 
-    /// <summary>Start menu: Start, Settings (scoring and board tiles), Exit.</summary>
+    /// <summary>Start menu: Start, Settings (scoring, categories and board tiles), Exit.</summary>
     public class MenuView : MonoBehaviour
     {
         [SerializeField] TurnManager turns;
 
         public MenuScreen Screen { get; private set; }
 
-        List<SettingEntry> scoring, tiles;
-        int tab; // 0 scoring, 1 board
+        List<SettingEntry> scoring, tiles, categories;
+        int tab; // 0 scoring, 1 categories, 2 board
         Vector2 scroll;
         string message;
         float messageUntil;
@@ -92,9 +92,14 @@ namespace PartyGame
         {
             var data = turns.Board.Data;
             var saved = GameSettings.Load();
-            scoring = GameSettings.DescribeScoring(turns.Config, data);
+            // From the defaults, because the game in use may have some shop items taken out
+            scoring = GameSettings.DescribeScoring(turns.DefaultConfig, data);
+            GameSettings.Fill(scoring, saved);
+            categories = GameSettings.DescribeCategories(turns.DefaultConfig, data);
+            GameSettings.Fill(categories, saved);
             tiles = GameSettings.DescribeTiles(BoardData.LoadFromStreamingAssets());
             GameSettings.Fill(tiles, saved);
+            EvenOut(); // the defaults include categories that are off
             scroll = Vector2.zero;
             Screen = MenuScreen.Settings;
         }
@@ -102,15 +107,26 @@ namespace PartyGame
         void LoadDefaults()
         {
             scoring = GameSettings.DescribeScoring(turns.DefaultConfig, turns.Board.Data);
+            categories = GameSettings.DescribeCategories(turns.DefaultConfig, turns.Board.Data);
             tiles = GameSettings.DescribeTiles(BoardData.LoadFromStreamingAssets());
+            EvenOut();
             ShowMessage("Przywrócono wartości domyślne — kliknij ZAPISZ, żeby je zachować");
         }
 
         int TileSum()
         {
             int sum = 0;
-            foreach (var e in tiles) sum += e.value;
+            foreach (var e in TilesOn()) sum += e.value;
             return sum;
+        }
+
+        List<SettingEntry> TilesOn() => GameSettings.OnlyOn(tiles, categories);
+
+        void EvenOut()
+        {
+            if (TileSum() == 100) return;
+            var shares = GameSettings.TileCounts(TilesOn(), 100);
+            if (shares.Count > 0) foreach (var e in TilesOn()) e.value = shares[e.key.Substring(GameSettings.TilePrefix.Length)];
         }
 
         void DrawSettings()
@@ -124,13 +140,16 @@ namespace PartyGame
 
             // Tabs
             float tw = 300 * s;
-            var t0 = new Rect(r.center.x - tw - 8 * s, r.y + 76 * s, tw, 56 * s);
-            var t1 = new Rect(r.center.x + 8 * s, r.y + 76 * s, tw, 56 * s);
-            if (BigButton(t0, "Punktacja", tab == 0 ? new Color(0.25f, 0.33f, 0.6f) : new Color(0.22f, 0.22f, 0.27f), 26)) { tab = 0; scroll = Vector2.zero; }
-            if (BigButton(t1, "Plansza", tab == 1 ? new Color(0.25f, 0.33f, 0.6f) : new Color(0.22f, 0.22f, 0.27f), 26)) { tab = 1; scroll = Vector2.zero; }
+            string[] tabs = { "Punktacja", "Kategorie", "Plansza" };
+            for (int i = 0; i < tabs.Length; i++)
+            {
+                var t = new Rect(r.center.x + (i - 1.5f) * (tw + 16 * s) + 8 * s, r.y + 76 * s, tw, 56 * s);
+                if (BigButton(t, tabs[i], tab == i ? new Color(0.25f, 0.33f, 0.6f) : new Color(0.22f, 0.22f, 0.27f), 26)) { tab = i; scroll = Vector2.zero; }
+            }
 
             var area = new Rect(r.x + 30 * s, r.y + 150 * s, r.width - 60 * s, r.height - 260 * s);
             if (tab == 0) DrawScoring(area);
+            else if (tab == 1) DrawCategories(area);
             else DrawTiles(area);
 
             // Bottom buttons
@@ -138,10 +157,11 @@ namespace PartyGame
             bool sumOk = TileSum() == 100;
             if (BigButton(new Rect(r.center.x - bw * 1.5f - 20 * s, by, bw, bh), "ZAPISZ", sumOk ? new Color(0.2f, 0.62f, 0.3f) : new Color(0.3f, 0.3f, 0.3f), 28))
             {
-                if (!sumOk) { tab = 1; ShowMessage("<color=#FF7070>Suma procentów na planszy musi wynosić 100%</color>"); }
+                if (!sumOk) { tab = 2; ShowMessage("<color=#FF7070>Suma procentów na planszy musi wynosić 100%</color>"); }
                 else
                 {
                     var all = new List<SettingEntry>(scoring);
+                    all.AddRange(categories);
                     all.AddRange(tiles);
                     GameSettings.Save(all);
                     turns.ReloadSettings();
@@ -173,6 +193,7 @@ namespace PartyGame
                     var cat = FindCategory(e.group);
                     Swatch(new Rect(0, y + 18 * s, 10 * s, 34 * s), cat != null ? cat.UnityColor : Color.gray);
                     string max = GroupMax(e.group);
+                    if (cat != null && categories.Exists(c => c.value == 0 && c.key == GameSettings.OnPrefix + cat.id)) max += "   <color=#FF8080>wyłączona</color>";
                     GUI.Label(new Rect(22 * s, y + 14 * s, w, 42 * s), $"<b>{e.group}</b>{max}", new GUIStyle(label) { fontSize = Mathf.RoundToInt(30 * s) });
                     y += headH;
                 }
@@ -197,8 +218,42 @@ namespace PartyGame
             return $"   <color=#AAAAAA>max {pts.value * cnt.value} pkt</color>";
         }
 
+        void DrawCategories(Rect area)
+        {
+            float s = scale, gap = 40 * s, colW = (area.width - gap) / 2f, rowH = 66 * s;
+            GUI.Label(new Rect(area.x, area.y, area.width, 34 * s), "Kliknij kategorię, żeby ją włączyć albo wyłączyć.", small);
+            string[] groups = { GameSettings.BoardGroup, GameSettings.CommonGroup };
+            for (int g = 0; g < groups.Length; g++)
+            {
+                float x = area.x + g * (colW + gap), y = area.y + 48 * s;
+                GUI.Label(new Rect(x, y, colW, 44 * s), $"<b>{groups[g]}</b>", new GUIStyle(label) { fontSize = Mathf.RoundToInt(30 * s) });
+                y += 54 * s;
+                foreach (var e in categories)
+                {
+                    if (e.group != groups[g]) continue;
+                    bool on = e.value == 1;
+                    var cat = turns.Board.Data.GetCategory(e.key.Substring(GameSettings.OnPrefix.Length));
+                    var row = new Rect(x, y, colW, rowH - 8 * s);
+                    Swatch(row, row.Contains(Event.current.mousePosition) ? new Color(1, 1, 1, 0.12f) : new Color(1, 1, 1, 0.05f));
+                    var color = cat != null ? cat.UnityColor : Color.gray;
+                    color.a = on ? 1f : 0.3f;
+                    Swatch(new Rect(x, y, 12 * s, row.height), color);
+                    GUI.Label(new Rect(x + 30 * s, y, colW - 240 * s, row.height), on ? e.label : $"<color=#8A8A95>{e.label}</color>", label);
+                    var state = new Rect(row.xMax - 196 * s, y + 8 * s, 186 * s, row.height - 16 * s);
+                    Swatch(state, on ? new Color(0.2f, 0.62f, 0.3f) : new Color(0.5f, 0.2f, 0.22f));
+                    GUI.Label(state, on ? "<b>WŁĄCZONA</b>" : "<b>WYŁĄCZONA</b>", new GUIStyle(center) { fontSize = Mathf.RoundToInt(20 * s) });
+                    if (GUI.Button(row, GUIContent.none, GUIStyle.none) && !GameSettings.Toggle(e, categories, tiles))
+                        ShowMessage("<color=#FF7070>W każdej grupie musi zostać co najmniej jedna kategoria</color>");
+                    y += rowH;
+                }
+            }
+            GUI.Label(new Rect(area.x, area.yMax - 74 * s, area.width, 70 * s),
+                "Pola wyłączonej kategorii przejmują pozostałe (zakładka Plansza). Black Jack, Poker i Ruletka znikają też z kasyna.\nBez Kalamburów w sklepie nie ma Brzezina.", small);
+        }
+
         void DrawTiles(Rect area)
         {
+            var tiles = TilesOn(); // the others have no tiles
             float s = scale;
             int total = GameSettings.PlacedTileCount(turns.Board.Data);
             int sum = TileSum();
@@ -222,12 +277,8 @@ namespace PartyGame
             y += 16 * s;
             string sumText = sum == 100 ? $"Suma: <color=#60FF80>{sum}%</color>" : $"Suma: <color=#FF7070>{sum}%</color> — musi wynosić 100%";
             GUI.Label(new Rect(area.x, y, 640 * s, 44 * s), sumText, label);
-            if (sum != 100 && sum > 0 && BigButton(new Rect(area.x + 660 * s, y, 320 * s, 50 * s), "Wyrównaj do 100%", new Color(0.25f, 0.33f, 0.6f), 22))
-            {
-                var fixedCounts = GameSettings.TileCounts(tiles, 100);
-                foreach (var e in tiles) e.value = fixedCounts[e.key.Substring(GameSettings.TilePrefix.Length)];
-            }
-            GUI.Label(new Rect(area.x, y + 60 * s, area.width, 34 * s),
+            if (sum != 100 && sum > 0 && BigButton(new Rect(area.x + 660 * s, y, 320 * s, 50 * s), "Wyrównaj do 100%", new Color(0.25f, 0.33f, 0.6f), 22)) EvenOut();
+            GUI.Label(new Rect(area.x, y + 56 * s, area.width, 64 * s),
                 "Po zapisaniu plansza ułoży się od nowa według tych proporcji (sąsiednie pola dostają różne kategorie, gdy to możliwe). Część z nich zakrywa potem „?”: przy koronie i w losowych miejscach.", small);
         }
 

@@ -186,7 +186,7 @@
     s.items.forEach(function (it, i) {
       if (it.count <= 0) return;
       var card = el('div', 'card');
-      var t = el('div', 't'); t.appendChild(el('span', null, it.name)); t.appendChild(el('span', null, '×' + it.count));
+      var t = el('div', 't'); t.appendChild(el('span', null, it.name)); t.appendChild(el('span', null, it.many ? 'zostało użyć: ' + it.left : '×' + it.count));
       card.appendChild(t);
       card.appendChild(el('div', 'd', it.desc));
       if (!it.opp || it.later) {
@@ -792,9 +792,9 @@
           var card = el('div', 'card');
           var t = el('div', 't'); t.appendChild(el('span', null, it.name)); t.appendChild(el('span', null, it.price + ' żet.'));
           card.appendChild(t);
-          card.appendChild(el('div', 'd', it.desc + (it.count > 0 ? ' (macie: ' + it.count + ')' : '')));
-          var b = el('button', null, it.reusable && it.count > 0 ? 'Już macie' : s.chips >= it.price ? 'Kup' : 'Za mało żetonów');
-          b.disabled = s.chips < it.price || it.reusable && it.count > 0;
+          card.appendChild(el('div', 'd', it.desc + (it.count > 0 ? it.many ? ' (zostało użyć: ' + it.left + ')' : ' (macie: ' + it.count + ')' : '')));
+          var b = el('button', null, it.many && it.count > 0 ? 'Już macie' : s.chips >= it.price ? 'Kup' : 'Za mało żetonów');
+          b.disabled = s.chips < it.price || it.many && it.count > 0;
           b.onclick = function () { send('buy:' + i); };
           card.appendChild(b);
           list.appendChild(card);
@@ -866,7 +866,7 @@
         var tbox = el('div', 'options');
         s.items.forEach(function (it, i) {
           if (!it.loot) return;
-          var tb = el('button', 'opt', it.name + ' (' + it.loot + ')' + (it.reusable ? '' : ' – jednorazowy')); tb.style.background = '#b8333f';
+          var tb = el('button', 'opt', it.name + ' (' + it.loot + ')' + (it.many ? ' – zostało użyć: ' + it.left : ' – jednorazowy')); tb.style.background = '#b8333f';
           tb.onclick = function () { send('steal:' + i); };
           tbox.appendChild(tb);
         });

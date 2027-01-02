@@ -200,9 +200,9 @@ namespace PartyGame
                     var it = items[i];
                     float ix = r.x + i / rows * colW, iy = itemsY + i % rows * itemH;
                     bool have = turns.AlreadyOwns(active, i), afford = !have && st.chips >= it.price;
-                    string owned = st.items[i] > 0 ? $"  <color=#9FFF9F>(macie: {st.items[i]})</color>" : "";
+                    string owned = st.items[i] > 0 ? $"  <color=#9FFF9F>({(it.ManyUses ? "zostało użyć" : "macie")}: {st.items[i]})</color>" : "";
                     GUI.Label(new Rect(ix + 30 * s, iy, colW - 230 * s, 36 * s), $"<b>{i + 1}. {it.name}</b>  <color=#FFD24A>{it.price} żetonów</color>{owned}", label);
-                    GUI.Label(new Rect(ix + 30 * s, iy + 36 * s, colW - 230 * s, 72 * s), $"<color=#BBBBBB>{it.description}</color>", new GUIStyle(small) { wordWrap = true, fontSize = Mathf.RoundToInt(17 * s) });
+                    GUI.Label(new Rect(ix + 30 * s, iy + 36 * s, colW - 230 * s, 72 * s), $"<color=#BBBBBB>{it.FullDescription}</color>", new GUIStyle(small) { wordWrap = true, fontSize = Mathf.RoundToInt(17 * s) });
                     if (BigButton(new Rect(ix + colW - 180 * s, iy + 16 * s, 160 * s, 60 * s), have ? "MACIE" : afford ? "KUP" : "ZA MAŁO", afford ? new Color(0.2f, 0.62f, 0.3f) : new Color(0.3f, 0.3f, 0.3f), 24) && afford)
                         turns.BuyItem(i);
                 }
@@ -802,7 +802,7 @@ namespace PartyGame
             float gap = 14 * s, bw = (r.width - gap * (usable.Count + 2)) / (usable.Count + 1), bx = r.x + gap;
             foreach (int i in usable)
             {
-                if (BigButton(new Rect(bx, r.y + 158 * s, bw, 74 * s), $"{i + 1}. {cfg.shopItems[i].name}\n<size={Mathf.RoundToInt(18 * s)}>{turns.TheftLoot(i)}</size>", red, 26)) { turns.ChooseTheft(i); return; }
+                if (BigButton(new Rect(bx, r.y + 158 * s, bw, 74 * s), $"{i + 1}. {cfg.shopItems[i].name}\n<size={Mathf.RoundToInt(18 * s)}>{turns.TheftLoot(i)}{(cfg.shopItems[i].ManyUses ? $"   ·   zostało użyć: {turns.Teams[turns.ActiveTeam].items[i]}" : "")}</size>", red, 26)) { turns.ChooseTheft(i); return; }
                 bx += bw + gap;
             }
             if (BigButton(new Rect(bx, r.y + 158 * s, bw, 74 * s), "Idziemy dalej (N)", new Color(0.3f, 0.3f, 0.36f), 26)) turns.ChooseTheft(-1);
@@ -848,11 +848,13 @@ namespace PartyGame
         };
 
         System.Collections.Generic.List<CategoryDef> boardCategories;
+        BoardData boardCategoriesOf; // the settings menu builds a new board
 
         // Categories that actually appear on tiles (common-only ones are hidden)
         System.Collections.Generic.List<CategoryDef> BoardCategories()
         {
-            if (boardCategories != null) return boardCategories;
+            if (boardCategories != null && boardCategoriesOf == turns.Board.Data) return boardCategories;
+            boardCategoriesOf = turns.Board.Data;
             var used = new System.Collections.Generic.HashSet<string>();
             foreach (var t in turns.Board.Data.tiles) used.Add(t.OwnType);
             boardCategories = turns.Board.Data.categories.FindAll(c => used.Contains(c.id) && c.Kind != TileKind.Mystery);

@@ -92,8 +92,12 @@ namespace PartyGame
         public int amount = 1;
         [Tooltip("Used on an opposing team (otherwise on yourself).")]
         public bool targetsOpponent = true;
-        [Tooltip("Stays in the chest after use. A team can own only one.")]
-        public bool reusable;
+        [Tooltip("How many times one bought item can be used. With more than one the team can buy the next one only after using it up.")]
+        [Min(1)] public int uses = 1;
+
+        public bool ManyUses => uses > 1;
+        /// <summary>Description with the current number of uses.</summary>
+        public string FullDescription => ManyUses ? $"{description} Działa {uses} razy, licząc też nieudane próby." : description;
     }
 
     [CreateAssetMenu(menuName = "Party Game/Game Config", fileName = "GameConfig")]
@@ -277,7 +281,7 @@ namespace PartyGame
             new() { id = "kac", name = "Kac Morderca", description = "Przeciwnik przez 2 tury może ruszyć się tylko o 1 pole.", price = 100, effect = ItemEffect.OnlyOneStep, turns = 2, targetsOpponent = true },
             new() { id = "wymiana", name = "Wymiana", description = "Po wylądowaniu na polu, zanim zaczniecie grać, zamieniacie wylosowaną kategorię na inną, losową.", price = 10, effect = ItemEffect.SwapCategory, targetsOpponent = false },
             new() { id = "zamiana", name = "Zamiana miejscami", description = "Zamieniacie się miejscami z przeciwną drużyną, a potem normalnie rzucacie kostką.", price = 100, effect = ItemEffect.SwapPlaces, targetsOpponent = true },
-            new() { id = "wytrych", name = "Płaszcz Cygana", description = "Gdy przechodzicie obok przeciwnika, możecie przelać jego żetony do siebie. Żeby kradzież się udała, musicie wygrać rzut kośćmi z drużyną, którą okradacie. Wielorazowy.", price = 50, effect = ItemEffect.StealChips, amount = 40, targetsOpponent = true, reusable = true },
+            new() { id = "wytrych", name = "Płaszcz Cygana", description = "Gdy przechodzicie obok przeciwnika, możecie przelać jego żetony do siebie. Żeby kradzież się udała, musicie wygrać rzut kośćmi z drużyną, którą okradacie.", price = 50, effect = ItemEffect.StealChips, amount = 40, targetsOpponent = true, uses = 3 },
             new() { id = "zlodziejKorony", name = "Złodziej korony", description = "Gdy przechodzicie obok przeciwnika, możecie ukraść mu koronę. Żeby kradzież się udała, musicie wygrać rzut kośćmi z drużyną, którą okradacie. Jednorazowy.", price = 200, effect = ItemEffect.StealCrown, targetsOpponent = true },
             new() { id = "poAngielsku", name = "Po angielsku", description = "Użyjecie w dowolnym momencie, zanim przeciwnik zacznie kategorię. W tej kategorii może on mówić tylko po angielsku. Start jest zablokowany na 10 sekund.", price = 20, effect = ItemEffect.SpeakEnglish, targetsOpponent = true },
         };
@@ -304,6 +308,11 @@ namespace PartyGame
         public int crownMysteryGap = 2;
         [Tooltip("How many ? tiles are on the board. The ones around the crown count too, the rest is drawn at random each time the crown moves.")]
         public int mysteryTiles = 20;
+
+        [Header("Categories that are off")]
+        [Tooltip("These do not appear on the board, in the common choice and in the casino. Changed in the menu: Settings, Categories.")]
+        public string[] disabledCategoryIds = { "pubQuiz", "wyzwanie", "theFloor" };
+        public bool IsOn(string categoryId) => disabledCategoryIds == null || Array.IndexOf(disabledCategoryIds, categoryId) < 0;
 
         [Header("Common round")]
         [Tooltip("Category ids from board.json played by all teams after each round.")]

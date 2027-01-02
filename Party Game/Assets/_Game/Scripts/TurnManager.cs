@@ -163,11 +163,15 @@ namespace PartyGame
             GameSettings.Fill(scoring, saved);
             GameSettings.ApplyScoring(config, scoring);
 
+            var categories = GameSettings.DescribeCategories(config, data);
+            GameSettings.Fill(categories, saved);
+            GameSettings.ApplyCategories(config, categories);
+
             // Categories are always laid out here, spread evenly (board.json only gives the default share)
             var tiles = GameSettings.DescribeTiles(data);
             int total = GameSettings.PlacedTileCount(data);
             GameSettings.Fill(tiles, saved);
-            GameSettings.AssignTileTypes(data, GameSettings.TileCounts(tiles, total), boardSeed, config.diceMax + 1);
+            GameSettings.AssignTileTypes(data, GameSettings.TileCounts(GameSettings.OnlyOn(tiles, categories), total), boardSeed, config.diceMax + 1);
 
             board.ShopSign = config.shopSignText;
             board.Build(data);
@@ -526,8 +530,16 @@ namespace PartyGame
             return true;
         }
 
-        /// <summary>A reusable item is bought once.</summary>
-        public bool AlreadyOwns(int team, int index) => config.shopItems[index].reusable && teams[team].items[index] > 0;
+        /// <summary>An item with many uses can be bought again only when it is used up.</summary>
+        public bool AlreadyOwns(int team, int index) => config.shopItems[index].ManyUses && teams[team].items[index] > 0;
+
+        // Takes one use away. An item with many uses counts as used the first time.
+        void SpendItem(int team, int index)
+        {
+            var item = config.shopItems[index];
+            if (!item.ManyUses || teams[team].items[index] == item.uses) stats.Teams[team].itemsUsed++;
+            teams[team].items[index]--;
+        }
 
         public bool BuyItem(int index, int team = HostTeam)
         {
@@ -537,7 +549,7 @@ namespace PartyGame
             var st = teams[ActiveTeam];
             if (AlreadyOwns(ActiveTeam, index))
             {
-                ShowNotice($"{item.name}: już to macie, przedmiot jest wielorazowy", 2.5f);
+                ShowNotice($"{item.name}: już to macie (zostało użyć: {st.items[index]})", 2.5f);
                 return false;
             }
             if (st.chips < item.price)
@@ -546,7 +558,7 @@ namespace PartyGame
                 return false;
             }
             st.chips -= item.price;
-            st.items[index]++;
+            st.items[index] += Mathf.Max(1, item.uses);
             stats.Teams[ActiveTeam].itemsBought++;
             stats.Teams[ActiveTeam].spentInShop += item.price;
             Say(config.shopLinesBuy, ShopTile);
@@ -607,8 +619,7 @@ namespace PartyGame
             if (pool.Count == 0) return false;
 
             string from = LandedCategory.name;
-            teams[ActiveTeam].items[index]--;
-            stats.Teams[ActiveTeam].itemsUsed++;
+            SpendItem(ActiveTeam, index);
             LandedCategory = pool[UnityEngine.Random.Range(0, pool.Count)];
             LandedViaMystery = false;
             LandedViaItem = true;
@@ -622,7 +633,6 @@ namespace PartyGame
         {
             int user = team == HostTeam ? ActiveTeam : team;
             if (!CanUseItem(index, user)) return false;
-            var st = teams[user];
             var item = config.shopItems[index];
             if (item.effect == ItemEffect.SwapCategory) return SwapCategory(index);
             if (!item.targetsOpponent) target = user;
@@ -645,8 +655,7 @@ namespace PartyGame
                     SwapPlaces(user, target);
                     break;
             }
-            st.items[index]--;
-            stats.Teams[user].itemsUsed++;
+            SpendItem(user, index);
             string who = config.teams[user].name;
             ShowNotice(target == user ? $"{who} używa: {item.name}!" : $"{who} {(item.effect == ItemEffect.SwapPlaces ? "używa" : "rzuca")}: {item.name} → {config.teams[target].name}!", 3.5f);
             Debug.Log($"[TurnManager] {who} używa {item.name} na {config.teams[target].name}");
@@ -756,7 +765,7 @@ namespace PartyGame
             Notify();
         }
 
-        // Unless it is reusable, the item is used up also when the theft fails
+        // A failed theft takes a use away too
         void ApplyTheft(bool success)
         {
             var item = config.shopItems[TheftItem];
@@ -766,12 +775,9 @@ namespace PartyGame
             var counted = stats.Teams[ActiveTeam];
             counted.theftsTried++;
             if (success) counted.theftsDone++;
-            if (!item.reusable)
-            {
-                thief.items[TheftItem]--;
-                counted.itemsUsed++;
-            }
-            if (!success) ShowNotice($"{item.name}: kradzież się nie udała!", 3f);
+            SpendItem(ActiveTeam, TheftItem);
+            string left = item.ManyUses ? $"   ·   {item.name}: zostało użyć {thief.items[TheftItem]}" : "";
+            if (!success) ShowNotice($"{item.name}: kradzież się nie udała!{(item.ManyUses ? $" Zostało użyć: {thief.items[TheftItem]}" : "")}", 3f);
             else if (item.effect == ItemEffect.StealCrown)
             {
                 victim.crowns--;
@@ -785,17 +791,20 @@ namespace PartyGame
                 AddChips(TheftVictim, -loot);
                 AddChips(ActiveTeam, loot);
                 counted.chipsStolen += loot;
-                ShowNotice($"{who} kradną żetony: {loot} ({whom} mają teraz: {victim.chips})", 3.5f);
+                ShowNotice($"{who} kradną żetony: {loot} ({whom} mają teraz: {victim.chips}){left}", 3.5f);
             }
             Debug.Log($"[TurnManager] {who} → {whom}, {item.name}: {(success ? "udane" : "nieudane")}");
         }
 
         static string Tury(int n) => n == 1 ? "tura" : n % 10 is >= 2 and <= 4 && (n % 100 < 12 || n % 100 > 14) ? "tury" : "tur";
 
+        /// <summary>How many of this item the team has; the uses left do not matter.</summary>
+        public int ItemCount(int team, int index) => config.shopItems[index].ManyUses ? Mathf.Min(1, teams[team].items[index]) : teams[team].items[index];
+
         public int ItemCount(int team)
         {
             int n = 0;
-            foreach (int c in teams[team].items) n += c;
+            for (int i = 0; i < config.shopItems.Length; i++) n += ItemCount(team, i);
             return n;
         }
 
@@ -1776,7 +1785,7 @@ namespace PartyGame
             foreach (var id in config.casinoGameIds)
             {
                 var g = board.Data.GetCategory(id);
-                if (g != null) casinoGames.Add(g);
+                if (g != null && config.IsOn(id)) casinoGames.Add(g);
             }
             Phase = casinoGames.Count > 0 ? TurnPhase.CasinoGame : TurnPhase.PointsEntry;
             int tile = pawns[ActiveTeam].TileId;
@@ -1872,6 +1881,7 @@ namespace PartyGame
 
         IEnumerator CasinoOfferRoutine()
         {
+            if (config.casinoGameIds.Length > 0 && !Array.Exists(config.casinoGameIds, config.IsOn)) yield break; // every game is off
             if (teams[ActiveTeam].chips <= 0)
             {
                 ShowNotice("Kasyno! Brak żetonów do postawienia", 2f);
@@ -1961,12 +1971,12 @@ namespace PartyGame
             foreach (var id in config.commonCategoryIds)
             {
                 var c = board.Data.GetCategory(id);
-                if (c != null) pool.Add(c);
+                if (c != null) { if (config.IsOn(id)) pool.Add(c); }
                 else Debug.LogWarning($"[TurnManager] Unknown common category '{id}'.");
             }
             if (config.avoidRepeatCommonCategory && pool.Count > config.commonChoiceCount)
                 pool.RemoveAll(c => c.id == lastCommonId);
-            if (teams.TrueForAll(t => t.chips <= 0)) pool.RemoveAll(c => c.id == config.rouletteCategoryId); // nothing to bet
+            if (pool.Count > 1 && teams.TrueForAll(t => t.chips <= 0)) pool.RemoveAll(c => c.id == config.rouletteCategoryId); // nothing to bet
             Shuffle(pool);
             bool exclusiveTaken = false;
             foreach (var c in pool)

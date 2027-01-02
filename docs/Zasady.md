@@ -29,7 +29,7 @@ Część kategorii korzysta z fizycznych kart z gry **Party Time**. Karty nie s�
 
 ## Ustawienia w menu
 
-Punkty, liczbę pytań i czasy każdej kategorii oraz procentowy udział kategorii na planszy zmienisz w grze: menu → **USTAWIENIA**. Domyślnie Quiz 2026 ma 22%, Kalambury, Znane osoby i Hitster po 17%, Tabu 15%, a Film 12%. Część tych pól zakrywa „?”, więc Quizu widać około 18. Wartości z menu mają pierwszeństwo przed `GameConfig`. Listy (tematy, wyzwania, kategorie wspólne) dalej edytuje się w `GameConfig`.
+Punkty, liczbę pytań i czasy każdej kategorii oraz procentowy udział kategorii na planszy zmienisz w grze: menu → **USTAWIENIA**. Domyślnie Quiz 2026 ma 22%, Kalambury, Znane osoby i Hitster po 17%, Tabu 15%, a Film 12%. Część tych pól zakrywa „?”, więc Quizu widać około 18. W zakładce **Kategorie** włączysz i wyłączysz każdą kategorię, także wspólną. Pola wyłączonej kategorii przejmują pozostałe. Wyłączony Black Jack, Poker albo Ruletka znika też z kasyna, a bez Kalamburów w sklepie nie ma Brzezina. W każdej grupie musi zostać co najmniej jedna kategoria. **Domyślnie wyłączone są The Floor, Pub quiz i Wyzwanie.** Wartości z menu mają pierwszeństwo przed `GameConfig`. Listy (tematy, wyzwania, kategorie wspólne) dalej edytuje się w `GameConfig`.
 
 ## Ruch
 
@@ -131,14 +131,14 @@ Na głównej pętli stoją 4 sklepy (pola 13, 27, 45 i 63), podpisane na ziemi �
 | Kac Morderca | 100 | przeciwnik | przez 2 tury rusza się tylko o 1 pole (ważniejsze niż Gówno i Dzik) |
 | Wymiana | 10 | wy | po wylądowaniu na polu zamienia kategorię na inną, losową |
 | Zamiana miejscami | 100 | przeciwnik | wasze pionki zamieniają się miejscami, potem normalnie rzucacie kostką |
-| Płaszcz Cygana | 50 | przeciwnik | **wielorazowy**: 40 żetonów przeciwnika przechodzi do was, gdy przechodzicie obok niego |
+| Płaszcz Cygana | 50 | przeciwnik | **na 3 użycia** (udane albo nie): 40 żetonów przeciwnika przechodzi do was, gdy przechodzicie obok niego |
 | Złodziej korony | 200 | przeciwnik | **jednorazowy**: kradzież 1 korony, gdy przechodzicie obok przeciwnika |
 | Po angielsku | 20 | przeciwnik | w kategorii, którą ma zacząć, mówi tylko po angielsku; start zablokowany na 10 s |
 
 - Kupione przedmioty trafiają do **Skrzynki** drużyny (przycisk ze skrzynką obok mapy na telefonie, z licznikiem).
 - Przedmiotu używa się w swojej turze, **przed rzutem kostką** (wyjątki: Wymiana, kradzieże i Po angielsku). Na przeciwnika wybiera się drużynę na telefonie.
 - **Wymiany** używa się po wylądowaniu, zanim drużyna zacznie grać (przed startem czasu, przed wpisaniem wyniku w Hitsterze, przed START w Quizie 2026, przed wynikiem w Filmie, wtedy filmy przepadają). Przycisk jest na telefonie i na ekranie (klawisz X). Losuje się spośród kategorii, które są na planszy, oprócz obecnej. Działa też na kategorię z pola „?” i na Kalambury po Brzezinie, ale nie w kasynie, sklepie ani w rundzie wspólnej. Mając kilka sztuk, można wymieniać kilka razy.
-- **Kradzież (Płaszcz Cygana, Złodziej korony):** gdy pionek wejdzie na pole, na którym stoi przeciwnik (także na koniec ruchu), zatrzymuje się obok niego, a na telefonie pojawia się wybór: kraść albo iść dalej. Przy próbie kradzieży obie drużyny rzucają kośćmi i złodzieje muszą wygrać z drużyną, którą okradają. MG klika, czy się udało (**T** / **N** albo przyciski), i pionek idzie dalej tyle pól, ile mu zostało. Złodziej korony zużywa się także po nieudanej próbie. Płaszcz Cygana nie zużywa się nigdy, więc kupuje się go raz. Przy jednym spotkaniu można spróbować raz. Gdy przeciwnik nie ma żetonów albo koron, gra nie proponuje kradzieży. Jeśli ma mniej żetonów, niż kradnie Płaszcz Cygana, traci wszystkie.
+- **Kradzież (Płaszcz Cygana, Złodziej korony):** gdy pionek wejdzie na pole, na którym stoi przeciwnik (także na koniec ruchu), zatrzymuje się obok niego, a na telefonie pojawia się wybór: kraść albo iść dalej. Przy próbie kradzieży obie drużyny rzucają kośćmi i złodzieje muszą wygrać z drużyną, którą okradają. MG klika, czy się udało (**T** / **N** albo przyciski), i pionek idzie dalej tyle pól, ile mu zostało. Złodziej korony zużywa się także po nieudanej próbie. Płaszcz Cygana działa 3 razy, a nieudana próba też się liczy. Rezygnacja z kradzieży nie zabiera użycia. Następny można kupić dopiero po zużyciu poprzedniego. Liczbę użyć zmienisz w menu → **USTAWIENIA** → Punktacja → „Sklep — ceny przedmiotów”. Przy jednym spotkaniu można spróbować raz. Gdy przeciwnik nie ma żetonów albo koron, gra nie proponuje kradzieży. Jeśli ma mniej żetonów, niż kradnie Płaszcz Cygana, traci wszystkie.
 - **Zamiana miejscami** nie uruchamia pola, na które trafia pionek. Każdy pionek idzie dalej w tę stronę, w którą szedł ten, którego miejsce zajął. Nie można jej użyć, gdy obie drużyny stoją na tym samym polu.
 - **Po angielsku** można rzucić **w dowolnym momencie**, także w turze przeciwnika, dopóki nie zaczął on swojej kategorii. Jeśli przeciwnik stoi już na kategorii, działa od razu. Jeśli nie, czeka na jego najbliższą kategorię z planszy (każdą, bez sklepu, kasyna i rund wspólnych). Na ekranie pojawia się wtedy duży komunikat i przez **10 sekund** nie da się wystartować (w Filmie i Hitsterze: wpisać wyniku). W tej kategorii drużyna mówi tylko po angielsku, także gdy użyje Wymiany. Na jedną kategorię działa jeden taki przedmiot. Czas blokady zmienisz w `GameConfig` → **English Lock Seconds**.
 - „Tura” efektu to jeden rzut drużyny, na którą działa. Ten sam przedmiot użyty drugi raz dodaje tury. Gówno i Dzik naraz się znoszą.
@@ -183,7 +183,7 @@ Wynik tury widać przez 5 sekund, potem gra sama przechodzi do następnej druży
 
 ## Kategorie wspólne (między rundami)
 
-Po ruchu wszystkich drużyn losują się 3 z kategorii: Kto więcej, Familiada, Piosenki, Black Jack, Poker, The Floor, Ruletka. Z gier hazardowych (Black Jack, Poker, Ruletka) w jednym wyborze jest najwyżej jedna, a może nie być żadnej (lista takich kategorii: `GameConfig` → `commonExclusiveIds`). Wybiera drużyna z najmniejszą liczbą żetonów. Przy remisie wybiera ta, której pionek jest najbliżej startu, a przy dalszym remisie losowo. Kategoria z poprzedniej rundy nie wypada w losowaniu.
+Po ruchu wszystkich drużyn losują się 3 z włączonych kategorii: Kto więcej, Familiada, Piosenki, Black Jack, Poker, The Floor, Ruletka. Z gier hazardowych (Black Jack, Poker, Ruletka) w jednym wyborze jest najwyżej jedna, a może nie być żadnej (lista takich kategorii: `GameConfig` → `commonExclusiveIds`). Wybiera drużyna z najmniejszą liczbą żetonów. Przy remisie wybiera ta, której pionek jest najbliżej startu, a przy dalszym remisie losowo. Kategoria z poprzedniej rundy nie wypada w losowaniu.
 
 ### Kto więcej
 
