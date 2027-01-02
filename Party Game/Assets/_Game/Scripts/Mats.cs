@@ -7,11 +7,14 @@ namespace PartyGame
     {
         static readonly Dictionary<string, Material> cache = new();
 
+        /// <summary>Materials from Resources/Mats: thanks to them the shaders and their variants are included in a build.</summary>
+        static Material Base(string name) => Resources.Load<Material>("Mats/" + name);
+
         public static Material Lit(Color color, float smoothness = 0.2f, float metallic = 0f)
         {
             string key = $"lit{color}{smoothness}{metallic}";
             if (cache.TryGetValue(key, out var m) && m != null) return m;
-            m = new Material(Shader.Find("Universal Render Pipeline/Lit")) { color = color };
+            m = new Material(Base("Lit")) { color = color };
             m.SetFloat("_Smoothness", smoothness);
             m.SetFloat("_Metallic", metallic);
             return cache[key] = m;
@@ -21,7 +24,7 @@ namespace PartyGame
         {
             string key = $"emi{color}{intensity}";
             if (cache.TryGetValue(key, out var m) && m != null) return m;
-            m = new Material(Shader.Find("Universal Render Pipeline/Lit")) { color = color };
+            m = new Material(Base("Emissive")) { color = color };
             m.SetFloat("_Smoothness", 0.8f);
             m.SetFloat("_Metallic", 0.9f);
             m.EnableKeyword("_EMISSION");
@@ -33,7 +36,7 @@ namespace PartyGame
         {
             string key = $"tr{color}";
             if (cache.TryGetValue(key, out var m) && m != null) return m;
-            m = new Material(Shader.Find("Universal Render Pipeline/Unlit"));
+            m = new Material(Base("Transparent"));
             m.SetFloat("_Surface", 1);
             m.SetFloat("_Blend", 0);
             m.SetFloat("_SrcBlend", (float)UnityEngine.Rendering.BlendMode.SrcAlpha);
@@ -51,7 +54,7 @@ namespace PartyGame
         {
             string key = "decal" + tex.GetInstanceID();
             if (cache.TryGetValue(key, out var m) && m != null) return m;
-            m = new Material(Shader.Find("Universal Render Pipeline/Unlit"));
+            m = new Material(Base("Transparent"));
             m.SetFloat("_Surface", 1);
             m.SetFloat("_Blend", 0);
             m.SetFloat("_SrcBlend", (float)UnityEngine.Rendering.BlendMode.SrcAlpha);

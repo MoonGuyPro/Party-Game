@@ -6,7 +6,7 @@ Punkty zdobyte w kategoriach to żetony drużyny: 1 pkt = 1 żeton. Za żetony d
 
 Drużyna zaczyna z **50 żetonami**, a cena korony rośnie w trakcie gry: **pierwsza 150, druga 200, trzecia 250, czwarta i piąta po 300**. Cena jest **wspólna dla obu drużyn**: liczy się, ile koron kupiono w całej grze, a nie kto je kupił. Kradzież korony nie zmienia ceny. Ceny zmienisz w menu → **USTAWIENIA** → Punktacja → „Korony”, a liczbę koron potrzebnych do wygranej w `GameConfig` → **Crowns To Win**.
 
-Gra kończy się od razu, gdy drużyna zdobędzie trzecią koronę (kupioną albo ukradzioną). Pojawia się ekran podsumowania ze statystykami i przyciskiem **NOWA GRA**. W konsoli (~) komenda `podsumowanie` pokazuje ten ekran z przykładowymi danymi, a `statystyki` z danymi trwającej gry.
+Gra kończy się od razu, gdy drużyna zdobędzie trzecią koronę (kupioną albo ukradzioną). Pojawia się ekran podsumowania ze statystykami i przyciskiem **NOWA GRA**. W konsoli (~) komenda `podsumowanie` pokazuje ten ekran z przykładowymi danymi, a `statystyki` z danymi trwającej gry. Część **Hazard** pokazuje osobno Black Jacka, Pokera i Ruletkę: bilans żetonów, gry wygrane–zremisowane–przegrane (W–R–P), najlepszą i najgorszą grę, a pod spodem **RAZEM**, czyli ile drużyna jest na plusie albo minusie. Liczą się rundy wspólne i kasyno.
 
 | Za co | Punkty | Najwięcej |
 |---|---|---|
@@ -252,7 +252,7 @@ Liczbę losowań w jednej grze (domyślnie 1) zmienisz w menu → **USTAWIENIA**
 
 ### The Floor
 
-Po wybraniu The Floor ta sama drużyna (najmniej żetonów) wybiera 1 z 2 losowych kategorii: Aktorzy, Postacie z bajek, YouTuberzy, Makijaż (na telefonie, kliknięciem albo cyfrą). Listę kategorii zmienisz w `GameConfig` → **Floor Topics**.
+Po wybraniu The Floor ta sama drużyna (najmniej żetonów) wybiera 1 z 2 losowych kategorii: Aktorzy, Postacie z bajek, YouTuberzy, Makijaż, Harry Potter, Rasy psów (na telefonie, kliknięciem albo cyfrą). Listę kategorii zmienisz w `GameConfig` → **Floor Topics**.
 
 **Kategorie ze zdjęciami (wszystkie obecne):**
 
@@ -263,7 +263,7 @@ Po wybraniu The Floor ta sama drużyna (najmniej żetonów) wybiera 1 z 2 losowy
 5. Zła odpowiedź nic nie kosztuje.
 6. Przegrywa drużyna, której skończy się czas. Druga dostaje 30 pkt.
 
-Zdjęcia leżą w `Assets/StreamingAssets/TheFloor/<nazwa kategorii>/`. Nazwa pliku (jpg albo png) to odpowiedź. Kategoria działa ze zdjęciami, gdy ma ich co najmniej 3. Czas zmienisz w menu → **USTAWIENIA** → Punktacja → The Floor. Źródła zdjęć: [Zdjecia.md](Zdjecia.md).
+Zdjęcia leżą w `Assets/StreamingAssets/TheFloor/<nazwa kategorii>/`. Nazwa pliku (jpg albo png) to odpowiedź. Kategoria losuje się w grze, gdy ma co najmniej 3 zdjęcia. Czas zmienisz w menu → **USTAWIENIA** → Punktacja → The Floor. Źródła zdjęć: [Zdjecia.md](Zdjecia.md).
 
 **Kategorie bez zdjęć:** drużyny na zmianę wymieniają rzeczy z tej kategorii.
 

@@ -1500,12 +1500,651 @@ MonoBehaviour:
       - jak jest brudno
       - kurz
       - "\u015Bmierdzi"
+  - question: "Co mo\u017Cna da\u0107?"
+    answers:
+    - text: Dupy
+      also:
+      - dupa
+      - "da\u0107 dupy"
+      - "dup\u0119"
+      - "ty\u0142ek"
+    - text: "W mord\u0119"
+      also:
+      - w ryj
+      - w pysk
+      - w twarz
+      - "w mord\u0119 komu\u015B"
+      - po ryju
+      - po mordzie
+    - text: "Cia\u0142a"
+      also:
+      - "da\u0107 cia\u0142a"
+      - "cia\u0142o"
+      - "plam\u0119"
+    - text: Do zrozumienia
+      also:
+      - "da\u0107 do zrozumienia"
+      - zrozumienie
+    - text: "Zna\u0107/cynk"
+      also:
+      - "zna\u0107"
+      - "da\u0107 zna\u0107"
+      - cynk
+      - "da\u0107 cynk"
+      - "informacj\u0119"
+  - question: Jaki jest najbardziej nielubiany streamer w historii polskiego Twitcha?
+    answers:
+    - text: Dis
+      also:
+      - disowskyy
+      - disowski
+    - text: Kawiaq
+      also:
+      - kawiak
+      - kawiaqq
+    - text: "Syn diab\u0142a"
+      also:
+      - syn szatana
+    - text: Nie wiem
+      also:
+      - "nie mam poj\u0119cia"
+      - nie znam
+      - "nie ogl\u0105dam"
+  - question: "Jaka jest najcz\u0119\u015Bciej zabierana rzecz do szko\u0142y?"
+    answers:
+    - text: Plecak
+      also:
+      - tornister
+      - torba
+    - text: Narkotyki
+      also:
+      - dragi
+      - "zio\u0142o"
+      - marihuana
+      - trawka
+      - "\u0107panie"
+      - koks
+    - text: "Z\u0142y humor"
+      also:
+      - humor
+      - "z\u0142y nastr\xF3j"
+      - brak humoru
+      - smutek
+      - depresja
+    - text: Kanapka
+      also:
+      - kanapki
+      - "drugie \u015Bniadanie"
+      - "\u015Bniadanie"
+      - jedzenie
+      - "bu\u0142ka"
+    - text: E-papieros
+      also:
+      - epapieros
+      - elektryk
+      - vape
+      - "jednoraz\xF3wka"
+      - papierosy
+      - fajki
+      - pod
+  - question: "Jakiego s\u0142owa nie powinno si\u0119 m\xF3wi\u0107 na streamie?"
+    answers:
+    - text: Nigger
+      also: []
+    - text: Cwel
+      also:
+      - cwelu
+    - text: Kurwa
+      also:
+      - kurwy
+    - text: "Peda\u0142"
+      also:
+      - pedale
+  - question: "Na jak\u0105 stron\u0119 internetow\u0105 najcz\u0119\u015Bciej wchodz\u0105
+      ludzie?"
+    answers:
+    - text: Pornhub
+      also:
+      - porno
+      - strony porno
+      - pornosy
+      - xvideos
+      - redtube
+      - na porno
+    - text: Google
+      also:
+      - wyszukiwarka
+      - google.com
+      - gogle
+    - text: YouTube
+      also:
+      - yt
+      - jutub
+      - jutuba
+    - text: Twitter
+      also:
+      - x
+      - iks
+      - "t\u0142iter"
+    - text: Facebook
+      also:
+      - fb
+      - fejs
+      - fejsbuk
+  - question: "Najpopularniejszy smak lod\xF3w?"
+    answers:
+    - text: Chujowy
+      also:
+      - chuja
+      - kutasa
+      - chuj
+      - kutas
+    - text: Waniliowy
+      also:
+      - wanilia
+      - "\u015Bmietankowy"
+      - "\u015Bmietanka"
+    - text: Czekoladowy
+      also:
+      - czekolada
+      - czekoladowe
+    - text: Truskawkowy
+      also:
+      - truskawka
+      - truskawkowe
+    - text: Pistacjowy
+      also:
+      - pistacja
+      - pistacjowe
+  - question: "Gdzie najcz\u0119\u015Bciej poznajesz dziewczyn\u0119 albo ch\u0142opaka?"
+    answers:
+    - text: W klubie
+      also:
+      - klub
+      - na imprezie
+      - impreza
+      - dyskoteka
+      - na dyskotece
+      - w barze
+    - text: Na Tinderze
+      also:
+      - tinder
+      - w internecie
+      - internet
+      - aplikacja randkowa
+      - badoo
+      - portal randkowy
+    - text: W pracy
+      also:
+      - praca
+      - w robocie
+      - w biurze
+    - text: "Na si\u0142owni"
+      also:
+      - "si\u0142ownia"
+      - "si\u0142ka"
+      - "na si\u0142ce"
+      - na treningu
+    - text: "W ko\u015Bciele"
+      also:
+      - "ko\u015Bci\xF3\u0142"
+      - na mszy
+      - na pielgrzymce
+  - question: Najpopularniejsze rodzaje gier?
+    answers:
+    - text: "Gra wst\u0119pna"
+      also:
+      - "wst\u0119pna"
+      - "gry wst\u0119pne"
+    - text: Hazardowe
+      also:
+      - hazard
+      - kasyno
+      - kasynowe
+      - ruletka
+      - poker
+      - automaty
+    - text: Erotyczne
+      also:
+      - erotyka
+      - gry erotyczne
+      - porno
+      - seksualne
+    - text: Strzelanki
+      also:
+      - strzelanka
+      - fps
+      - strzelanie
+      - shootery
+      - cs
+    - text: Planszowe
+      also:
+      - "plansz\xF3wki"
+      - "plansz\xF3wka"
+      - gry planszowe
+  - question: Najbardziej znani pedofile?
+    answers:
+    - text: Trynkiewicz
+      also:
+      - mariusz trynkiewicz
+      - trynkiweicz
+    - text: Stuu
+      also:
+      - stuart
+    - text: Boxdel
+      also:
+      - boksdel
+    - text: Jeffrey Epstein
+      also:
+      - epstein
+    - text: "Roman Pola\u0144ski"
+      also:
+      - "pola\u0144ski"
+  - question: "Co kojarzy ci si\u0119 z Polsk\u0105?"
+    answers:
+    - text: "W\xF3dka"
+      also:
+      - "w\xF3da"
+      - alkohol
+      - picie
+      - chlanie
+      - "gorza\u0142a"
+    - text: "Jan Pawe\u0142 II"
+      also:
+      - "jan pawe\u0142 drugi"
+      - "jan pawe\u0142 2"
+      - "papie\u017C"
+      - papaj
+      - "karol wojty\u0142a"
+      - "wojty\u0142a"
+      - jp2
+    - text: Pierogi
+      also:
+      - "pier\xF3g"
+      - pierogi ruskie
+      - jedzenie
+    - text: Lewandowski
+      also:
+      - robert lewandowski
+      - lewy
+      - "pi\u0142ka no\u017Cna"
+    - text: "Z\u0142odzieje"
+      also:
+      - "z\u0142odziej"
+      - "kradzie\u017C"
+      - "kradzie\u017Ce"
+      - "z\u0142odziejstwo"
+  - question: Jaki jest najbardziej spierdolony champion w League of Legends?
+    answers:
+    - text: Teemo
+      also:
+      - timo
+      - temo
+    - text: K'Sante
+      also:
+      - ksante
+      - k sante
+    - text: Zed
+      also:
+      - zet
+    - text: Yasuo
+      also:
+      - jasuo
+      - jaso
+    - text: Rengar
+      also:
+      - rengara
+  - question: "Wymie\u0144 najwi\u0119kszych podrywaczy"
+    answers:
+    - text: Mateusz Fisher
+      also:
+      - fisher
+      - fiszer
+    - text: Mikro Cypek
+      also:
+      - cypek
+      - mikrocypek
+    - text: Dawid Jasper
+      also:
+      - jasper
+      - "d\u017Casper"
+    - text: Pasut
+      also:
+      - "micha\u0142 pasut"
+    - text: Casanova
+      also:
+      - kasanowa
+      - cassanova
+  - question: "Jakie pa\u0144stwa istniej\u0105, a nie powinny?"
+    answers:
+    - text: Izrael
+      also:
+      - izraela
+    - text: Niemcy
+      also:
+      - niemiec
+    - text: Kosowo
+      also:
+      - kosovo
+    - text: "Korea P\xF3\u0142nocna"
+      also:
+      - korea
+      - "p\xF3\u0142nocna korea"
+    - text: Rosja
+      also:
+      - rosji
+      - federacja rosyjska
+  - question: "Gdzie mo\u017Cna straci\u0107 pieni\u0105dze?"
+    answers:
+    - text: W kasynie
+      also:
+      - kasyno
+      - hazard
+      - na hazardzie
+      - u bukmachera
+      - bukmacher
+      - na automatach
+      - "zak\u0142ady"
+    - text: W burdelu
+      also:
+      - burdel
+      - u kurwy
+      - na kurwy
+      - dom publiczny
+      - na dziwki
+      - agencja towarzyska
+    - text: Na zakupach
+      also:
+      - zakupy
+      - w sklepie
+      - sklep
+      - galeria
+      - w galerii
+    - text: "W zwi\u0105zku"
+      also:
+      - "zwi\u0105zek"
+      - "na dziewczyn\u0119"
+      - dziewczyna
+      - "ma\u0142\u017Ce\u0144stwo"
+      - przy rozwodzie
+      - "rozw\xF3d"
+    - text: Na stacji benzynowej
+      also:
+      - stacja benzynowa
+      - na stacji
+      - stacja
+      - na paliwo
+      - orlen
+  - question: "Co mo\u017Cna odjeba\u0107 na imprezie?"
+    answers:
+    - text: "Zesra\u0107 si\u0119 w salonie"
+      also:
+      - "zesra\u0107 si\u0119"
+      - "nasra\u0107 w salonie"
+      - "nasra\u0107"
+      - "zesra\u0107"
+      - "narobi\u0107 w gacie"
+    - text: "Zerzyga\u0107 si\u0119"
+      also:
+      - "rzyga\u0107"
+      - "wyrzyga\u0107 si\u0119"
+      - "narzyga\u0107"
+      - "zwymiotowa\u0107"
+      - "pu\u015Bci\u0107 pawia"
+      - "porzyga\u0107 si\u0119"
+    - text: "Rozwali\u0107 telefon"
+      also:
+      - "rozjeba\u0107 telefon"
+      - "zbi\u0107 telefon"
+      - telefon
+      - "zgubi\u0107 telefon"
+    - text: "Napierdala\u0107 znaki"
+      also:
+      - "bi\u0107 znaki"
+      - znaki
+      - "niszczy\u0107 znaki"
+      - "kopa\u0107 znaki"
+      - "wyrwa\u0107 znak"
+    - text: "Zasn\u0105\u0107 w dziwnym miejscu"
+      also:
+      - "zasn\u0105\u0107"
+      - "spa\u0107"
+      - "usn\u0105\u0107"
+      - "zasn\u0105\u0107 w wannie"
+      - zgon
+      - "zaliczy\u0107 zgona"
+  - question: "Wymie\u0144 najwi\u0119kszych zjeb\xF3w z freakfight\xF3w"
+    answers:
+    - text: "Jacek Mura\u0144ski"
+      also:
+      - "mura\u0144ski"
+      - muran
+      - stary muran
+    - text: Najman
+      also:
+      - marcin najman
+      - el testosteron
+    - text: "Natan Marco\u0144"
+      also:
+      - natan
+      - "marco\u0144"
+    - text: Cios
+      also:
+      - bandura
+    - text: Ferrari
+      also:
+      - amadeusz ferrari
+      - "amadeusz ro\u015Blik"
+      - "ro\u015Blik"
+      - amadeusz
+  - question: "Co mo\u017Cna robi\u0107 z policj\u0105?"
+    answers:
+    - text: "Zata\u0144czy\u0107 do filmiku na TikToka"
+      also:
+      - "zata\u0144czy\u0107"
+      - "ta\u0144czy\u0107"
+      - tiktok
+      - "nagra\u0107 tiktoka"
+      - taniec
+      - "nagra\u0107 filmik"
+    - text: "Jeba\u0107"
+      also:
+      - "jeba\u0107 policj\u0119"
+      - chwdp
+      - "jeba\u0107 psy"
+      - hwdp
+    - text: "Donosi\u0107"
+      also:
+      - donos
+      - "konfidenci\u0107"
+      - "sprzeda\u0107 kogo\u015B"
+      - "podpierdala\u0107"
+      - "kapowa\u0107"
+      - "wsp\xF3\u0142pracowa\u0107"
+    - text: "Ucieka\u0107"
+      also:
+      - uciec
+      - "spierdala\u0107"
+      - ucieczka
+      - "zwiewa\u0107"
+  - question: "Z kim si\u0119 nie rozmawia?"
+    answers:
+    - text: "Z policj\u0105"
+      also:
+      - policja
+      - z psami
+      - psy
+      - z policjantem
+      - "z pa\u0142ami"
+    - text: Z kurwami
+      also:
+      - kurwy
+      - "z kurw\u0105"
+      - z dziwkami
+    - text: "Z by\u0142ymi"
+      also:
+      - "by\u0142a"
+      - "z by\u0142\u0105"
+      - "by\u0142y"
+      - "z by\u0142ym"
+      - z ex
+      - ex
+  - question: "Jakie mo\u017Ce by\u0107 pokolenie?"
+    answers:
+    - text: "Ka\u017Cde, pokolenie ma w\u0142asny czas"
+      also:
+      - "ka\u017Cde pokolenie ma w\u0142asny czas"
+      - "ka\u017Cde pokolenie"
+      - "ka\u017Cde"
+      - "w\u0142asny czas"
+    - text: Z
+      also:
+      - zet
+      - pokolenie z
+      - gen z
+      - zetki
+      - generacja z
+    - text: Milenialsi
+      also:
+      - millenialsi
+      - milenials
+      - igrek
+      - y
+    - text: Baby boomers
+      also:
+      - boomer
+      - boomerzy
+      - bumerzy
+      - bejbi bumers
+      - baby boom
+    - text: Zjebane
+      also:
+      - pojebane
+      - chujowe
+      - zepsute
+      - stracone
+  - question: "Czego mo\u017Cna nie tolerowa\u0107?"
+    answers:
+    - text: Kurestwa
+      also:
+      - kurestwo
+      - kurewstwa
+    - text: Laktozy
+      also:
+      - laktoza
+      - mleka
+      - mleko
+      - "nabia\u0142"
+      - "nabia\u0142u"
+    - text: Glutenu
+      also:
+      - gluten
+      - pszenicy
+    - text: "Ukrai\u0144c\xF3w"
+      also:
+      - "ukrai\u0144cy"
+    - text: Czarnych
+      also:
+      - czarni
+  - question: Jaki pierwiastek chemiczny ma symbol K?
+    answers:
+    - text: Kutas
+      also:
+      - chuj
+      - penis
+    - text: Potas
+      also:
+      - kalium
+    - text: Kogo to kurwa obchodzi
+      also:
+      - kogo to obchodzi
+      - kogo to
+      - chuj wie
+      - nie obchodzi mnie to
+      - chuj mnie to obchodzi
+    - text: Kreatyna
+      also:
+      - kreatynina
+      - krea
+    - text: Kaktus dzik
+      also:
+      - kaktus
+      - dzik
+  - question: "Typowy tekst podczas ogl\u0105dania polskiej reprezentacji"
+    answers:
+    - text: Kurwa
+      also:
+      - "kurwa ma\u0107"
+      - o kurwa
+      - no kurwa
+    - text: "Ja pierdol\u0119"
+      also:
+      - "pierdol\u0119"
+      - "o ja pierdol\u0119"
+      - ja jebie
+      - ja pierdziele
+    - text: "Gdzie on poda\u0142"
+      also:
+      - gdzie podajesz
+      - gdzie ty podajesz
+      - jak on podaje
+      - do kogo to podanie
+      - podaj
+    - text: "Ja to bym strzeli\u0142"
+      also:
+      - "ja bym strzeli\u0142"
+      - "ja bym to strzeli\u0142"
+      - "moja babka by strzeli\u0142a"
+      - strzelaj
+      - "jak on tego nie strzeli\u0142"
+    - text: "Lepszy remis ni\u017C w dup\u0119 penis"
+      also:
+      - lepszy remis
+      - remis
+      - "dobry remis nie jest z\u0142y"
+  - question: "Najwi\u0119ksze red flagi?"
+    answers:
+    - text: ZSRR
+      also:
+      - "zwi\u0105zek radziecki"
+      - sowieci
+      - zsrs
+      - komunizm
+      - flaga zsrr
+      - rosja
+    - text: Chiny
+      also:
+      - flaga chin
+      - "chi\u0144ska"
+      - "chi\u0144ska republika ludowa"
+    - text: Zdrada
+      also:
+      - zdradza
+      - zdradzanie
+      - "niewierno\u015B\u0107"
+      - "zdradzi\u0142"
+    - text: "K\u0142amstwo"
+      also:
+      - "k\u0142amie"
+      - "k\u0142amanie"
+      - "k\u0142amstwa"
+      - oszukiwanie
+      - oszustwo
+    - text: Brak zaufania
+      also:
+      - zaufanie
+      - nie ufa
+      - "zazdro\u015B\u0107"
+      - kontrolowanie
+      - sprawdzanie telefonu
   floorCategoryId: theFloor
   floorTopics:
   - Aktorzy
   - Postacie z bajek
   - YouTuberzy
   - "Makija\u017C"
+  - Harry Potter
+  - "Rasy ps\xF3w"
   floorTopicChoices: 2
   floorSeconds: 30
   floorPassSeconds: 3

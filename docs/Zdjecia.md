@@ -1,6 +1,6 @@
 # Źródła zdjęć (The Floor)
 
-Zdjęcia pochodzą z Wikimedia Commons (dwa w kategorii Makijaż z Flickra). Zostały zmniejszone. Kaczor Donald, Pikachu, Świnka Peppa, Muminek, Blowek, Boxdel, reZigiusz, Łukasz Jakóbiak, Mini Majk, Jaok, Konturówka do ust i Bronzer są też przycięte.
+Zdjęcia pochodzą z Wikimedia Commons (dwa w kategorii Makijaż z Flickra). Zostały zmniejszone. Kaczor Donald, Pikachu, Świnka Peppa, Muminek, Blowek, Boxdel, reZigiusz, Łukasz Jakóbiak, Mini Majk, Jaok, Konturówka do ust, Bronzer, Draco Malfoy, Bellatrix Lestrange, Dolores Umbridge, Feniks Fawkes, Tiara Przydziału, Złoty znicz i Kremowe piwo są też przycięte.
 
 ## Aktorzy
 
@@ -141,3 +141,65 @@ Zdjęcia pochodzą z Wikimedia Commons (dwa w kategorii Makijaż z Flickra). Zos
 | Bronzer | geehairimages | CC BY 2.0 | [Commons](https://commons.wikimedia.org/wiki/File:Bronzer_%26_Bronzing_Brushes_-_50888164882.jpg) |
 | Paleta cieni do powiek | crown65 | CC BY 2.0 | [Flickr](https://www.flickr.com/photos/183111158@N06/48430234987) |
 | Pędzle do makijażu | freestocks.org | CC0 | [Flickr](https://www.flickr.com/photos/135396164@N05/35675834556) |
+
+## Harry Potter
+
+Figury, kostiumy i ilustracje, nie kadry z filmów.
+
+| Zdjęcie | Autor | Licencja | Źródło |
+|---|---|---|---|
+| Harry Potter | Judor92 | CC BY-SA 3.0 | [Commons](https://commons.wikimedia.org/wiki/File:Harry_Potter_Warner_Bros_Tour_London.jpg) |
+| Hermiona Granger | Judor92 | CC BY-SA 3.0 | [Commons](https://commons.wikimedia.org/wiki/File:Hermione_Granger_Warner_Bros_Tour_London.jpg) |
+| Ron Weasley | Mademoiselle Ortie / Elodie Tihange | CC BY-SA 4.0 | [Commons](https://commons.wikimedia.org/wiki/File:Ron_Weasley.jpg) |
+| Lord Voldemort | Kevindooley | CC BY 2.0 | [Commons](https://commons.wikimedia.org/wiki/File:Lord_Voldemort%27s_Figure.jpg) |
+| Albus Dumbledore | HumMelissa_Glee | CC BY 2.0 | [Commons](https://commons.wikimedia.org/wiki/File:Albus-DII_1.1.jpg) |
+| Severus Snape | Mademoiselle Ortie / Elodie Tihange | CC BY-SA 4.0 | [Commons](https://commons.wikimedia.org/wiki/File:Severus_Rogue_%28half_length%29.jpg) |
+| Rubeus Hagrid | Peyton Eyre from Lille, France | CC BY 2.0 | [Commons](https://commons.wikimedia.org/wiki/File:Hagrid%27s_Head.jpg) |
+| Zgredek | NobbiP | CC BY-SA 3.0 | [Commons](https://commons.wikimedia.org/wiki/File:Dobby_2.jpg) |
+| Hedwiga | Karen Roe from Bury St Edmunds, Suffolk, UK | CC BY 2.0 | [Commons](https://commons.wikimedia.org/wiki/File:The_Making_of_Harry_Potter_29-05-2012_%28Hedwig%29.jpg) |
+| Draco Malfoy | Rev Stan from London, UK | CC BY 2.0 | [Commons](https://commons.wikimedia.org/wiki/File:Harry_Potter_studio_tour-_Life_size_Draco_Malfoy_dummy.jpg) |
+| Bellatrix Lestrange | Candra - candra.deviantart.com - instagram.com/gloomblade - candragloomblade.tumblr | CC BY-SA 3.0 | [Commons](https://commons.wikimedia.org/wiki/File:Bellatrix_Lestrange_by_Candra.jpg) |
+| Luna Lovegood (Evanna Lynch) | JaceMerlyn | CC BY-SA 4.0 | [Commons](https://commons.wikimedia.org/wiki/File:Evanna_Lynch_at_Comic_Con_Connections_26_02.jpg) |
+| Dolores Umbridge | DoesWhateverASpiderCant | CC BY-SA 4.0 | [Commons](https://commons.wikimedia.org/wiki/File:DoloresUmbridgeCostume.jpg) |
+| Dementor | Peyton Eyre from Lille, France | CC BY 2.0 | [Commons](https://commons.wikimedia.org/wiki/File:Dementor_%288514403186%29.jpg) |
+| Hardodziob | popculturegeek.com from Los Angeles, CA, USA | CC BY 2.0 | [Commons](https://commons.wikimedia.org/wiki/File:Buckbeak.jpg) |
+| Aragog | Karen Roe from Bury St Edmunds, Suffolk, UK | CC BY 2.0 | [Commons](https://commons.wikimedia.org/wiki/File:The_Making_of_Harry_Potter_29-05-2012_%28Aragog%29.jpg) |
+| Szalonooki Moody | Loft-Lafeyson | CC BY 3.0 | [Commons](https://commons.wikimedia.org/wiki/File:Harry_potter_alastor_mad_eye_moody_by_loft_lafeyson.jpg) |
+| Stworek | Karen Roe from Bury St Edmunds, Suffolk, UK | CC BY 2.0 | [Commons](https://commons.wikimedia.org/wiki/File:The_Making_of_Harry_Potter_29-05-2012_%28Kreacher%29.jpg) |
+| Feniks Fawkes | HumMelissa_Glee | CC BY 2.0 | [Commons](https://commons.wikimedia.org/wiki/File:Fawkes_%28Harry_Potter_Studios_Tour%29.jpg) |
+| Goblin z Banku Gringotta | S. Perquin | CC BY-SA 4.0 | [Commons](https://commons.wikimedia.org/wiki/File:Gringotts_Head_Goblin_%282025%29.jpg) |
+| Tiara Przydziału | Karen Roe from Bury St Edmunds, Suffolk, UK | CC BY 2.0 | [Commons](https://commons.wikimedia.org/wiki/File:The_Making_of_Harry_Potter_29-05-2012_%28Sorting_Hat%29.jpg) |
+| Złoty znicz | Robert Clarke | CC BY 2.0 | [Commons](https://commons.wikimedia.org/wiki/File:Golden_Snitch.jpg) |
+| Ekspres Hogwart | Martin Pettitt | CC BY 2.0 | [Commons](https://commons.wikimedia.org/wiki/File:Hogwarts_Express.jpg) |
+| Błędny Rycerz | Lezurex | CC BY-SA 4.0 | [Commons](https://commons.wikimedia.org/wiki/File:Knight_Bus_at_Warner_Bros_Studios_London.jpg) |
+| Kremowe piwo | HarshLight from San Jose, CA, USA | CC BY 2.0 | [Commons](https://commons.wikimedia.org/wiki/File:Butterbeer!_%2829066680340%29.jpg) |
+| Latający Ford Anglia | Rob Farrow | CC BY-SA 2.0 | [Commons](https://commons.wikimedia.org/wiki/File:Flying_Ford_Anglia_%28Harry_Potter%29-geograph-3288439_cropped.jpg) |
+| Zmieniacz czasu | KRLS | CC BY 3.0 | [Commons](https://commons.wikimedia.org/wiki/File:Giratemps_%28cropped%29.jpg) |
+| Bazyliszek | Peyton Eyre from Lille, France | CC BY 2.0 | [Commons](https://commons.wikimedia.org/wiki/File:Basilisk_Head_%28Harry_Potter%29.jpg) |
+| Hogwart | Breakfast221 | CC BY-SA 4.0 | [Commons](https://commons.wikimedia.org/wiki/File:Hogwarts_-_Wizarding_World_of_Harry_Potter_-_Hollywood.jpg) |
+| Puszek (trójgłowy pies) | Publisher: Eduard Trewendt, Atelier für Holzschnittkunst von August Gaber in Dresden | Public domain | [Commons](https://commons.wikimedia.org/wiki/File:Fluffy_%28Harry_Potter%29.jpg) |
+
+## Rasy psów
+
+| Zdjęcie | Autor | Licencja | Źródło |
+|---|---|---|---|
+| Golden retriever | Dukedestiny01.jpg: "Janneke Vreugdenhil" derivative work: Anka Friedrich ([[User talk:Ankaaswe Trix Friedrich/talk]]) | Public domain | [Commons](https://commons.wikimedia.org/wiki/File:Golden_Retriever_Dukedestiny01_drvd.jpg) |
+| Labrador | IDS.photos from Tiverton, UK | CC BY-SA 2.0 | [Commons](https://commons.wikimedia.org/wiki/File:Labrador_on_Quantock_%282175262184%29.jpg) |
+| Owczarek niemiecki | gomagoti | CC BY-SA 2.5 | [Commons](https://commons.wikimedia.org/wiki/File:German_Shepherd_-_DSC_0346_%2810096362833%29.jpg) |
+| Husky syberyjski | xJaM (talk · contribs) | CC BY-SA 3.0 | [Commons](https://commons.wikimedia.org/wiki/File:Husky_L.jpg) |
+| Jamnik | Katemil94 | CC BY-SA 4.0 | [Commons](https://commons.wikimedia.org/wiki/File:%EB%8B%A5%EC%8A%A4%ED%9B%88%ED%8A%B8%28%EB%8B%A8%EB%AA%A8%EC%A2%85%29_%28Dachshund_%28Short%29%29.jpg) |
+| Mops | Xidrep | CC BY-SA 3.0 | [Commons](https://commons.wikimedia.org/wiki/File:Mops-duke-mopszucht-vom-maegdebrunnen.jpg) |
+| Buldog francuski | Ildar Sagdejev (Specious) | CC BY-SA 4.0 | [Commons](https://commons.wikimedia.org/wiki/File:2008-07-28_Dog_at_Frolick_Field.jpg) |
+| Buldog angielski | Av3553 at English Wikipedia. | GFDL | [Commons](https://commons.wikimedia.org/wiki/File:Whitebulldog.jpg) |
+| Chihuahua | Bonnie van den Born, http://www.bonfoto.nl. The original uploader was Cwazi at Dutch Wikipedia. | CC BY-SA 3.0 | [Commons](https://commons.wikimedia.org/wiki/File:Chihuahua1_bvdb.jpg) |
+| Yorkshire terrier | Svenska Mässan from Sweden | CC BY-SA 4.0 | [Commons](https://commons.wikimedia.org/wiki/File:%282_version%29_Grupp_3,_YORKSHIRETERRIER,_NO_UCH_SE_UCH_Oxzar_Amazing_Bel%E2%80%99s_Toffy_%2824310212305%29.jpg) |
+| Pudel | Tim Wilson from Blaine, MN, USA | CC BY 2.0 | [Commons](https://commons.wikimedia.org/wiki/File:Full_attention_%288067543690%29.jpg) |
+| Beagle | nieznany | CC BY-SA 3.0 | [Commons](https://commons.wikimedia.org/wiki/File:Beagle_600.jpg) |
+| Dalmatyńczyk | Bradlien | CC BY-SA 4.0 | [Commons](https://commons.wikimedia.org/wiki/File:Sun_Dog_Dalmatian.jpg) |
+| Border collie | nieznany | CC BY-SA 3.0 | [Commons](https://commons.wikimedia.org/wiki/File:Border_Collie_600.jpg) |
+| Rottweiler | Dr. Manfred Herrmann Allgemeiner Deutscher Rottweiler-Klub (ADRK) e.V. http://www.ADRK.de | CC BY-SA 3.0 | [Commons](https://commons.wikimedia.org/wiki/File:Rottweiler_standing_facing_left.jpg) |
+| Doberman | Miroslav Cacik | Copyrighted free use | [Commons](https://commons.wikimedia.org/wiki/File:Dobermann_handling.jpg) |
+| Bokser | Mood210 | CC BY-SA 3.0 | [Commons](https://commons.wikimedia.org/wiki/File:Male_fawn_Boxer_undocked.jpg) |
+| Bernardyn | Blanky | CC BY-SA 3.0 | [Commons](https://commons.wikimedia.org/wiki/File:Hummel_Vedor_vd_Robandahoeve.jpg) |
+| Corgi | Dog breed facts | CC BY-SA 4.0 | [Commons](https://commons.wikimedia.org/wiki/File:Welsh_Pembroke_Corgi.jpg) |
+| Owczarek szkocki (collie) | Yasu w | CC BY-SA 4.0 | [Commons](https://commons.wikimedia.org/wiki/File:Rough-Collie-japan08_%28cropped%29.jpg) |

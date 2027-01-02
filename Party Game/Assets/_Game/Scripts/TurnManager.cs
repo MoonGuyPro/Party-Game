@@ -240,7 +240,7 @@ namespace PartyGame
                 Roulette.Settle(teams);
                 foreach (int t in Roulette.Players)
                 {
-                    stats.Score(t, (CommonCategory ?? LandedCategory).name, teams[t].lastGain);
+                    if (Roulette.Stake(t) > 0) stats.Score(t, (CommonCategory ?? LandedCategory).name, teams[t].lastGain);
                     stats.Teams[t].maxChips = Mathf.Max(stats.Teams[t].maxChips, teams[t].chips);
                 }
                 Debug.Log($"[TurnManager] Ruletka: {Roulette.Result} ({RouletteTable.ColorName(Roulette.Result)})");
@@ -860,6 +860,19 @@ namespace PartyGame
 
         // Roulette: everyone in the common round, only the active team in a casino
 
+        /// <summary>Names of the gambling games, for the summary: Black Jack, poker, roulette.</summary>
+        public List<string> GamblingNames()
+        {
+            var names = new List<string>();
+            var ids = new List<string>(config.pointsEntryCategoryIds) { config.rouletteCategoryId };
+            foreach (string id in ids)
+            {
+                string name = board.Data.GetCategory(id)?.name;
+                if (name != null && !names.Contains(name)) names.Add(name);
+            }
+            return names;
+        }
+
         /// <summary>The running roulette game, or null.</summary>
         public RouletteGame Roulette { get; private set; }
 
@@ -1374,6 +1387,8 @@ namespace PartyGame
         readonly List<string> floorOptions = new();
         string lastFloorTopic;
 
+        const int MinFloorPhotos = 3;
+
         void StartFloor()
         {
             FloorDuel = null;
@@ -1381,6 +1396,9 @@ namespace PartyGame
             floorOptions.Clear();
             var pool = new List<string>();
             foreach (var t in config.floorTopics) if (!string.IsNullOrWhiteSpace(t)) pool.Add(t.Trim());
+            // Topics still waiting for their photos are not drawn
+            var ready = pool.FindAll(t => FloorDuel.FindPhotos(t).Count >= MinFloorPhotos);
+            if (ready.Count > 0) pool = ready;
             if (pool.Count > config.floorTopicChoices) pool.Remove(lastFloorTopic);
             Shuffle(pool);
             for (int i = 0; i < pool.Count && i < Mathf.Max(1, config.floorTopicChoices); i++) floorOptions.Add(pool[i]);
@@ -1408,7 +1426,7 @@ namespace PartyGame
             FloorTopic = lastFloorTopic = topic;
             FloorDuel = null;
             var photos = FloorDuel.FindPhotos(topic);
-            if (photos.Count < 3) return;
+            if (photos.Count < MinFloorPhotos) return;
             int first = CommonChooser;
             int second = turnOrder[(turnOrder.IndexOf(first) + 1) % turnOrder.Count];
             string last = null;

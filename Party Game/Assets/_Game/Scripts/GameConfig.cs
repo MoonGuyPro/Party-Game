@@ -378,7 +378,7 @@ namespace PartyGame
         [Header("The Floor (common)")]
         public string floorCategoryId = "theFloor";
         [Tooltip("Topics for The Floor; the choosing team picks one of floorTopicChoices random ones.")]
-        public string[] floorTopics = { "Aktorzy", "Postacie z bajek", "YouTuberzy", "Makijaż" };
+        public string[] floorTopics = { "Aktorzy", "Postacie z bajek", "YouTuberzy", "Makijaż", "Harry Potter", "Rasy psów" };
         public int floorTopicChoices = 2;
         [Tooltip("Clock of each team in topics that have photos (StreamingAssets/TheFloor/topic name).")]
         public int floorSeconds = 30;

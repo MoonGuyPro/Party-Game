@@ -29,7 +29,9 @@ namespace PartyGame
 
             const float top = 176, bottom = 972;
             float left = (w - 110) * 0.48f, right = w - 110 - left;
-            DrawTable(g, new Rect(40, top, left, bottom - top));
+            const float gambling = 206;
+            DrawTable(g, new Rect(40, top, left, bottom - top - gambling - 20));
+            DrawGambling(g, new Rect(40, bottom - gambling, left, gambling));
             DrawCategories(g, new Rect(70 + left, top, right, 500));
             DrawHistory(g, new Rect(70 + left, top + 520, right, bottom - top - 520));
 
@@ -94,16 +96,61 @@ namespace PartyGame
             {
                 var row = rows[i];
                 if (i % 2 == 0) Fill(new Rect(r.x, y, r.width, h), Stripe);
-                FitLabel(new Rect(r.x + side, y, mid, h), $"<color={Grey}>{row.name}</color>", 24, TextAnchor.MiddleCenter);
+                FitLabel(new Rect(r.x + side, y, mid, h), $"<color={Grey}>{row.name}</color>", 23, TextAnchor.MiddleCenter);
                 Value(new Rect(r.x + 12, y, side - 24, h), row.a, 0, row.better > 0 && row.va > row.vb);
                 Value(new Rect(r.x + side + mid + 12, y, side - 24, h), row.b, 1, row.better > 0 && row.vb > row.va);
             }
         }
 
-        void TeamHeader(int team, Rect r)
+        void TeamHeader(int team, Rect r, float size = 32)
         {
             Fill(r, turns.Config.teams[team].color * 0.75f + new Color(0, 0, 0, 0.25f));
-            FitLabel(new Rect(r.x + 10, r.y, r.width - 20, r.height), turns.Config.teams[team].name, 32, TextAnchor.MiddleCenter);
+            FitLabel(new Rect(r.x + 10, r.y, r.width - 20, r.height), turns.Config.teams[team].name, size, TextAnchor.MiddleCenter);
+        }
+
+        // Black Jack, poker and roulette: balance, won-drawn-lost games, the best and the worst one
+        void DrawGambling(GameStats g, Rect r)
+        {
+            Fill(r, Panel);
+            var names = turns.GamblingNames();
+            float first = r.width * 0.2f, side = (r.width - first) / 2f, sub = side / 4f;
+            Label(new Rect(r.x + 16, r.y, first - 16, 38), "Hazard", 28, TextAnchor.MiddleLeft, true);
+            string[] captions = { "bilans", "W–R–P", "najlepiej", "najgorzej" };
+            float h = (r.height - 70) / (names.Count + 1);
+            for (int t = 0; t < 2; t++)
+            {
+                float x = r.x + first + t * side;
+                TeamHeader(t, new Rect(x + 3, r.y, side - 3, 38), 26);
+                for (int k = 0; k < 4; k++) Label(new Rect(x + k * sub, r.y + 40, sub, 26), $"<color={Grey}>{captions[k]}</color>", 18, TextAnchor.MiddleCenter);
+            }
+            var sum = new[] { new CategoryStats(), new CategoryStats() };
+            for (int i = 0; i <= names.Count; i++)
+            {
+                bool total = i == names.Count;
+                float y = r.y + 68 + i * h;
+                if (total) Fill(new Rect(r.x, y, r.width, h), new Color(1f, 0.82f, 0.29f, 0.16f));
+                else if (i % 2 == 0) Fill(new Rect(r.x, y, r.width, h), Stripe);
+                FitLabel(new Rect(r.x + 16, y, first - 20, h), total ? "RAZEM" : $"<color={Grey}>{names[i]}</color>", 24, TextAnchor.MiddleLeft);
+                for (int t = 0; t < 2; t++)
+                {
+                    CategoryStats c = sum[t];
+                    if (!total && g.Teams[t].categories.TryGetValue(names[i], out c))
+                    {
+                        sum[t].chips += c.chips;
+                        sum[t].won += c.won; sum[t].even += c.even; sum[t].lost += c.lost;
+                        sum[t].best = Mathf.Max(sum[t].best, c.best);
+                        sum[t].worst = Mathf.Min(sum[t].worst, c.worst);
+                    }
+                    bool played = c != null && (c.chips != 0 || c.won + c.even + c.lost > 0);
+                    float x = r.x + first + t * side;
+                    void Cell(int k, string text, float size) => FitLabel(new Rect(x + k * sub + 4, y, sub - 8, h), text, size, TextAnchor.MiddleCenter);
+                    if (!played) { Cell(0, $"<color={Grey}>—</color>", 24); continue; }
+                    Cell(0, $"<color={(c.chips > 0 ? "#6BE38A" : c.chips < 0 ? "#FF7B7B" : "#C9CDE0")}>{Signed(c.chips)}</color>", total ? 29 : 25);
+                    Cell(1, $"<color=#C9CDE0>{c.won}–{c.even}–{c.lost}</color>", 22);
+                    Cell(2, $"<color=#C9CDE0>{(c.best > 0 ? Signed(c.best) : "—")}</color>", 22);
+                    Cell(3, $"<color=#C9CDE0>{(c.worst < 0 ? Signed(c.worst) : "—")}</color>", 22);
+                }
+            }
         }
 
         // The better one stands on its team's colour

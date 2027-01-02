@@ -8,6 +8,9 @@ namespace PartyGame
     public class CategoryStats
     {
         public int plays, chips;
+        // Whole games the team took part in (a common round or a turn), by their result
+        public int won, even, lost;
+        public int best, worst; // the highest win and the biggest loss in one game (worst <= 0)
     }
 
     /// <summary>Everything counted for one team during the game.</summary>
@@ -30,6 +33,7 @@ namespace PartyGame
         public readonly List<int> history = new(); // chips at the start and after every round
 
         internal int gain; // in the category being played now
+        internal bool scored; // had any result in it, also zero
 
         public int Earned { get { int n = 0; foreach (var c in categories.Values) n += c.chips; return n; } }
         public float AverageRoll => rolls > 0 ? (float)rollSum / rolls : 0f;
@@ -66,6 +70,7 @@ namespace PartyGame
         {
             Teams[team].Category(category).chips += delta;
             Teams[team].gain += delta;
+            Teams[team].scored = true;
         }
 
         /// <summary>The category is over: counts it as played and looks for the best result.</summary>
@@ -75,7 +80,16 @@ namespace PartyGame
             foreach (int t in players)
             {
                 var s = Teams[t];
-                s.Category(category).plays++;
+                var c = s.Category(category);
+                c.plays++;
+                if (s.scored)
+                {
+                    if (s.gain > 0) c.won++;
+                    else if (s.gain < 0) c.lost++;
+                    else c.even++;
+                    c.best = Mathf.Max(c.best, s.gain);
+                    c.worst = Mathf.Min(c.worst, s.gain);
+                }
                 if (s.gain > s.bestGain) { s.bestGain = s.gain; s.bestCategory = category; }
                 if (s.gain > best) { best = s.gain; winner = t; }
                 else if (s.gain == best) winner = -1;
@@ -87,7 +101,7 @@ namespace PartyGame
         /// <summary>Forgets which part of the chips came from the category being played now.</summary>
         public void DropCategory()
         {
-            foreach (var s in Teams) s.gain = 0;
+            foreach (var s in Teams) { s.gain = 0; s.scored = false; }
         }
 
         public void EndRound(IReadOnlyList<TeamState> teams)
@@ -136,11 +150,24 @@ namespace PartyGame
             Cat("hitster", 2, 36, 2, 48);
             Cat("film", 1, 24, 2, 36);
             Cat("tabu", 2, 28, 1, 16);
-            Cat("piosenki", 4, 90, 4, 45);
+            Cat("piosenki", 3, 90, 3, 45);
             Cat("familiada", 4, 120, 4, 0);
             Cat("theFloor", 3, 60, 3, 30);
             Cat("ktoWiecej", 3, 30, 3, -30);
-            Cat("ruletka", 2, -20, 2, 40);
+            Cat("gambling", 2, 45, 1, -25);
+            Cat("poker", 1, -35, 1, 35);
+            Cat("ruletka", 1, -30, 1, 30);
+            void Gamble(int team, string id, int won, int lost, int best, int worst)
+            {
+                var c = g.Teams[team].Category(name(id));
+                c.won = won; c.lost = lost; c.best = best; c.worst = worst;
+            }
+            Gamble(0, "gambling", 1, 1, 60, -15);
+            Gamble(0, "poker", 0, 1, 0, -35);
+            Gamble(0, "ruletka", 0, 1, 0, -30);
+            Gamble(1, "gambling", 0, 1, 0, -25);
+            Gamble(1, "poker", 1, 0, 35, 0);
+            Gamble(1, "ruletka", 1, 0, 30, 0);
 
             var t = g.Teams[0];
             t.chips = 76; t.crowns = 3; t.maxChips = 376; t.crownsBought = 3; t.spentOnCrowns = 700;
